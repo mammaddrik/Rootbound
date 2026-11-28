@@ -48,6 +48,23 @@
   - [Summary](#summary)
   - [Best Practices](#best-practices)
   - [Additional Resources](#additional-resources)
+  - [Practical Exercises](#practical-exercises)
+    - [Exercise 1 — Inspecting Disks and Block Devices](#exercise-1--inspecting-disks-and-block-devices)
+    - [Exercise 2 — Working with Block Devices](#exercise-2--working-with-block-devices)
+    - [Exercise 3 — Understanding Disk Partitioning](#exercise-3--understanding-disk-partitioning)
+    - [Exercise 4 — Creating and Managing Partitions](#exercise-4--creating-and-managing-partitions)
+    - [Exercise 5 — Creating and Managing Filesystems](#exercise-5--creating-and-managing-filesystems)
+    - [Exercise 6 — Checking and Repairing Filesystems](#exercise-6--checking-and-repairing-filesystems)
+    - [Exercise 7 — Understanding Inodes](#exercise-7--understanding-inodes)
+    - [Exercise 8 — Mounting and Unmounting Filesystems](#exercise-8--mounting-and-unmounting-filesystems)
+    - [Exercise 9 — Managing Persistent Mounts with /etc/fstab](#exercise-9--managing-persistent-mounts-with-etcfstab)
+    - [Exercise 10 — Working with Logical Volume Management (LVM)](#exercise-10--working-with-logical-volume-management-lvm)
+    - [Exercise 11 — Extending and Resizing Logical Volumes](#exercise-11--extending-and-resizing-logical-volumes)
+    - [Exercise 12 — Adding and Managing Disks](#exercise-12--adding-and-managing-disks)
+    - [Exercise 13 — Understanding and Managing Swap Space](#exercise-13--understanding-and-managing-swap-space)
+    - [Exercise 14 — Storage Monitoring and Troubleshooting](#exercise-14--storage-monitoring-and-troubleshooting)
+    - [Exercise 15 — Final Challenge: Linux Storage Administration](#exercise-15--final-challenge-linux-storage-administration)
+    - [Exercise 16 — Knowledge Check](#exercise-16--knowledge-check)
 
 ---
 
@@ -2575,9 +2592,549 @@ The exact unit name depends on the swap file or device path.
 - [GNU Parted Documentation](https://www.gnu.org/software/parted/manual/)
 - [LVM2 Documentation](https://sourceware.org/lvm2/)
 
+
+## Practical Exercises
+
+The following exercises are designed to reinforce the concepts and commands introduced throughout this day. Practice them in a Linux virtual machine with an additional virtual disk whenever possible.
+
+**Important:** Some exercises involve partitioning, formatting, and modifying storage devices. These operations can destroy existing data. Never perform them on your primary system disk or a disk containing important files.
+
+### Exercise 1 — Inspecting Disks and Block Devices
+
+**Objective:** Learn how to identify storage devices and inspect their properties.
+
+1. Display all detected block devices using `lsblk`.
+2. Display filesystem information using `lsblk -f`.
+3. List all available disks and partitions using `sudo fdisk -l`.
+4. Display filesystem UUIDs and labels using `sudo blkid`.
+5. Display mounted filesystems using `findmnt`.
+6. Check available storage space using `df -h`.
+7. Display filesystem types using `df -hT`.
+8. Inspect the contents of `/proc/partitions`.
+9. Identify the difference between a disk and its partitions.
+10. Identify which device contains your root filesystem.
+
+**Expected Result:** You should be able to identify available storage devices, their partitions, filesystem types, sizes, and mount points.
+
+### Exercise 2 — Working with Block Devices
+
+**Objective:** Understand how Linux represents and manages block devices.
+
+1. Inspect the device files inside `/dev`.
+2. Identify block devices using `ls -l /dev`.
+3. Display the major and minor numbers of a block device.
+4. Inspect the logical sector size of a disk using `blockdev`.
+5. Display the total size of a block device in bytes.
+6. Inspect available loop devices using `losetup -a`.
+7. Create a 500 MB disk image using `truncate`.
+8. Associate the image with an available loop device using `losetup`.
+9. Inspect the newly created loop device using `lsblk`.
+10. Detach the loop device when finished.
+
+Example:
+
+```bash
+truncate -s 500M disk.img
+sudo losetup --find --show disk.img
+sudo losetup -a
+lsblk
+```
+
+**Expected Result:** You should understand block device identification and be able to work with loop devices safely.
+
+### Exercise 3 — Understanding Disk Partitioning
+
+**Objective:** Learn how partition tables work and how to inspect disk partitions.
+
+1. Display all available partition tables using `sudo fdisk -l`.
+2. Identify whether your test disk uses MBR or GPT.
+3. Inspect a disk using `sudo parted`.
+4. Display the partition table using `sudo parted /dev/sdb print`.
+5. Identify the difference between primary, extended, and logical partitions in MBR.
+6. Compare MBR and GPT partitioning schemes.
+7. Identify the EFI System Partition on a UEFI-based system, if present.
+8. Display partition information using `lsblk`.
+9. Explain why partitions are useful.
+10. Describe the risks of changing a partition table.
+
+**Expected Result:** You should understand partition tables, disk layouts, and the differences between MBR and GPT.
+
+### Exercise 4 — Creating and Managing Partitions
+
+**Objective:** Practice creating and managing partitions using Linux partitioning tools.
+
+Use a separate disposable virtual disk or disk image.
+
+1. Create a 2 GB disk image using `truncate`.
+2. Associate the image with a loop device using `losetup`.
+3. Create a GPT partition table using `parted`.
+4. Create a partition occupying approximately half of the disk.
+5. Create a second partition using the remaining space.
+6. Display the partition layout using `parted`.
+7. Inspect the new partitions using `lsblk`.
+8. Use `fdisk` or `cfdisk` to explore partition management operations.
+9. Explain the difference between deleting a partition and formatting it.
+10. Detach the loop device after completing the exercise.
+
+Example:
+
+```bash
+truncate -s 2G partition-lab.img
+
+sudo losetup --find --show -P partition-lab.img
+
+lsblk
+```
+
+Assume the assigned device is `/dev/loop0`.
+
+```bash
+sudo parted /dev/loop0 mklabel gpt
+
+sudo parted /dev/loop0 mkpart primary ext4 1MiB 50%
+
+sudo parted /dev/loop0 mkpart primary ext4 50% 100%
+
+sudo partprobe /dev/loop0
+
+lsblk /dev/loop0
+```
+
+**Expected Result:** You should be able to create and inspect GPT partitions using Linux partitioning utilities.
+
+### Exercise 5 — Creating and Managing Filesystems
+
+**Objective:** Learn how to create, identify, and manage different filesystem types.
+
+Use a disposable partition or a suitable loop-device partition.
+
+1. Create an ext4 filesystem using `mkfs.ext4`.
+2. Assign a label to the filesystem.
+3. Inspect filesystem information using `blkid`.
+4. Display filesystem information using `lsblk -f`.
+5. Mount the filesystem temporarily.
+6. Create a test directory and several files.
+7. Inspect the filesystem using `df -hT`.
+8. Unmount the filesystem.
+9. Explore the commands used to create XFS and Btrfs filesystems.
+10. Compare ext4, XFS, and Btrfs.
+
+Example:
+
+```bash
+sudo mkfs.ext4 -L DataDisk /dev/loop0p1
+
+sudo mkdir -p /mnt/filesystem-test
+
+sudo mount /dev/loop0p1 /mnt/filesystem-test
+
+sudo mkdir /mnt/filesystem-test/documents
+
+sudo touch /mnt/filesystem-test/documents/file1.txt
+
+df -hT /mnt/filesystem-test
+
+sudo umount /mnt/filesystem-test
+```
+
+**Expected Result:** You should be able to create, label, inspect, mount, and unmount filesystems.
+
+### Exercise 6 — Checking and Repairing Filesystems
+
+**Objective:** Understand filesystem checking tools and basic recovery procedures.
+
+1. Identify the filesystem type of a test partition.
+2. Inspect the filesystem using `blkid`.
+3. Explore the `fsck` command and its available options.
+4. Run a filesystem check on an unmounted ext4 test filesystem.
+5. Use `e2fsck` to inspect an ext4 filesystem.
+6. Explore the `xfs_repair` utility.
+7. Inspect the purpose of the `btrfs check` command.
+8. Explain why filesystem repair tools should generally not be run on mounted filesystems.
+9. Explore how SMART tools can help identify physical disk problems.
+10. Describe the difference between filesystem corruption and hardware failure.
+
+Example:
+
+```bash
+sudo e2fsck -f /dev/loop0p1
+```
+
+**Important:** Only run filesystem repair commands against an unmounted disposable test filesystem. Do not intentionally corrupt a filesystem on your primary system.
+
+**Expected Result:** You should understand how to inspect filesystem health and select appropriate filesystem-specific checking tools.
+
+### Exercise 7 — Understanding Inodes
+
+**Objective:** Learn how Linux stores file metadata and manages inode information.
+
+1. Create a directory named `inode-lab`.
+2. Create five test files inside it.
+3. Display inode numbers using `ls -i`.
+4. Display detailed file metadata using `stat`.
+5. Create a hard link to one of the files.
+6. Compare the inode numbers of the original file and its hard link.
+7. Display the link count using `stat`.
+8. Create a symbolic link and compare its inode with the original file.
+9. Display filesystem inode usage using `df -i`.
+10. Explain what happens when a filesystem runs out of inodes.
+
+Example:
+
+```bash
+mkdir inode-lab
+
+cd inode-lab
+
+touch file1.txt file2.txt file3.txt
+
+ls -i
+
+ln file1.txt hardlink.txt
+
+ln -s file1.txt symlink.txt
+
+ls -li
+
+stat file1.txt
+
+df -i .
+```
+
+**Expected Result:** You should understand inode numbers, file metadata, hard links, symbolic links, and inode usage.
+
+### Exercise 8 — Mounting and Unmounting Filesystems
+
+**Objective:** Practice attaching and detaching filesystems from the Linux directory hierarchy.
+
+1. Create a mount point named `/mnt/storage`.
+2. Identify an available test partition.
+3. Mount the partition using `mount`.
+4. Verify the mount using `findmnt`.
+5. Display filesystem usage using `df -h`.
+6. Create a directory and a test file inside the mounted filesystem.
+7. Mount the filesystem in read-only mode.
+8. Inspect the mount options.
+9. Identify processes using the mount point.
+10. Unmount the filesystem using `umount`.
+
+Example:
+
+```bash
+sudo mkdir -p /mnt/storage
+
+sudo mount /dev/sdb1 /mnt/storage
+
+findmnt /mnt/storage
+
+df -hT /mnt/storage
+
+sudo umount /mnt/storage
+```
+
+Use your actual test partition instead of `/dev/sdb1`.
+
+**Expected Result:** You should be able to mount, inspect, and safely unmount filesystems.
+
+### Exercise 9 — Managing Persistent Mounts with /etc/fstab
+
+**Objective:** Learn how to configure filesystems to mount automatically during system startup.
+
+1. Display the current `/etc/fstab` configuration.
+2. Create a backup of `/etc/fstab`.
+3. Identify the UUID of your test filesystem using `blkid`.
+4. Create a mount point named `/mnt/persistent`.
+5. Add a new entry to `/etc/fstab` using the filesystem UUID.
+6. Use `findmnt --verify` to validate the configuration.
+7. Test the configuration using `mount -a`.
+8. Verify that the filesystem is mounted.
+9. Unmount the filesystem and test automatic mounting again.
+10. Restore the original configuration if you no longer need the test entry.
+
+Example fstab entry:
+
+```text
+UUID=your-filesystem-uuid /mnt/persistent ext4 defaults,nofail 0 2
+```
+
+**Important:** Replace the UUID and filesystem type with the actual values from your test partition. Always keep a backup of `/etc/fstab` and verify the configuration before rebooting.
+
+**Expected Result:** You should be able to configure and verify persistent filesystem mounts.
+
+### Exercise 10 — Working with Logical Volume Management (LVM)
+
+**Objective:** Understand the LVM architecture and practice creating Physical Volumes, Volume Groups, and Logical Volumes.
+
+Use disposable virtual disks or loop devices.
+
+1. Inspect available storage devices.
+2. Identify two unused test devices.
+3. Initialize them as Physical Volumes using `pvcreate`.
+4. Display Physical Volume information using `pvs`.
+5. Create a Volume Group named `vg_lab`.
+6. Display Volume Group information using `vgs`.
+7. Create a 1 GB Logical Volume named `lv_data`.
+8. Inspect Logical Volume information using `lvs`.
+9. Create an ext4 filesystem on the Logical Volume.
+10. Mount the Logical Volume.
+11. Create test files inside the mounted filesystem.
+12. Inspect available free space in the Volume Group.
+13. Explore how to extend a Logical Volume.
+14. Unmount the filesystem and clean up the test LVM configuration when finished.
+
+Example command sequence:
+
+```bash
+sudo pvcreate /dev/sdb1
+
+sudo vgcreate vg_lab /dev/sdb1
+
+sudo lvcreate -L 1G -n lv_data vg_lab
+
+sudo mkfs.ext4 /dev/vg_lab/lv_data
+
+sudo mkdir -p /mnt/lvm-lab
+
+sudo mount /dev/vg_lab/lv_data /mnt/lvm-lab
+
+sudo pvs
+
+sudo vgs
+
+sudo lvs
+```
+
+**Expected Result:** You should understand how Physical Volumes, Volume Groups, and Logical Volumes work together.
+
+### Exercise 11 — Extending and Resizing Logical Volumes
+
+**Objective:** Practice expanding LVM storage and resizing filesystems.
+
+Continue with the test LVM environment from the previous exercise.
+
+1. Inspect the current size of `lv_data`.
+2. Check the available free space in `vg_lab`.
+3. Extend the Logical Volume by 500 MB.
+4. Use `lvextend -r` to extend both the Logical Volume and supported filesystem.
+5. Verify the new filesystem size using `df -h`.
+6. Inspect the Logical Volume using `lvs`.
+7. Explore how `resize2fs` grows an ext4 filesystem.
+8. Explore how `xfs_growfs` grows an XFS filesystem.
+9. Explain why XFS cannot be shrunk.
+10. Describe the correct order of operations when shrinking an ext4 filesystem and its Logical Volume.
+
+Example:
+
+```bash
+sudo lvextend -r -L +500M /dev/vg_lab/lv_data
+
+sudo lvs
+
+df -hT /mnt/lvm-lab
+```
+
+**Expected Result:** You should be able to extend Logical Volumes and understand the relationship between logical storage size and filesystem size.
+
+### Exercise 12 — Adding and Managing Disks
+
+**Objective:** Learn how to prepare a newly attached disk and make it available for permanent use.
+
+Use a separate virtual disk.
+
+1. Add a new virtual disk to your Linux virtual machine.
+2. Identify the new disk using `lsblk`.
+3. Inspect its size and existing partition information.
+4. Create a GPT partition table.
+5. Create a new partition.
+6. Create an ext4 filesystem on the partition.
+7. Assign a filesystem label.
+8. Create a mount point named `/mnt/new-disk`.
+9. Mount the new filesystem.
+10. Verify available storage using `df -hT`.
+11. Configure persistent mounting through `/etc/fstab`.
+12. Verify the configuration using `findmnt --verify` and `mount -a`.
+
+**Expected Result:** You should be able to identify, prepare, format, mount, and configure a new storage device.
+
+### Exercise 13 — Understanding and Managing Swap Space
+
+**Objective:** Learn how to inspect, create, activate, and configure swap space.
+
+1. Display current memory usage using `free -h`.
+2. Display active swap areas using `swapon --show`.
+3. Inspect swap information in `/proc/meminfo`.
+4. Display the current swappiness value.
+5. Create a 1 GB swap file using `fallocate` or `dd`.
+6. Set the correct permissions using `chmod 600`.
+7. Initialize the file using `mkswap`.
+8. Activate the swap file using `swapon`.
+9. Verify the new swap area.
+10. Temporarily deactivate it using `swapoff`.
+11. Explore how to configure persistent swap through `/etc/fstab`.
+12. Remove the test swap file after deactivating it.
+
+Example:
+
+```bash
+sudo fallocate -l 1G /swapfile-test
+
+sudo chmod 600 /swapfile-test
+
+sudo mkswap /swapfile-test
+
+sudo swapon /swapfile-test
+
+swapon --show
+
+free -h
+
+sudo swapoff /swapfile-test
+
+sudo rm /swapfile-test
+```
+
+**Expected Result:** You should understand swap files, swap partitions, activation, deactivation, and persistent swap configuration.
+
+### Exercise 14 — Storage Monitoring and Troubleshooting
+
+**Objective:** Develop practical skills in identifying common disk and filesystem problems.
+
+1. Display all mounted filesystems using `findmnt`.
+2. Identify filesystems with high disk usage using `df -h`.
+3. Check inode usage using `df -i`.
+4. Find large directories using `du -sh`.
+5. Identify large files inside a test directory.
+6. Inspect block device information using `lsblk -f`.
+7. Inspect kernel messages for storage-related errors.
+8. Check whether any filesystems are mounted read-only.
+9. Inspect LVM storage usage using `pvs`, `vgs`, and `lvs`.
+10. Write a short report describing the current storage configuration and any issues you identified.
+
+Useful commands:
+
+```bash
+df -hT
+
+df -i
+
+du -sh /var/* 2>/dev/null
+
+lsblk -f
+
+findmnt
+
+sudo dmesg | grep -iE 'error|fail|disk|I/O'
+
+sudo pvs
+
+sudo vgs
+
+sudo lvs
+```
+
+**Expected Result:** You should be able to inspect storage usage, identify potential problems, and gather information for troubleshooting.
+
+### Exercise 15 — Final Challenge: Linux Storage Administration
+
+**Objective:** Combine disk inspection, partitioning, filesystem management, LVM, mounting, and swap configuration in a practical storage administration task.
+
+Create a complete storage environment using additional virtual disks.
+
+**Requirements:**
+
+1. Attach two additional virtual disks to your Linux virtual machine.
+2. Identify both disks and inspect their properties.
+3. Create GPT partition tables on the test disks.
+4. Create suitable partitions for LVM.
+5. Initialize the partitions as Physical Volumes.
+6. Create a Volume Group named `rootbound_vg`.
+7. Create two Logical Volumes:
+   - `rootbound_data`
+   - `rootbound_backup`
+8. Format both Logical Volumes with ext4.
+9. Create the following mount points:
+   - `/mnt/rootbound-data`
+   - `/mnt/rootbound-backup`
+10. Mount both filesystems.
+11. Create sample directories and files inside both mount points.
+12. Configure persistent mounting using UUIDs in `/etc/fstab`.
+13. Verify the mount configuration.
+14. Extend `rootbound_data` if sufficient free space is available.
+15. Create a 1 GB swap file and activate it.
+16. Verify the configured filesystems and swap areas.
+17. Generate a storage administration report.
+
+**Required Deliverables:**
+
+Create a directory named `storage-lab` containing:
+
+```text
+storage-lab/
+├── README.md
+├── storage-report.txt
+└── screenshots/
+    ├── disk-layout.png
+    ├── partition-table.png
+    ├── filesystem-info.png
+    ├── lvm-configuration.png
+    ├── mount-configuration.png
+    └── swap-configuration.png
+```
+
+Your `storage-report.txt` should include:
+
+- Disk device names and capacities.
+- Partition table types.
+- Partition sizes and types.
+- Filesystem types and UUIDs.
+- Physical Volume information.
+- Volume Group configuration.
+- Logical Volume sizes.
+- Mount points and mount options.
+- Available disk space.
+- Inode usage.
+- Swap configuration.
+- Any storage problems discovered during the exercise.
+
+**Additional Challenges:**
+
+- Create an additional Logical Volume.
+- Configure a read-only mount.
+- Create an LVM snapshot and inspect it.
+- Configure a separate filesystem using XFS.
+- Investigate how to expand a filesystem after increasing a virtual disk's size.
+- Write a shell script that collects disk and filesystem information automatically.
+
+**Important:** Perform all destructive operations only on disposable virtual disks. Do not modify your operating system's root disk, boot partition, or existing production storage.
+
+### Exercise 16 — Knowledge Check
+
+Answer the following questions to evaluate your understanding of Linux disk and filesystem management.
+
+1. What is the difference between a physical disk and a block device?
+2. What is the purpose of the `/dev` directory?
+3. What information does the `lsblk` command display?
+4. What is the difference between a disk and a partition?
+5. What is a partition table?
+6. What are the main differences between MBR and GPT?
+7. What is the purpose of a filesystem?
+8. What are the main differences between ext4, XFS, and Btrfs?
+9. What does the `mkfs` command do?
+10. Why should a filesystem generally be unmounted before running repair tools?
+11. What is an inode, and what information does it store?
+12. Can multiple filenames refer to the same inode?
+13. What happens when a filesystem runs out of inodes?
+14. What is a mount point?
+15. What is the purpose of the `/etc/fstab` file?
+16. What are the three main components of LVM?
+17. What is the difference between a Physical Volume and a Logical Volume?
+18. What is the difference between extending and shrinking a Logical Volume?
+19. What is the difference between a swap partition and a swap file?
+20. What is the purpose of the `vm.swappiness` parameter?
+
 ---
 
-**Goal:** Develop practical skills in managing Linux disks and partitions, creating and maintaining filesystems, working with inodes and mount points, managing storage with LVM, and configuring swap space.
+**Goal:** Develop practical skills in identifying and managing Linux storage devices, partitioning disks, creating filesystems, managing inodes and mount points, configuring LVM, expanding storage, and administering swap space.
 
 <p align="right">
   <a href="../Day-10/README.md">← Day 10</a>
