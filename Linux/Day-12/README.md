@@ -106,10 +106,67 @@
       - [Additional Resources](#additional-resources-1)
   - [Network Interfaces and Ethernet](#network-interfaces-and-ethernet)
     - [Understanding Network Interfaces](#understanding-network-interfaces-1)
+      - [Physical Network Interfaces](#physical-network-interfaces)
+      - [Virtual Network Interfaces](#virtual-network-interfaces)
+      - [Understanding Network Interface Naming](#understanding-network-interface-naming-1)
+      - [Inspecting Available Network Interfaces](#inspecting-available-network-interfaces)
+      - [Understanding Interface States](#understanding-interface-states-1)
+      - [Understanding Interface MTU](#understanding-interface-mtu)
+      - [Understanding Interface Statistics](#understanding-interface-statistics)
     - [Managing Network Interfaces](#managing-network-interfaces-1)
+      - [Enabling and Disabling Network Interfaces](#enabling-and-disabling-network-interfaces)
+      - [Assigning IPv4 Addresses](#assigning-ipv4-addresses)
+      - [Assigning IPv6 Addresses](#assigning-ipv6-addresses)
+      - [Configuring the Default Gateway](#configuring-the-default-gateway)
+      - [Changing the MTU](#changing-the-mtu)
+      - [Renaming Network Interfaces](#renaming-network-interfaces)
+      - [Creating and Managing Virtual Interfaces](#creating-and-managing-virtual-interfaces)
+      - [Managing Interfaces with NetworkManager](#managing-interfaces-with-networkmanager)
+      - [Configuring Persistent Network Interfaces](#configuring-persistent-network-interfaces)
+      - [Removing Network Configuration](#removing-network-configuration)
+      - [Best Practices for Interface Management](#best-practices-for-interface-management)
     - [Understanding MAC Addresses](#understanding-mac-addresses-1)
+      - [MAC Address Structure](#mac-address-structure)
+      - [Understanding the OUI](#understanding-the-oui)
+      - [Understanding MAC Address Bits](#understanding-mac-address-bits)
+      - [Types of MAC Addresses](#types-of-mac-addresses)
+      - [Understanding Universally and Locally Administered Addresses](#understanding-universally-and-locally-administered-addresses)
+      - [Inspecting MAC Addresses in Linux](#inspecting-mac-addresses-in-linux)
+      - [Understanding MAC Address Randomization](#understanding-mac-address-randomization)
+      - [MAC Addresses and Network Communication](#mac-addresses-and-network-communication)
     - [Understanding Ethernet](#understanding-ethernet)
+      - [Understanding Ethernet Standards](#understanding-ethernet-standards)
+      - [Understanding Ethernet Frames](#understanding-ethernet-frames)
+      - [Understanding Ethernet Frame Fields](#understanding-ethernet-frame-fields)
+      - [Understanding Ethernet Communication](#understanding-ethernet-communication)
+      - [Understanding Ethernet Switches](#understanding-ethernet-switches)
+      - [Understanding Collision Domains and Broadcast Domains](#understanding-collision-domains-and-broadcast-domains)
+      - [Understanding VLANs](#understanding-vlans)
+      - [Understanding Full-Duplex and Half-Duplex](#understanding-full-duplex-and-half-duplex)
+      - [Inspecting Ethernet Interfaces with ethtool](#inspecting-ethernet-interfaces-with-ethtool)
+      - [Understanding Ethernet and MTU](#understanding-ethernet-and-mtu)
+      - [Best Practices for Ethernet Administration](#best-practices-for-ethernet-administration)
     - [Understanding ARP and RARP](#understanding-arp-and-rarp)
+      - [Understanding Address Resolution Protocol (ARP)](#understanding-address-resolution-protocol-arp)
+      - [How ARP Works](#how-arp-works)
+      - [Understanding ARP Request and Reply](#understanding-arp-request-and-reply)
+      - [Understanding ARP Packet Structure](#understanding-arp-packet-structure)
+      - [Understanding the ARP Cache](#understanding-the-arp-cache)
+      - [Inspecting ARP Information in Linux](#inspecting-arp-information-in-linux)
+      - [Generating ARP Traffic](#generating-arp-traffic)
+      - [Adding a Static ARP Neighbor Entry](#adding-a-static-arp-neighbor-entry)
+      - [Understanding ARP Security Risks](#understanding-arp-security-risks)
+      - [Detecting Suspicious ARP Activity](#detecting-suspicious-arp-activity)
+      - [Preventing ARP-Based Attacks](#preventing-arp-based-attacks)
+      - [Understanding Reverse Address Resolution Protocol (RARP)](#understanding-reverse-address-resolution-protocol-rarp)
+      - [How RARP Works](#how-rarp-works)
+      - [Understanding ARP vs. RARP](#understanding-arp-vs-rarp)
+      - [Why RARP Became Obsolete](#why-rarp-became-obsolete)
+      - [Understanding DHCP as a Modern Alternative](#understanding-dhcp-as-a-modern-alternative)
+      - [Capturing ARP Traffic with tcpdump](#capturing-arp-traffic-with-tcpdump)
+      - [Summary of ARP and RARP](#summary-of-arp-and-rarp)
+      - [Best Practices](#best-practices-2)
+      - [Additional Resources](#additional-resources-2)
   - [Network Configuration](#network-configuration)
     - [Understanding Network Configuration](#understanding-network-configuration)
     - [Configuring IP Addresses](#configuring-ip-addresses)
@@ -3320,17 +3377,1924 @@ A failed ping does not always mean that a destination is unreachable. Firewalls 
 
 ---
 
+
 ## Network Interfaces and Ethernet
+
+Network interfaces and Ethernet are essential components of Linux networking. They provide the mechanisms through which a Linux system connects to local networks, exchanges frames, and communicates with other devices.
+
+A network interface represents a connection point between the Linux networking stack and a network technology. It may correspond to physical hardware, such as an Ethernet adapter or wireless card, or to a virtual device created by the operating system.
+
+Ethernet is one of the most widely used technologies for local area networks (LANs). It defines how devices communicate over a local network using frames and MAC addresses.
+
+Understanding network interfaces, MAC addressing, Ethernet frames, and address resolution protocols is essential for configuring Linux networking, managing connectivity, and troubleshooting communication problems.
 
 ### Understanding Network Interfaces
 
+A network interface is a logical connection point that allows a Linux system to send and receive network traffic.
+
+Network interfaces connect the Linux networking stack to physical or virtual network devices. Each interface can have its own configuration, including IP addresses, MAC addresses, routing information, and operational state.
+
+A Linux system may have multiple network interfaces, allowing it to connect to different networks simultaneously.
+
+For example, a server may have:
+
+- One Ethernet interface connected to an internal network.
+- Another Ethernet interface connected to an external network.
+- A wireless interface used for management.
+- A loopback interface for local communication.
+- Virtual interfaces used by containers or virtual machines.
+
+#### Physical Network Interfaces
+
+Physical network interfaces are associated with actual networking hardware.
+
+Common examples include:
+
+**1. Ethernet Interfaces**
+
+Ethernet interfaces provide wired network connectivity through Ethernet adapters.
+
+Examples:
+
+```text
+eth0
+eth1
+enp0s3
+ens33
+eno1
+```
+
+These interfaces connect systems to switches, routers, and other Ethernet devices.
+
+**2. Wireless Interfaces**
+
+Wireless interfaces provide network connectivity through Wi-Fi adapters.
+
+Examples:
+
+```text
+wlan0
+wlan1
+wlp2s0
+```
+
+Wireless interfaces use IEEE 802.11 technologies rather than Ethernet over a wired physical medium.
+
+However, Linux exposes wireless devices through the same general network interface architecture.
+
+#### Virtual Network Interfaces
+
+Virtual network interfaces are software-based interfaces created by the Linux kernel or networking software.
+
+They are commonly used in virtualization, containerization, network isolation, and advanced routing configurations.
+
+Important virtual interface types include:
+
+**1. Loopback Interface**
+
+The loopback interface allows a system to communicate with itself without sending traffic through a physical network adapter.
+
+Its standard name is:
+
+```text
+lo
+```
+
+Common addresses include:
+
+```text
+IPv4: 127.0.0.1
+IPv6: ::1
+```
+
+The loopback interface is useful for testing local applications and network services.
+
+Example:
+
+```bash
+ping -c 4 127.0.0.1
+```
+
+**2. Virtual Ethernet Interfaces (veth)**
+
+A veth pair consists of two connected virtual Ethernet interfaces.
+
+Packets transmitted through one endpoint are received by the other endpoint.
+
+Example:
+
+```text
++------------------+       +------------------+
+| Container        |       | Host             |
+|                  |       |                  |
+| eth0             | <---> | veth1234         |
++------------------+       +------------------+
+```
+
+Veth pairs are commonly used to connect Linux containers to host bridges.
+
+Inspect veth interfaces:
+
+```bash
+ip -d link show type veth
+```
+
+**3. Bridge Interfaces**
+
+A Linux bridge connects multiple network interfaces at Layer 2.
+
+It behaves similarly to a physical Ethernet switch by forwarding Ethernet frames between connected ports.
+
+Example:
+
+```text
+          +----------------+
+          | Linux Bridge   |
+          | br0            |
+          +----------------+
+             /        \
+            /          \
+       +-------+    +-------+
+       | veth0 |    | veth1 |
+       +-------+    +-------+
+          |             |
+     Container 1   Container 2
+```
+
+Create a bridge:
+
+```bash
+sudo ip link add br0 type bridge
+```
+
+Attach an interface:
+
+```bash
+sudo ip link set eth0 master br0
+```
+
+Enable the bridge:
+
+```bash
+sudo ip link set br0 up
+```
+
+Inspect bridge information:
+
+```bash
+bridge link show
+```
+
+**4. VLAN Interfaces**
+
+A VLAN interface allows a physical network connection to carry traffic belonging to a specific Virtual LAN.
+
+VLANs logically separate network traffic into different broadcast domains.
+
+Example:
+
+```text
+eth0.10
+eth0.20
+```
+
+Create a VLAN interface:
+
+```bash
+sudo ip link add link eth0 name eth0.10 type vlan id 10
+```
+
+Enable it:
+
+```bash
+sudo ip link set eth0.10 up
+```
+
+Inspect VLAN configuration:
+
+```bash
+ip -d link show type vlan
+```
+
+VLAN configuration also requires compatible switch configuration when communicating through a physical network.
+
+**5. Bonding Interfaces**
+
+Network bonding combines multiple physical network interfaces into one logical interface.
+
+It can provide:
+
+- Network redundancy.
+- Improved availability.
+- Load balancing.
+- Increased aggregate bandwidth in supported configurations.
+
+Example:
+
+```text
++----------------------+
+| Bond Interface       |
+| bond0                |
++----------------------+
+       /       \
+      /         \
+  +------+   +------+
+  | eth0 |   | eth1 |
+  +------+   +------+
+```
+
+Linux bonding supports several modes, including:
+
+| Mode | Name | Description |
+|---|---|---|
+| 0 | balance-rr | Round-robin transmission |
+| 1 | active-backup | One active interface with backup |
+| 2 | balance-xor | XOR-based load balancing |
+| 4 | 802.3ad | IEEE 802.3ad link aggregation |
+| 5 | balance-tlb | Adaptive transmit load balancing |
+| 6 | balance-alb | Adaptive load balancing |
+
+Mode 4 requires compatible switch-side link aggregation configuration.
+
+**6. TUN and TAP Interfaces**
+
+TUN and TAP are virtual network interfaces commonly used by VPN software and tunneling applications.
+
+- TUN operates with Layer 3 IP packets.
+- TAP operates with Layer 2 Ethernet frames.
+
+They allow applications to interact with virtual network traffic through a network interface.
+
+Inspect available TUN/TAP devices:
+
+```bash
+ls -l /dev/net/tun
+```
+
+These devices are commonly used by VPN solutions and network virtualization software.
+
+#### Understanding Network Interface Naming
+
+Linux distributions commonly use predictable network interface names instead of relying exclusively on traditional names such as `eth0`.
+
+Examples:
+
+```text
+eno1
+ens33
+enp0s3
+wlp2s0
+```
+
+Common prefixes include:
+
+| Prefix | Meaning |
+|---|---|
+| en | Ethernet |
+| wl | Wireless LAN |
+| ww | Wireless WAN |
+| lo | Loopback |
+
+The naming scheme may include information about the physical location or connection type of the device.
+
+Predictable naming helps prevent interface names from changing unexpectedly when hardware or boot order changes.
+
+The actual naming behavior depends on system configuration, firmware, hardware, and distribution policies.
+
+#### Inspecting Available Network Interfaces
+
+Linux provides several commands for identifying network interfaces.
+
+Display all interfaces:
+
+```bash
+ip link show
+```
+
+Display interfaces in a compact format:
+
+```bash
+ip -br link
+```
+
+Display configured IP addresses:
+
+```bash
+ip addr show
+```
+
+Display network devices:
+
+```bash
+ls /sys/class/net/
+```
+
+Inspect a specific interface:
+
+```bash
+ip link show dev eth0
+```
+
+Display detailed interface information:
+
+```bash
+ip -details link show
+```
+
+The `/sys/class/net/` directory provides information about network interfaces exposed by the kernel.
+
+For example:
+
+```bash
+ls -l /sys/class/net/eth0/
+```
+
+#### Understanding Interface States
+
+Network interfaces have administrative and operational states.
+
+**Administrative State**
+
+The administrative state indicates whether an interface has been enabled or disabled through configuration.
+
+Common values include:
+
+- UP — Administratively enabled.
+- DOWN — Administratively disabled.
+
+**Operational State**
+
+The operational state describes whether the interface is operational according to the kernel and its underlying device.
+
+Common values include:
+
+- UP — Operational.
+- DOWN — Not operational.
+- UNKNOWN — Operational state cannot be determined reliably.
+- LOWER_UP — The lower-level connection reports that the link is operational.
+
+An interface can be administratively UP while its physical Ethernet connection is disconnected.
+
+For example:
+
+```text
+2: eth0: <BROADCAST,MULTICAST,UP,LOWER_UP>
+```
+
+This indicates that the interface is enabled and its lower-level link is operational.
+
+Inspect interface states:
+
+```bash
+ip link show
+```
+
+Display a compact status:
+
+```bash
+ip -br link
+```
+
+#### Understanding Interface MTU
+
+MTU stands for Maximum Transmission Unit.
+
+It defines the maximum size of a network-layer packet that can be carried by an interface without requiring fragmentation at that layer.
+
+For standard Ethernet, the commonly used IP MTU is:
+
+```text
+1500 bytes
+```
+
+Some networks support larger MTUs, commonly called Jumbo Frames.
+
+For example:
+
+```text
+9000 bytes
+```
+
+Jumbo Frames require compatible configuration across the network path.
+
+Inspect an interface MTU:
+
+```bash
+ip link show dev eth0
+```
+
+Change the MTU temporarily:
+
+```bash
+sudo ip link set dev eth0 mtu 9000
+```
+
+Restore the standard Ethernet MTU:
+
+```bash
+sudo ip link set dev eth0 mtu 1500
+```
+
+Incorrect MTU settings can cause connectivity problems, packet loss, or performance issues.
+
+#### Understanding Interface Statistics
+
+Linux maintains network statistics for each interface.
+
+These statistics help administrators identify network traffic patterns and possible communication problems.
+
+Inspect interface statistics:
+
+```bash
+ip -s link show
+```
+
+Inspect a specific interface:
+
+```bash
+ip -s link show dev eth0
+```
+
+Important statistics include:
+
+| Statistic | Description |
+|---|---|
+| RX bytes | Total received data |
+| RX packets | Number of received packets |
+| RX errors | Receive errors |
+| RX dropped | Received packets dropped |
+| TX bytes | Total transmitted data |
+| TX packets | Number of transmitted packets |
+| TX errors | Transmission errors |
+| TX dropped | Transmitted packets dropped |
+
+Additional hardware and driver statistics may be available through:
+
+```bash
+sudo ethtool -S eth0
+```
+
+The available statistics depend on the network driver and hardware.
+
+---
+
 ### Managing Network Interfaces
+
+Linux provides several tools for managing network interfaces.
+
+The modern command-line utility for network interface administration is `ip`, which is part of the `iproute2` package.
+
+Administrators can use it to enable and disable interfaces, assign IP addresses, configure MTU values, inspect interface properties, and manage virtual network devices.
+
+#### Enabling and Disabling Network Interfaces
+
+An interface can be enabled or disabled using the `ip link` command.
+
+Enable an interface:
+
+```bash
+sudo ip link set eth0 up
+```
+
+Disable an interface:
+
+```bash
+sudo ip link set eth0 down
+```
+
+Check its current state:
+
+```bash
+ip link show dev eth0
+```
+
+These commands modify the runtime state of the interface.
+
+They do not necessarily create persistent configuration.
+
+**Important:** Disabling an interface used for an active SSH connection can immediately disconnect your remote session.
+
+Always verify which interface carries your management connection before changing its state.
+
+#### Assigning IPv4 Addresses
+
+An IPv4 address can be assigned to an interface using `ip addr add`.
+
+Example:
+
+```bash
+sudo ip addr add 192.168.1.100/24 dev eth0
+```
+
+Display the assigned address:
+
+```bash
+ip -4 addr show dev eth0
+```
+
+Remove the address:
+
+```bash
+sudo ip addr del 192.168.1.100/24 dev eth0
+```
+
+An interface can have multiple IPv4 addresses.
+
+For example:
+
+```bash
+sudo ip addr add 192.168.1.101/24 dev eth0
+```
+
+Display all configured addresses:
+
+```bash
+ip addr show dev eth0
+```
+
+#### Assigning IPv6 Addresses
+
+IPv6 addresses can also be assigned manually.
+
+Example:
+
+```bash
+sudo ip -6 addr add 2001:db8:1::100/64 dev eth0
+```
+
+Display IPv6 addresses:
+
+```bash
+ip -6 addr show dev eth0
+```
+
+Remove an IPv6 address:
+
+```bash
+sudo ip -6 addr del 2001:db8:1::100/64 dev eth0
+```
+
+IPv6 addresses may also be configured automatically through mechanisms such as SLAAC or DHCPv6.
+
+#### Configuring the Default Gateway
+
+A default gateway is the router used when a system needs to send traffic to destinations that do not match more specific routing entries.
+
+Display the routing table:
+
+```bash
+ip route show
+```
+
+Add a default IPv4 route:
+
+```bash
+sudo ip route add default via 192.168.1.1 dev eth0
+```
+
+Replace the default route:
+
+```bash
+sudo ip route replace default via 192.168.1.254 dev eth0
+```
+
+Remove a default route:
+
+```bash
+sudo ip route del default
+```
+
+For IPv6:
+
+```bash
+sudo ip -6 route add default via fe80::1 dev eth0
+```
+
+A link-local IPv6 gateway may require the interface to be specified.
+
+Inspect the default route:
+
+```bash
+ip route show default
+```
+
+**Note:** Adding a default route through `ip route` changes the runtime routing table. Persistent routing configuration must be managed through the system's active network manager.
+
+#### Changing the MTU
+
+The MTU can be changed using `ip link`.
+
+Display the current MTU:
+
+```bash
+ip link show dev eth0
+```
+
+Set a new MTU:
+
+```bash
+sudo ip link set dev eth0 mtu 1400
+```
+
+Restore the standard Ethernet MTU:
+
+```bash
+sudo ip link set dev eth0 mtu 1500
+```
+
+An MTU mismatch can cause communication failures, particularly when traffic passes through VPNs, tunnels, or networks with different MTU requirements.
+
+#### Renaming Network Interfaces
+
+Linux allows administrators to rename network interfaces.
+
+Example:
+
+```bash
+sudo ip link set dev eth0 down
+
+sudo ip link set dev eth0 name lan0
+
+sudo ip link set dev lan0 up
+```
+
+Inspect the new interface name:
+
+```bash
+ip link show
+```
+
+Renaming an interface can affect network management profiles, firewall rules, routing configurations, and other services.
+
+The example changes the runtime interface name. Persistent naming should be configured through the appropriate system configuration mechanism.
+
+#### Creating and Managing Virtual Interfaces
+
+Linux can create virtual network interfaces directly through the `ip` command.
+
+**Creating a Dummy Interface**
+
+A dummy interface is a virtual interface that does not represent a physical network connection.
+
+Create one:
+
+```bash
+sudo ip link add dummy0 type dummy
+```
+
+Enable it:
+
+```bash
+sudo ip link set dummy0 up
+```
+
+Assign an address:
+
+```bash
+sudo ip addr add 192.0.2.10/24 dev dummy0
+```
+
+Inspect it:
+
+```bash
+ip addr show dev dummy0
+```
+
+Remove it:
+
+```bash
+sudo ip link delete dummy0
+```
+
+**Creating a Virtual Ethernet Pair**
+
+Create a veth pair:
+
+```bash
+sudo ip link add veth0 type veth peer name veth1
+```
+
+Enable both endpoints:
+
+```bash
+sudo ip link set veth0 up
+
+sudo ip link set veth1 up
+```
+
+Assign addresses:
+
+```bash
+sudo ip addr add 192.0.2.1/24 dev veth0
+
+sudo ip addr add 192.0.2.2/24 dev veth1
+```
+
+Test connectivity:
+
+```bash
+ping -c 4 192.0.2.2
+```
+
+Remove the pair:
+
+```bash
+sudo ip link delete veth0
+```
+
+Deleting one endpoint also removes the associated peer.
+
+These examples use documentation-only IP address space and are intended for isolated testing.
+
+#### Managing Interfaces with NetworkManager
+
+NetworkManager is widely used to manage network connections on Linux systems.
+
+Its command-line tool is `nmcli`.
+
+Display device status:
+
+```bash
+nmcli device status
+```
+
+Display all saved connections:
+
+```bash
+nmcli connection show
+```
+
+Display active connections:
+
+```bash
+nmcli connection show --active
+```
+
+Inspect a specific device:
+
+```bash
+nmcli device show eth0
+```
+
+Disconnect an interface:
+
+```bash
+sudo nmcli device disconnect eth0
+```
+
+Reconnect an interface:
+
+```bash
+sudo nmcli device connect eth0
+```
+
+The behavior of these commands depends on whether NetworkManager manages the selected device.
+
+#### Configuring Persistent Network Interfaces
+
+Commands such as `ip link set` and `ip addr add` generally modify the current runtime configuration.
+
+Persistent settings should be stored using the network management system active on the Linux distribution.
+
+Common configuration systems include:
+
+- NetworkManager.
+- systemd-networkd.
+- Netplan.
+- Distribution-specific network configuration services.
+
+For example, NetworkManager can create a persistent Ethernet connection:
+
+```bash
+sudo nmcli connection add \
+  type ethernet \
+  ifname eth0 \
+  con-name rootbound-ethernet \
+  ipv4.method manual \
+  ipv4.addresses 192.168.1.100/24 \
+  ipv4.gateway 192.168.1.1
+```
+
+Activate the connection:
+
+```bash
+sudo nmcli connection up rootbound-ethernet
+```
+
+Inspect the connection:
+
+```bash
+nmcli connection show rootbound-ethernet
+```
+
+This example assumes that NetworkManager is installed and manages `eth0`. The IP configuration must also match the actual network.
+
+#### Removing Network Configuration
+
+Remove a temporary IPv4 address:
+
+```bash
+sudo ip addr del 192.168.1.100/24 dev eth0
+```
+
+Remove a temporary IPv6 address:
+
+```bash
+sudo ip -6 addr del 2001:db8:1::100/64 dev eth0
+```
+
+Delete a virtual interface:
+
+```bash
+sudo ip link delete dummy0
+```
+
+Remove a saved NetworkManager connection:
+
+```bash
+sudo nmcli connection delete rootbound-ethernet
+```
+
+Always verify the interface and connection names before removing configuration.
+
+#### Best Practices for Interface Management
+
+- Inspect an interface before modifying it.
+- Use `ip` and `iproute2` for modern Linux networking administration.
+- Verify IP addresses and prefix lengths.
+- Understand the difference between administrative and operational states.
+- Check MTU compatibility across the network path.
+- Use the active network manager for persistent configuration.
+- Avoid changing remote management interfaces without a recovery plan.
+- Test virtual interfaces in an isolated environment.
+- Monitor interface statistics for errors and dropped packets.
+
+---
 
 ### Understanding MAC Addresses
 
+A MAC address (Media Access Control address) is a link-layer identifier associated with a network interface.
+
+MAC addresses are primarily used to identify network interfaces within local network technologies such as Ethernet.
+
+Unlike IP addresses, which provide logical addressing and routing across networks, MAC addresses are used for local frame delivery.
+
+A MAC address is commonly 48 bits long for Ethernet interfaces.
+
+#### MAC Address Structure
+
+A standard 48-bit MAC address consists of six groups of hexadecimal digits.
+
+Example:
+
+```text
+00:1A:2B:3C:4D:5E
+```
+
+Each hexadecimal group represents 8 bits.
+
+Therefore:
+
+```text
+6 x 8 = 48 bits
+```
+
+The address can also be represented in other formats:
+
+```text
+00:1A:2B:3C:4D:5E
+
+00-1A-2B-3C-4D-5E
+
+001A.2B3C.4D5E
+```
+
+All three formats can represent the same 48-bit address.
+
+#### Understanding the OUI
+
+The first 24 bits of a traditional universally administered MAC address are commonly associated with an Organizationally Unique Identifier (OUI).
+
+The OUI is allocated by IEEE to identify an organization responsible for a block of MAC addresses.
+
+The remaining bits identify an individual interface within that allocation.
+
+Example:
+
+```text
+00:1A:2B:3C:4D:5E
+|--------| |-----|
+    OUI    Device-specific portion
+```
+
+Modern MAC address allocation also includes other IEEE assignment formats, so not every address should be interpreted using only a simple OUI lookup.
+
+#### Understanding MAC Address Bits
+
+Two important bits in the first octet help identify MAC address properties.
+
+**1. Individual/Group Bit (I/G)**
+
+This bit determines whether the address represents an individual interface or a group.
+
+- 0 — Individual (Unicast).
+- 1 — Group (Multicast).
+
+**2. Universal/Local Bit (U/L)**
+
+This bit indicates whether the address is universally or locally administered.
+
+- 0 — Universally administered.
+- 1 — Locally administered.
+
+For example, a MAC address beginning with:
+
+```text
+02:...
+```
+
+has the locally administered bit set and the individual/group bit cleared.
+
+This is a common format for locally administered unicast addresses.
+
+#### Types of MAC Addresses
+
+MAC addresses can be categorized into three main types.
+
+**1. Unicast MAC Address**
+
+A unicast MAC address identifies a single network interface.
+
+Example:
+
+```text
+00:1A:2B:3C:4D:5E
+```
+
+Frames sent to a unicast destination are intended for one network interface.
+
+**2. Multicast MAC Address**
+
+A multicast MAC address identifies a group of network interfaces.
+
+Ethernet multicast addresses have the individual/group bit set.
+
+They allow one sender to transmit frames to multiple interested receivers.
+
+**3. Broadcast MAC Address**
+
+The Ethernet broadcast address is:
+
+```text
+FF:FF:FF:FF:FF:FF
+```
+
+It represents all devices within the local Ethernet broadcast domain.
+
+A broadcast frame is delivered to all devices in that Layer 2 broadcast domain, subject to network configuration.
+
+#### Understanding Universally and Locally Administered Addresses
+
+A universally administered address is assigned according to an IEEE allocation scheme.
+
+A locally administered address is configured locally by software or an administrator.
+
+Locally administered addresses are commonly used in:
+
+- Virtual machines.
+- Containers.
+- Virtual network interfaces.
+- MAC address randomization.
+- Custom network configurations.
+
+A Linux administrator can change an interface's MAC address temporarily using `ip link`.
+
+Example:
+
+```bash
+sudo ip link set dev eth0 down
+
+sudo ip link set dev eth0 address 02:11:22:33:44:55
+
+sudo ip link set dev eth0 up
+```
+
+Verify the new address:
+
+```bash
+ip link show dev eth0
+```
+
+The new address may be overwritten by NetworkManager or another network management service.
+
+Changing a MAC address can disrupt network connectivity and may violate network access policies.
+
+#### Inspecting MAC Addresses in Linux
+
+Display all network interfaces and their MAC addresses:
+
+```bash
+ip link show
+```
+
+Display a compact interface list:
+
+```bash
+ip -br link
+```
+
+Inspect a specific interface:
+
+```bash
+ip link show dev eth0
+```
+
+Read the MAC address directly from sysfs:
+
+```bash
+cat /sys/class/net/eth0/address
+```
+
+Display detailed interface information:
+
+```bash
+ip -details link show dev eth0
+```
+
+The `ethtool` utility can also display supported hardware information:
+
+```bash
+sudo ethtool -P eth0
+```
+
+The permanent hardware address may not be available for every virtual or physical interface.
+
+#### Understanding MAC Address Randomization
+
+Some systems use MAC address randomization to improve privacy.
+
+For example, wireless clients may use different locally administered MAC addresses when connecting to different Wi-Fi networks.
+
+This makes it more difficult for network observers to track a device using a single persistent MAC address.
+
+NetworkManager supports MAC address configuration policies for managed connections.
+
+Inspect a connection's settings:
+
+```bash
+nmcli connection show
+```
+
+Inspect relevant MAC settings:
+
+```bash
+nmcli connection show "Connection Name" | grep -i mac
+```
+
+The exact configuration depends on the NetworkManager version and the selected connection type.
+
+#### MAC Addresses and Network Communication
+
+MAC addresses are important for communication within a local network.
+
+Consider two devices:
+
+```text
+Device A:
+IP: 192.168.1.10
+MAC: 00:11:22:33:44:55
+
+Device B:
+IP: 192.168.1.20
+MAC: 00:AA:BB:CC:DD:EE
+```
+
+When Device A communicates with Device B on the same subnet, it needs the destination MAC address to construct an Ethernet frame.
+
+For IPv4, ARP is commonly used to discover this address.
+
+For IPv6, Neighbor Discovery performs the corresponding address resolution function.
+
+If the destination is on another network, the sender normally uses the MAC address of its next-hop router rather than the destination host's MAC address.
+
+This distinction is essential for understanding how IP routing and Ethernet forwarding work together.
+
+---
+
 ### Understanding Ethernet
 
+Ethernet is a family of wired networking technologies standardized by IEEE 802.3.
+
+It is widely used in local area networks to connect computers, servers, switches, routers, and other network devices.
+
+Ethernet defines frame formats, MAC addressing, and communication mechanisms for transmitting data across a local network.
+
+Modern Ethernet networks commonly use switches to forward frames between connected devices.
+
+#### Understanding Ethernet Standards
+
+Ethernet has evolved through multiple standards with different transmission speeds and physical media.
+
+Common Ethernet speeds include:
+
+| Standard | Speed | Common Name |
+|---|---:|---|
+| IEEE 802.3i | 10 Mbps | 10BASE-T |
+| IEEE 802.3u | 100 Mbps | Fast Ethernet |
+| IEEE 802.3ab | 1 Gbps | 1000BASE-T |
+| IEEE 802.3an | 10 Gbps | 10GBASE-T |
+| IEEE 802.3bz | 2.5 / 5 Gbps | Multi-Gigabit Ethernet |
+| IEEE 802.3ae | 10 Gbps | 10 Gigabit Ethernet over fiber |
+
+Ethernet can operate over copper cables or fiber-optic connections.
+
+The supported speed depends on the network adapter, cable, switch, and physical network configuration.
+
+#### Understanding Ethernet Frames
+
+Ethernet transmits data using frames.
+
+An Ethernet frame contains addressing information, a type or length field, payload data, and an error-detection field.
+
+A simplified Ethernet II frame structure is:
+
+```text
++-----------------------+
+| Destination MAC       | 6 bytes
++-----------------------+
+| Source MAC            | 6 bytes
++-----------------------+
+| EtherType             | 2 bytes
++-----------------------+
+| Payload               | 46 - 1500 bytes
++-----------------------+
+| Frame Check Sequence  | 4 bytes
++-----------------------+
+```
+
+The standard Ethernet II header is 14 bytes long.
+
+The Frame Check Sequence (FCS) is used for error detection.
+
+The usual minimum Ethernet frame size is 64 bytes, and the maximum standard Ethernet frame size is commonly 1518 bytes, excluding the preamble and Start Frame Delimiter.
+
+With a single 802.1Q VLAN tag, the maximum frame size is commonly 1522 bytes.
+
+These sizes assume standard Ethernet framing without additional extensions such as jumbo frames.
+
+#### Understanding Ethernet Frame Fields
+
+**1. Destination MAC Address**
+
+Identifies the intended receiving interface or group of interfaces.
+
+**2. Source MAC Address**
+
+Identifies the transmitting interface.
+
+**3. EtherType**
+
+Identifies the protocol carried in the Ethernet payload.
+
+Common EtherType values include:
+
+| EtherType | Protocol |
+|---|---|
+| 0x0800 | IPv4 |
+| 0x0806 | ARP |
+| 0x86DD | IPv6 |
+| 0x8100 | IEEE 802.1Q VLAN-tagged frame |
+
+**4. Payload**
+
+Contains the data being transported.
+
+For example, an Ethernet frame may carry an IPv4 packet, IPv6 packet, or ARP message.
+
+**5. Frame Check Sequence**
+
+Contains a cyclic redundancy check value used to detect frame corruption.
+
+Frames with invalid FCS values are normally discarded by receiving Ethernet hardware.
+
+#### Understanding Ethernet Communication
+
+Ethernet devices communicate through frames within a local network segment.
+
+Consider three systems connected to a switch:
+
+```text
+             +----------+
+             |  Switch  |
+             +----------+
+              /   |   \
+             /    |    \
+            /     |     \
+       +------+ +------+ +------+
+       | PC 1 | | PC 2 | | PC 3 |
+       +------+ +------+ +------+
+```
+
+When PC 1 sends a frame to PC 2:
+
+1. PC 1 determines the destination MAC address.
+2. PC 1 creates an Ethernet frame.
+3. The frame is transmitted through its network interface.
+4. The switch receives the frame.
+5. The switch checks its MAC address forwarding table.
+6. The switch forwards the frame through the appropriate port.
+7. PC 2 receives and processes the frame.
+
+If the destination MAC address is unknown to the switch, it may flood the frame through other ports within the same VLAN, excluding the incoming port.
+
+Broadcast frames are also forwarded within their broadcast domain.
+
+#### Understanding Ethernet Switches
+
+An Ethernet switch connects devices within a local network.
+
+It operates primarily at Layer 2 of the OSI model.
+
+Switches maintain a MAC address table, sometimes called a forwarding database (FDB).
+
+This table associates MAC addresses with switch ports.
+
+The switch learns MAC addresses by examining the source MAC address of incoming frames.
+
+Example:
+
+| MAC Address | Switch Port |
+|---|---|
+| 00:11:22:33:44:55 | Port 1 |
+| 00:AA:BB:CC:DD:EE | Port 2 |
+| 00:12:34:56:78:90 | Port 3 |
+
+When a frame arrives, the switch uses the destination MAC address to determine where it should be forwarded.
+
+Linux bridges also maintain forwarding databases.
+
+Inspect the Linux bridge forwarding database:
+
+```bash
+bridge fdb show
+```
+
+Inspect bridge interfaces:
+
+```bash
+bridge link show
+```
+
+#### Understanding Collision Domains and Broadcast Domains
+
+A collision domain is a network segment in which devices could experience frame transmission collisions.
+
+Traditional shared Ethernet networks using hubs had a shared collision domain.
+
+Modern switched full-duplex Ethernet links generally eliminate collisions on each link.
+
+A broadcast domain is the network segment within which Layer 2 broadcast frames are forwarded.
+
+VLANs are commonly used to separate a switched network into multiple broadcast domains.
+
+Routers separate broadcast domains because they do not normally forward Ethernet broadcasts between IP networks.
+
+#### Understanding VLANs
+
+A VLAN (Virtual Local Area Network) logically separates a physical Ethernet network into multiple Layer 2 networks.
+
+VLANs allow administrators to separate traffic without requiring physically separate switches for every network segment.
+
+Example:
+
+```text
+              +----------------+
+              | Managed Switch |
+              +----------------+
+                 /          \
+                /            \
+          VLAN 10            VLAN 20
+          Users              Servers
+```
+
+IEEE 802.1Q defines a VLAN tagging mechanism that inserts a VLAN tag into an Ethernet frame.
+
+The VLAN tag includes:
+
+- Tag Protocol Identifier (TPID).
+- Priority Code Point (PCP).
+- Drop Eligible Indicator (DEI).
+- VLAN Identifier (VID).
+
+The VLAN Identifier is 12 bits long, allowing VLAN IDs from 0 to 4095, although some values are reserved and ordinary VLAN IDs are commonly 1 through 4094.
+
+Linux can create VLAN interfaces using:
+
+```bash
+sudo ip link add link eth0 name eth0.10 type vlan id 10
+```
+
+Inspect VLAN interfaces:
+
+```bash
+ip -d link show type vlan
+```
+
+VLAN tagging requires compatible switch port configuration.
+
+#### Understanding Full-Duplex and Half-Duplex
+
+Ethernet interfaces can operate in different duplex modes.
+
+**Half-Duplex**
+
+Devices can transmit or receive at a given time, but not both simultaneously.
+
+This mode is associated with older shared Ethernet technologies.
+
+**Full-Duplex**
+
+Devices can transmit and receive simultaneously.
+
+Modern switched Ethernet networks commonly operate in full-duplex mode.
+
+Inspect interface speed and duplex:
+
+```bash
+sudo ethtool eth0
+```
+
+Look for output similar to:
+
+```text
+Speed: 1000Mb/s
+Duplex: Full
+Auto-negotiation: on
+Link detected: yes
+```
+
+Actual output depends on the hardware and driver.
+
+#### Inspecting Ethernet Interfaces with ethtool
+
+`ethtool` is a utility for querying and managing Ethernet device settings.
+
+Install it on Debian or Ubuntu:
+
+```bash
+sudo apt install ethtool
+```
+
+On Fedora:
+
+```bash
+sudo dnf install ethtool
+```
+
+Display interface information:
+
+```bash
+sudo ethtool eth0
+```
+
+Display supported link modes:
+
+```bash
+sudo ethtool eth0 | grep -A 20 "Supported link modes"
+```
+
+Display driver information:
+
+```bash
+sudo ethtool -i eth0
+```
+
+Display statistics:
+
+```bash
+sudo ethtool -S eth0
+```
+
+Display the permanent MAC address:
+
+```bash
+sudo ethtool -P eth0
+```
+
+Some operations and statistics may not be supported by virtual interfaces or particular drivers.
+
+#### Understanding Ethernet and MTU
+
+Ethernet commonly uses an IP MTU of 1500 bytes.
+
+The MTU determines the maximum IP packet size that can be transmitted through an interface without IP-layer fragmentation.
+
+Jumbo Frames allow larger payloads in environments where all relevant network devices support compatible MTU values.
+
+For example:
+
+```bash
+sudo ip link set dev eth0 mtu 9000
+```
+
+Jumbo Frames must be configured consistently across the relevant network path.
+
+An inconsistent MTU can cause packet loss or connectivity issues, especially when Path MTU Discovery is not functioning correctly.
+
+#### Best Practices for Ethernet Administration
+
+- Verify Ethernet link status before troubleshooting higher network layers.
+- Check interface speed and duplex settings.
+- Use compatible MTU values across the network path.
+- Understand how switches learn MAC addresses.
+- Use VLANs to separate network traffic when appropriate.
+- Monitor interface errors and dropped frames.
+- Use `ethtool` to inspect supported hardware features.
+- Verify switch configuration before troubleshooting VLAN connectivity.
+
+---
+
 ### Understanding ARP and RARP
+
+ARP and RARP are protocols historically associated with mapping between network-layer and link-layer addressing.
+
+ARP is still an important part of IPv4 networking.
+
+RARP is an obsolete protocol that was historically used to discover an IPv4 address from a device's MAC address.
+
+Understanding these protocols helps explain how devices discover local network destinations and how Ethernet communication works with IP addressing.
+
+#### Understanding Address Resolution Protocol (ARP)
+
+Address Resolution Protocol (ARP) is used in IPv4 networks to discover the MAC address associated with an IPv4 address on the local network.
+
+IP addresses provide logical addressing, while Ethernet requires a destination MAC address to deliver a frame on the local link.
+
+ARP connects these two addressing systems.
+
+For example, suppose a Linux system wants to communicate with:
+
+```text
+Destination IP: 192.168.1.20
+```
+
+The system knows the destination IP address but does not know the corresponding MAC address.
+
+It uses ARP to discover that information.
+
+#### How ARP Works
+
+The ARP process generally follows these steps:
+
+1. The sender checks its local routing table.
+2. It determines whether the destination is on the local subnet.
+3. If the destination is local, it checks its ARP neighbor cache.
+4. If no valid mapping exists, it sends an ARP request.
+5. The request is sent as an Ethernet broadcast.
+6. The device with the requested IPv4 address sends an ARP reply.
+7. The sender stores the IP-to-MAC mapping in its neighbor table.
+8. The sender transmits the Ethernet frame using the discovered destination MAC address.
+
+Example network:
+
+```text
++-------------------+       +-------------------+
+| Device A          |       | Device B          |
+|                   |       |                   |
+| IP: 192.168.1.10  |       | IP: 192.168.1.20  |
+| MAC: AA:AA:AA     |       | MAC: BB:BB:BB     |
++-------------------+       +-------------------+
+          |                            |
+          +-------------+--------------+
+                        |
+                 Ethernet Network
+```
+
+Device A sends an ARP request:
+
+```text
+Who has 192.168.1.20?
+Tell 192.168.1.10
+```
+
+Device B responds:
+
+```text
+192.168.1.20 is at BB:BB:BB
+```
+
+Device A can now send Ethernet frames directly to Device B.
+
+#### Understanding ARP Request and Reply
+
+An ARP request is generally sent using the Ethernet broadcast destination:
+
+```text
+FF:FF:FF:FF:FF:FF
+```
+
+The request asks which device owns a particular IPv4 address.
+
+The device with the matching address normally responds with an ARP reply containing its MAC address.
+
+An ARP reply is typically sent as a unicast Ethernet frame to the requester.
+
+ARP operates within the local broadcast domain and is not normally forwarded by routers.
+
+#### Understanding ARP Packet Structure
+
+An Ethernet/IPv4 ARP packet contains several fields.
+
+| Field | Description |
+|---|---|
+| Hardware Type | Identifies the link-layer technology |
+| Protocol Type | Identifies the network-layer protocol |
+| Hardware Address Length | Length of the hardware address |
+| Protocol Address Length | Length of the protocol address |
+| Operation | Request or reply |
+| Sender Hardware Address | Sender's MAC address |
+| Sender Protocol Address | Sender's IPv4 address |
+| Target Hardware Address | Target's MAC address |
+| Target Protocol Address | Target's IPv4 address |
+
+For Ethernet and IPv4:
+
+```text
+Hardware Type: 1
+Protocol Type: 0x0800
+Hardware Length: 6
+Protocol Length: 4
+```
+
+Common ARP operation values are:
+
+```text
+1 = ARP Request
+2 = ARP Reply
+```
+
+#### Understanding the ARP Cache
+
+Linux maintains neighbor information to avoid sending an ARP request every time it communicates with the same local device.
+
+This information is stored in the kernel neighbor table.
+
+Display the neighbor table:
+
+```bash
+ip neigh show
+```
+
+Example output:
+
+```text
+192.168.1.1 dev eth0 lladdr 00:11:22:33:44:55 REACHABLE
+192.168.1.20 dev eth0 lladdr 00:AA:BB:CC:DD:EE STALE
+```
+
+Important neighbor states include:
+
+| State | Description |
+|---|---|
+| REACHABLE | Neighbor is considered reachable |
+| STALE | Entry exists but reachability has not recently been confirmed |
+| DELAY | Reachability confirmation is delayed |
+| PROBE | Neighbor reachability is being actively checked |
+| INCOMPLETE | Address resolution is in progress |
+| FAILED | Resolution or reachability failed |
+| PERMANENT | Entry is configured as permanent |
+
+The kernel updates these states as network communication occurs.
+
+#### Inspecting ARP Information in Linux
+
+The modern way to inspect ARP and neighbor information is through the `ip neigh` command.
+
+Display all neighbor entries:
+
+```bash
+ip neigh show
+```
+
+Display entries for a specific interface:
+
+```bash
+ip neigh show dev eth0
+```
+
+Display IPv4 neighbor entries:
+
+```bash
+ip -4 neigh show
+```
+
+Display IPv6 neighbor entries:
+
+```bash
+ip -6 neigh show
+```
+
+Display detailed neighbor information:
+
+```bash
+ip -s neigh show
+```
+
+The legacy `arp` utility may also be available.
+
+Display the ARP table:
+
+```bash
+arp -n
+```
+
+However, `arp` is considered an older tool. Modern Linux administration should generally use `ip neigh`.
+
+#### Generating ARP Traffic
+
+The easiest way to generate ARP traffic is to communicate with a device on the local subnet.
+
+For example:
+
+```bash
+ping -c 1 192.168.1.1
+```
+
+Inspect the neighbor table afterward:
+
+```bash
+ip neigh show
+```
+
+If the gateway address is not already cached, Linux may perform ARP resolution before transmitting the IP packet.
+
+The exact behavior depends on the existing neighbor cache and network configuration.
+
+#### Adding a Static ARP Neighbor Entry
+
+Linux allows administrators to configure static neighbor entries.
+
+Example:
+
+```bash
+sudo ip neigh add 192.168.1.20 \
+  lladdr 00:AA:BB:CC:DD:EE \
+  dev eth0 nud permanent
+```
+
+Inspect the entry:
+
+```bash
+ip neigh show dev eth0
+```
+
+Delete the entry:
+
+```bash
+sudo ip neigh del 192.168.1.20 dev eth0
+```
+
+Static neighbor entries can be useful in specialized environments, but incorrect mappings can prevent network communication.
+
+#### Understanding ARP Security Risks
+
+ARP does not provide built-in authentication.
+
+This creates opportunities for attacks such as ARP spoofing and ARP poisoning.
+
+**ARP Spoofing**
+
+An attacker sends forged ARP messages to associate their MAC address with another device's IP address.
+
+For example, an attacker may attempt to associate their MAC address with the default gateway's IP address.
+
+**ARP Poisoning**
+
+ARP poisoning involves corrupting the ARP caches of network devices using false address mappings.
+
+Possible consequences include:
+
+- Man-in-the-middle attacks.
+- Traffic interception.
+- Traffic modification.
+- Network disruption.
+- Denial of service.
+
+#### Detecting Suspicious ARP Activity
+
+Administrators can inspect neighbor entries:
+
+```bash
+ip neigh show
+```
+
+Monitor ARP traffic:
+
+```bash
+sudo tcpdump -i eth0 arp
+```
+
+Display detailed ARP packets:
+
+```bash
+sudo tcpdump -n -e -vvv -i eth0 arp
+```
+
+Repeated changes in gateway MAC address mappings may indicate a configuration issue or suspicious activity.
+
+However, MAC address changes can also occur legitimately because of failover, virtualization, interface replacement, or network reconfiguration.
+
+#### Preventing ARP-Based Attacks
+
+Possible defensive measures include:
+
+- Dynamic ARP Inspection (DAI) on supported managed switches.
+- DHCP snooping.
+- Static neighbor entries in carefully controlled environments.
+- Network segmentation.
+- Monitoring ARP traffic.
+- Using encrypted protocols such as SSH and HTTPS.
+- Applying appropriate switch security policies.
+
+Encrypted application protocols help protect data confidentiality and integrity even when an attacker can observe local network traffic.
+
+#### Understanding Reverse Address Resolution Protocol (RARP)
+
+Reverse Address Resolution Protocol (RARP) was designed to allow a device to discover its IPv4 address using its MAC address.
+
+It was historically useful for diskless workstations that did not have local storage containing network configuration.
+
+A device knew its hardware address but did not know its IP address.
+
+It sent a RARP request to a RARP server, which provided the corresponding IP address.
+
+#### How RARP Works
+
+The historical RARP process can be summarized as follows:
+
+1. A device starts without a configured IPv4 address.
+2. It knows its own MAC address.
+3. It broadcasts a RARP request on the local network.
+4. A RARP server receives the request.
+5. The server checks its MAC-to-IP mapping database.
+6. The server sends a RARP reply containing the assigned IPv4 address.
+7. The device configures the returned address.
+
+Example:
+
+```text
+Client MAC:
+00:11:22:33:44:55
+
+RARP Server Mapping:
+00:11:22:33:44:55 -> 192.168.1.50
+```
+
+The server returns:
+
+```text
+Assigned IPv4 Address:
+192.168.1.50
+```
+
+#### Understanding ARP vs. RARP
+
+ARP and RARP perform opposite address-mapping functions.
+
+| Feature | ARP | RARP |
+|---|---|---|
+| Full Name | Address Resolution Protocol | Reverse Address Resolution Protocol |
+| Mapping | IPv4 to MAC | MAC to IPv4 |
+| Purpose | Discover a local-link MAC address | Discover an IPv4 address |
+| Historical Usage | IPv4 Ethernet communication | Diskless workstation configuration |
+| Current Status | Still used in IPv4 networks | Obsolete |
+| Modern Alternative | IPv6 uses NDP | DHCP and BOOTP |
+
+#### Why RARP Became Obsolete
+
+RARP had several limitations:
+
+- It only provided an IPv4 address.
+- It required a RARP server on the local network.
+- It did not provide subnet masks.
+- It did not provide default gateway information.
+- It did not provide DNS configuration.
+- It was not designed for more advanced network configuration.
+
+BOOTP and later DHCP provided more flexible mechanisms for automatic network configuration.
+
+Today, RARP is considered obsolete and is not commonly used in modern Linux networking environments.
+
+#### Understanding DHCP as a Modern Alternative
+
+Dynamic Host Configuration Protocol (DHCP) is commonly used to automatically provide network configuration to devices.
+
+A DHCP server can provide:
+
+- IPv4 address.
+- Subnet mask.
+- Default gateway.
+- DNS server addresses.
+- Lease duration.
+- Additional network configuration options.
+
+The common DHCPv4 process is known as DORA:
+
+| Step | Message | Description |
+|---|---|---|
+| 1 | Discover | Client searches for DHCP servers |
+| 2 | Offer | Server offers an IP configuration |
+| 3 | Request | Client requests the offered configuration |
+| 4 | Acknowledge | Server confirms the lease |
+
+Unlike RARP, DHCP provides much more than a simple IP address mapping.
+
+#### Capturing ARP Traffic with tcpdump
+
+`tcpdump` is a command-line packet analyzer that can capture and inspect network traffic.
+
+Install it on Debian or Ubuntu:
+
+```bash
+sudo apt install tcpdump
+```
+
+On Fedora:
+
+```bash
+sudo dnf install tcpdump
+```
+
+Capture ARP traffic:
+
+```bash
+sudo tcpdump -i eth0 arp
+```
+
+Display Ethernet headers:
+
+```bash
+sudo tcpdump -e -i eth0 arp
+```
+
+Display detailed packet information:
+
+```bash
+sudo tcpdump -nn -vvv -i eth0 arp
+```
+
+Save captured packets to a file:
+
+```bash
+sudo tcpdump -i eth0 arp -w arp-traffic.pcap
+```
+
+Read a previously captured file:
+
+```bash
+tcpdump -r arp-traffic.pcap
+```
+
+Packet capture generally requires elevated privileges or appropriate capture capabilities.
+
+#### Summary of ARP and RARP
+
+| Concept | Description |
+|---|---|
+| ARP | Resolves IPv4 addresses to MAC addresses on a local link |
+| ARP Request | Broadcast request for a MAC address |
+| ARP Reply | Response containing the requested MAC address |
+| ARP Cache | Stores neighbor address mappings |
+| Neighbor Table | Linux kernel table for neighbor information |
+| ARP Spoofing | Forged ARP messages used to manipulate mappings |
+| RARP | Historical protocol for discovering IPv4 addresses from MAC addresses |
+| DHCP | Modern protocol for automatic network configuration |
+| tcpdump | Command-line packet capture and analysis tool |
+
+#### Best Practices
+
+- Understand the difference between IP and MAC addressing.
+- Use `ip neigh` to inspect neighbor information.
+- Monitor ARP traffic when investigating local network problems.
+- Avoid unnecessary static ARP entries.
+- Understand the risks of ARP spoofing and poisoning.
+- Use network segmentation and switch security features where available.
+- Use DHCP instead of RARP for modern automatic IPv4 configuration.
+- Remember that ARP is used for IPv4, while IPv6 uses Neighbor Discovery.
+- Use `tcpdump` to investigate Ethernet and ARP communication.
+
+#### Additional Resources
+
+- [IEEE 802.3 — Ethernet Standard](https://standards.ieee.org/standard/802_3-2022.html)
+- [RFC 826 — An Ethernet Address Resolution Protocol](https://www.rfc-editor.org/rfc/rfc826)
+- [RFC 903 — A Reverse Address Resolution Protocol](https://www.rfc-editor.org/rfc/rfc903)
+- [RFC 2131 — Dynamic Host Configuration Protocol](https://www.rfc-editor.org/rfc/rfc2131)
+- [Linux ip Manual](https://man7.org/linux/man-pages/man8/ip.8.html)
+- [Linux ip-link Manual](https://man7.org/linux/man-pages/man8/ip-link.8.html)
+- [Linux bridge Manual](https://man7.org/linux/man-pages/man8/bridge.8.html)
+- [Linux ethtool Manual](https://man7.org/linux/man-pages/man8/ethtool.8.html)
+- [Linux tcpdump Manual](https://man7.org/linux/man-pages/man8/tcpdump.8.html)
+- [Linux Kernel Networking Documentation](https://docs.kernel.org/networking/)
 
 ---
 
