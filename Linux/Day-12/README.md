@@ -662,11 +662,108 @@
       - [Additional Resources](#additional-resources-9)
   - [Network Troubleshooting and Monitoring](#network-troubleshooting-and-monitoring)
     - [Testing Connectivity with ping](#testing-connectivity-with-ping)
+      - [Understanding ICMP](#understanding-icmp)
+      - [Understanding How ping Works](#understanding-how-ping-works)
+      - [Testing Connectivity to an IP Address](#testing-connectivity-to-an-ip-address)
+      - [Testing Connectivity to a Hostname](#testing-connectivity-to-a-hostname)
+      - [Limiting the Number of Packets](#limiting-the-number-of-packets)
+      - [Controlling the Packet Interval](#controlling-the-packet-interval)
+      - [Setting Packet Size](#setting-packet-size)
+      - [Understanding TTL](#understanding-ttl)
+      - [Testing IPv4 and IPv6 Connectivity](#testing-ipv4-and-ipv6-connectivity)
+      - [Understanding Packet Loss](#understanding-packet-loss)
+      - [Understanding Network Latency](#understanding-network-latency)
+      - [Testing MTU and Fragmentation](#testing-mtu-and-fragmentation)
+      - [Using ping in Scripts](#using-ping-in-scripts)
+      - [Understanding ping Limitations](#understanding-ping-limitations)
     - [Tracing Routes with traceroute](#tracing-routes-with-traceroute)
+      - [Understanding How traceroute Works](#understanding-how-traceroute-works)
+      - [Running traceroute](#running-traceroute)
+      - [Understanding Traceroute Probes](#understanding-traceroute-probes)
+      - [Understanding Different Traceroute Methods](#understanding-different-traceroute-methods)
+      - [Understanding Traceroute Options](#understanding-traceroute-options)
+      - [Understanding Asterisks in Traceroute Output](#understanding-asterisks-in-traceroute-output)
+      - [Understanding Hop Latency](#understanding-hop-latency)
+      - [Understanding traceroute and Routing Problems](#understanding-traceroute-and-routing-problems)
+      - [Using tracepath](#using-tracepath)
+      - [Understanding mtr](#understanding-mtr)
     - [Inspecting Connections with ss](#inspecting-connections-with-ss)
+      - [Understanding Network Sockets](#understanding-network-sockets-1)
+      - [Understanding TCP Socket States](#understanding-tcp-socket-states)
+      - [Understanding ss Command Syntax](#understanding-ss-command-syntax)
+      - [Displaying All Listening TCP and UDP Ports](#displaying-all-listening-tcp-and-udp-ports)
+      - [Displaying All TCP Connections](#displaying-all-tcp-connections)
+      - [Displaying All UDP Sockets](#displaying-all-udp-sockets)
+      - [Displaying Established Connections](#displaying-established-connections)
+      - [Displaying Process Information](#displaying-process-information)
+      - [Displaying Socket Statistics](#displaying-socket-statistics)
+      - [Filtering by Port Number](#filtering-by-port-number)
+      - [Filtering by IP Address](#filtering-by-ip-address)
+      - [Displaying IPv4 and IPv6 Connections](#displaying-ipv4-and-ipv6-connections)
+      - [Understanding Receive and Send Queues](#understanding-receive-and-send-queues)
+      - [Understanding Important ss Options](#understanding-important-ss-options)
+      - [Comparing ss and netstat](#comparing-ss-and-netstat)
     - [Inspecting Network Traffic](#inspecting-network-traffic)
+      - [Understanding Packet Capture](#understanding-packet-capture)
+      - [Understanding tcpdump](#understanding-tcpdump)
+      - [Installing tcpdump](#installing-tcpdump)
+      - [Listing Available Network Interfaces](#listing-available-network-interfaces)
+      - [Capturing Packets on an Interface](#capturing-packets-on-an-interface)
+      - [Limiting the Number of Captured Packets](#limiting-the-number-of-captured-packets)
+      - [Displaying Numeric Addresses](#displaying-numeric-addresses)
+      - [Capturing Specific Protocols](#capturing-specific-protocols)
+      - [Filtering by IP Address](#filtering-by-ip-address-1)
+      - [Filtering by Port](#filtering-by-port)
+      - [Combining Packet Filters](#combining-packet-filters)
+      - [Inspecting TCP Connections](#inspecting-tcp-connections)
+      - [Capturing DNS Traffic](#capturing-dns-traffic)
+      - [Displaying Packet Contents](#displaying-packet-contents)
+      - [Saving Packet Captures](#saving-packet-captures)
+      - [Capturing Traffic with a Time Limit](#capturing-traffic-with-a-time-limit)
+      - [Understanding tshark](#understanding-tshark)
+      - [Understanding Wireshark](#understanding-wireshark)
+      - [Understanding Packet Capture Permissions](#understanding-packet-capture-permissions)
+      - [Understanding Network Traffic Inspection Limitations](#understanding-network-traffic-inspection-limitations)
     - [Monitoring Network Usage](#monitoring-network-usage)
+      - [Understanding Network Bandwidth](#understanding-network-bandwidth)
+      - [Understanding Incoming and Outgoing Traffic](#understanding-incoming-and-outgoing-traffic)
+      - [Monitoring Interface Statistics with ip](#monitoring-interface-statistics-with-ip)
+      - [Monitoring Network Usage with nload](#monitoring-network-usage-with-nload)
+      - [Monitoring Connections with iftop](#monitoring-connections-with-iftop)
+      - [Monitoring Per-Process Network Usage with nethogs](#monitoring-per-process-network-usage-with-nethogs)
+      - [Monitoring Network Traffic with vnstat](#monitoring-network-traffic-with-vnstat)
+      - [Monitoring Network Usage with sar](#monitoring-network-usage-with-sar)
+      - [Monitoring Network Usage with bmon](#monitoring-network-usage-with-bmon)
+      - [Monitoring Network Usage with iptraf-ng](#monitoring-network-usage-with-iptraf-ng)
+      - [Monitoring Interface Performance with ethtool](#monitoring-interface-performance-with-ethtool)
+      - [Monitoring Network Traffic Over Time](#monitoring-network-traffic-over-time)
+      - [Understanding Network Monitoring Metrics](#understanding-network-monitoring-metrics)
+      - [Understanding Network Troubleshooting Workflow](#understanding-network-troubleshooting-workflow)
+      - [Common Network Problems and Diagnostic Commands](#common-network-problems-and-diagnostic-commands)
+      - [Best Practices for Network Troubleshooting and Monitoring](#best-practices-for-network-troubleshooting-and-monitoring)
+      - [Summary](#summary-3)
+      - [Additional Resources](#additional-resources-10)
   - [Practical Exercises](#practical-exercises)
+    - [Exercise 1 — Understanding Network Fundamentals](#exercise-1--understanding-network-fundamentals)
+    - [Exercise 2 — Understanding TCP/IP and IP Addressing](#exercise-2--understanding-tcpip-and-ip-addressing)
+    - [Exercise 3 — Working with Network Interfaces and Ethernet](#exercise-3--working-with-network-interfaces-and-ethernet)
+    - [Exercise 4 — Configuring Network Interfaces and IP Addresses](#exercise-4--configuring-network-interfaces-and-ip-addresses)
+    - [Exercise 5 — Understanding DHCP](#exercise-5--understanding-dhcp)
+    - [Exercise 6 — Understanding IP Routing](#exercise-6--understanding-ip-routing)
+    - [Exercise 7 — Understanding DNS](#exercise-7--understanding-dns)
+    - [Exercise 8 — Netfilter and Firewall Management](#exercise-8--netfilter-and-firewall-management)
+    - [Exercise 9 — SSH and Remote Access](#exercise-9--ssh-and-remote-access)
+    - [Exercise 10 — Network File Transfer](#exercise-10--network-file-transfer)
+    - [Exercise 11 — Testing Connectivity with ping](#exercise-11--testing-connectivity-with-ping)
+    - [Exercise 12 — Tracing Routes with traceroute](#exercise-12--tracing-routes-with-traceroute)
+    - [Exercise 13 — Inspecting Connections with ss](#exercise-13--inspecting-connections-with-ss)
+    - [Exercise 14 — Inspecting Network Traffic with tcpdump](#exercise-14--inspecting-network-traffic-with-tcpdump)
+    - [Exercise 15 — Monitoring Network Usage](#exercise-15--monitoring-network-usage)
+    - [Exercise 16 — Network Troubleshooting with Command Pipelines](#exercise-16--network-troubleshooting-with-command-pipelines)
+    - [Exercise 17 — Network Troubleshooting Scenarios](#exercise-17--network-troubleshooting-scenarios)
+    - [Exercise 18 — Final Challenge: Complete Linux Network Administration](#exercise-18--final-challenge-complete-linux-network-administration)
+    - [Exercise 19 — Networking Knowledge Check](#exercise-19--networking-knowledge-check)
+    - [Exercise 20 — Completion Checklist](#exercise-20--completion-checklist)
 
 ---
 
@@ -22225,11 +22322,1834 @@ Check whether unusual traffic, congestion, or interface errors are contributing 
 
 ---
 
+
 ## Practical Exercises
+
+The following exercises are designed to reinforce the networking concepts and command-line tools introduced throughout Day 12.
+
+These exercises cover network fundamentals, IP addressing, subnetting, network interfaces, Ethernet, ARP, network configuration, DHCP, routing, DNS, firewall management, SSH, file transfer, and network troubleshooting.
+
+Complete the exercises in order, document your results, and use the commands introduced throughout this day to investigate and solve practical networking problems.
+
+**Important:** Some exercises require administrative privileges or modify network configuration. Perform these tasks in a virtual machine or an isolated test environment whenever possible. Avoid changing firewall rules, network interfaces, routing tables, or SSH settings on production systems or remote servers without a recovery method.
+
+### Exercise 1 — Understanding Network Fundamentals
+
+**Objective:** Understand basic networking concepts, network models, protocols, ports, and sockets.
+
+1. Explain what a computer network is and why systems communicate over networks.
+2. Identify the differences between LAN, WAN, MAN, and PAN.
+3. Compare client-server and peer-to-peer network architectures.
+4. Describe the seven layers of the OSI model.
+5. Explain the four layers of the TCP/IP model.
+6. Compare the OSI and TCP/IP models.
+7. Explain the purpose of the following protocols:
+   - Ethernet
+   - ARP
+   - IP
+   - ICMP
+   - TCP
+   - UDP
+   - DHCP
+   - DNS
+   - HTTP
+   - HTTPS
+   - SSH
+8. Explain the difference between TCP and UDP.
+9. Describe the purpose of network ports and sockets.
+10. Identify the default ports of the following services:
+
+| Service | Port | Protocol |
+|---|---:|---|
+| SSH | 22 | TCP |
+| DNS | 53 | UDP/TCP |
+| DHCP Server | 67 | UDP |
+| DHCP Client | 68 | UDP |
+| HTTP | 80 | TCP |
+| HTTPS | 443 | TCP |
+| FTP | 21 | TCP |
+| SMTP | 25 | TCP |
+| NTP | 123 | UDP |
+| MySQL | 3306 | TCP |
+| PostgreSQL | 5432 | TCP |
+
+11. Explain the differences between bandwidth, throughput, latency, jitter, and packet loss.
+12. Describe the process of encapsulation and decapsulation in network communication.
+
+### Exercise 2 — Understanding TCP/IP and IP Addressing
+
+**Objective:** Identify IP addresses, understand IPv4 and IPv6, and practice subnetting.
+
+1. Explain the differences between IPv4 and IPv6.
+2. Identify the following IPv4 address components:
+   - Network portion
+   - Host portion
+   - Subnet mask
+   - Network address
+   - Broadcast address
+3. Classify the following addresses:
+
+| IP Address | Expected Classification |
+|---|---|
+| `192.168.1.10` | Private IPv4 |
+| `10.0.0.5` | Private IPv4 |
+| `172.16.5.20` | Private IPv4 |
+| `8.8.8.8` | Public IPv4 |
+| `127.0.0.1` | Loopback |
+| `169.254.10.5` | Link-local |
+| `224.0.0.1` | Multicast |
+| `::1` | IPv6 loopback |
+| `fe80::1` | IPv6 link-local |
+| `2001:db8::1` | Documentation address |
+
+4. Explain the differences between public, private, loopback, link-local, and multicast addresses.
+5. Identify the subnet mask and number of conventional usable host addresses for each prefix:
+
+| CIDR | Subnet Mask | Usable IPv4 Hosts |
+|---|---|---:|
+| `/24` | `255.255.255.0` | 254 |
+| `/25` | `255.255.255.128` | 126 |
+| `/26` | `255.255.255.192` | 62 |
+| `/27` | `255.255.255.224` | 30 |
+| `/28` | `255.255.255.240` | 14 |
+| `/29` | `255.255.255.248` | 6 |
+| `/30` | `255.255.255.252` | 2 |
+
+6. Calculate the network address, broadcast address, and usable host range for:
+
+```text
+192.168.10.45/24
+```
+
+7. Repeat the calculation for:
+
+```text
+192.168.10.130/26
+```
+
+8. Divide the following network into four equal-sized IPv4 subnets:
+
+```text
+192.168.20.0/24
+```
+
+9. Explain CIDR notation and why classless addressing replaced traditional classful addressing.
+10. Explain the purpose of NAT and PAT.
+11. Inspect your current IPv4 and IPv6 configuration:
+
+```bash
+ip -4 addr show
+ip -6 addr show
+```
+
+12. Display all network interfaces:
+
+```bash
+ip link show
+```
+
+13. Identify your primary network interface and record its:
+    - Interface name
+    - IPv4 address
+    - IPv6 address, if available
+    - MAC address
+    - MTU
+    - Operational state
+
+14. Display the routing table:
+
+```bash
+ip route
+ip -6 route
+```
+
+15. Identify which interface is used for external IPv4 traffic:
+
+```bash
+ip route get 8.8.8.8
+```
+
+### Exercise 3 — Working with Network Interfaces and Ethernet
+
+**Objective:** Inspect network interfaces, understand MAC addresses, and investigate Ethernet and ARP behavior.
+
+1. List all available network interfaces:
+
+```bash
+ip link show
+```
+
+2. Display detailed interface information:
+
+```bash
+ip addr show
+```
+
+3. Identify your loopback, Ethernet, wireless, and virtual interfaces, if available.
+4. Display statistics for all interfaces:
+
+```bash
+ip -s link
+```
+
+5. Inspect the MAC address of your primary interface:
+
+```bash
+ip link show
+```
+
+6. Explain the differences between globally administered and locally administered MAC addresses.
+7. Identify the purpose of the following Ethernet frame fields:
+   - Destination MAC address
+   - Source MAC address
+   - EtherType
+   - Payload
+   - Frame Check Sequence (FCS)
+8. Explain how an Ethernet switch learns MAC addresses.
+9. Inspect the neighbor table:
+
+```bash
+ip neigh show
+```
+
+10. Display the ARP cache, if the `arp` utility is installed:
+
+```bash
+arp -n
+```
+
+11. Clear the ARP or neighbor cache for a test entry only when necessary and safe.
+12. Generate some local network traffic:
+
+```bash
+ping -c 4 192.168.1.1
+```
+
+Replace the address with your actual gateway.
+
+13. Inspect the neighbor table again:
+
+```bash
+ip neigh show
+```
+
+14. Identify the MAC address associated with your gateway.
+15. Capture ARP packets on your active interface:
+
+```bash
+sudo tcpdump -i eth0 -nn arp
+```
+
+Replace `eth0` with your actual interface.
+
+16. Explain the ARP request and ARP reply process.
+17. Explain why ARP requests are not forwarded by routers.
+18. Describe the purpose of RARP and explain why DHCP replaced it.
+19. Explain why IPv6 uses Neighbor Discovery Protocol instead of ARP.
+20. Describe how ARP spoofing can affect network security.
+
+### Exercise 4 — Configuring Network Interfaces and IP Addresses
+
+**Objective:** Practice inspecting and configuring network interfaces and IP addresses.
+
+1. Identify your active network interface:
+
+```bash
+ip link show
+```
+
+2. Display its current IP configuration:
+
+```bash
+ip addr show eth0
+```
+
+3. Inspect the current network configuration using:
+
+```bash
+ip route
+```
+
+4. In an isolated test environment, add a temporary IPv4 address to a test interface:
+
+```bash
+sudo ip addr add 192.168.50.10/24 dev eth0
+```
+
+Use an unused address and an appropriate test interface.
+
+5. Verify the new address:
+
+```bash
+ip addr show eth0
+```
+
+6. Remove the temporary address:
+
+```bash
+sudo ip addr del 192.168.50.10/24 dev eth0
+```
+
+7. Explain the difference between temporary and persistent network configuration.
+8. Inspect available NetworkManager connections:
+
+```bash
+nmcli connection show
+```
+
+9. Display the status of network devices:
+
+```bash
+nmcli device status
+```
+
+10. Inspect detailed information about your network interface:
+
+```bash
+nmcli device show eth0
+```
+
+11. Open the NetworkManager text interface:
+
+```bash
+nmtui
+```
+
+12. Explain the purpose of the following NetworkManager commands:
+
+```bash
+nmcli connection show
+nmcli device status
+nmcli connection up
+nmcli connection down
+nmcli connection modify
+```
+
+13. Describe how a static IPv4 configuration differs from DHCP-based configuration.
+14. Explain the purpose of:
+    - IP address
+    - Subnet prefix
+    - Default gateway
+    - DNS server
+    - Network interface
+15. In a disposable VM, create or modify a NetworkManager connection using a static IPv4 configuration.
+16. Verify the resulting configuration using:
+
+```bash
+ip addr show
+ip route
+resolvectl status
+```
+
+17. Restore the original configuration after completing the exercise.
+
+**Important:** Changing an active interface or restarting its connection can disconnect your SSH session. Perform configuration exercises from the VM console or with another recovery connection available.
+
+### Exercise 5 — Understanding DHCP
+
+**Objective:** Understand DHCP allocation, lease management, and address reservations.
+
+1. Explain the purpose of DHCP.
+2. Identify the roles of:
+   - DHCP client
+   - DHCP server
+   - DHCP relay agent
+   - Address pool
+   - Lease
+3. Explain the DHCP DORA process:
+   - Discover
+   - Offer
+   - Request
+   - Acknowledgment
+4. Identify the UDP ports used by DHCPv4 and DHCPv6.
+5. Explain the differences between dynamic, automatic, and manual DHCP allocation.
+6. Identify the purpose of the following DHCP options:
+
+| Option | Purpose |
+|---:|---|
+| 1 | Subnet Mask |
+| 3 | Router |
+| 6 | DNS Servers |
+| 12 | Hostname |
+| 15 | Domain Name |
+| 51 | IP Address Lease Time |
+| 53 | DHCP Message Type |
+| 54 | DHCP Server Identifier |
+| 58 | Renewal Time |
+| 59 | Rebinding Time |
+
+7. Inspect your current IP configuration:
+
+```bash
+ip addr show
+```
+
+8. Inspect your active NetworkManager connection:
+
+```bash
+nmcli connection show --active
+```
+
+9. Identify whether your interface receives its IPv4 address through DHCP or a static configuration.
+10. Inspect DHCP-related logs:
+
+```bash
+journalctl -b | grep -i dhcp
+```
+
+11. If available, inspect the DHCP lease information stored by your network manager.
+12. Explain the purpose of DHCP lease renewal.
+13. Describe the differences between T1 and T2 lease timers.
+14. Explain what happens when a DHCP client cannot contact its original DHCP server during renewal.
+15. Explain the difference between a DHCP reservation and a manually configured static IP address.
+16. Describe how DHCP reservations identify clients using MAC addresses or client identifiers.
+17. Capture DHCP traffic in an isolated test network:
+
+```bash
+sudo tcpdump -i eth0 -nn 'udp port 67 or udp port 68'
+```
+
+18. Explain the purpose of DHCP relay agents and why they are needed across different IP subnets.
+19. Describe at least three security risks associated with unauthorized DHCP servers.
+20. Explain why DHCPv6 does not normally provide the IPv6 default gateway.
+
+### Exercise 6 — Understanding IP Routing
+
+**Objective:** Inspect routing tables, understand gateways, and practice static routing.
+
+1. Display the IPv4 routing table:
+
+```bash
+ip route
+```
+
+2. Display the IPv6 routing table:
+
+```bash
+ip -6 route
+```
+
+3. Identify the default route.
+4. Explain the difference between a directly connected route and a default route.
+5. Identify the gateway and interface used for external traffic.
+6. Inspect the route selected for a destination:
+
+```bash
+ip route get 8.8.8.8
+```
+
+7. Explain the longest-prefix-match routing principle.
+8. Describe how route metrics influence route selection.
+9. Explain the differences between a router, gateway, and default gateway.
+10. In an isolated virtual network, create a temporary static route:
+
+```bash
+sudo ip route add 192.168.60.0/24 via 192.168.1.1
+```
+
+11. Verify the route:
+
+```bash
+ip route show
+```
+
+12. Inspect the route selected for a host in the new subnet:
+
+```bash
+ip route get 192.168.60.10
+```
+
+13. Remove the temporary route:
+
+```bash
+sudo ip route del 192.168.60.0/24
+```
+
+14. Explain why routes created using `ip route` normally disappear after reboot.
+15. Identify how NetworkManager or another network configuration manager can make routes persistent.
+16. Explain the purpose of IP forwarding.
+17. Inspect the IPv4 forwarding setting:
+
+```bash
+sysctl net.ipv4.ip_forward
+```
+
+18. Explain the difference between packet forwarding and NAT.
+19. Describe how TTL and IPv6 Hop Limit prevent packets from circulating indefinitely.
+20. Explain the role of the routing table in deciding the next hop for an outgoing packet.
+
+### Exercise 7 — Understanding DNS
+
+**Objective:** Investigate DNS resolution, inspect DNS records, and troubleshoot name resolution.
+
+1. Explain the purpose of DNS.
+2. Describe the DNS hierarchy:
+   - Root servers
+   - Top-level domain servers
+   - Authoritative name servers
+   - Recursive resolvers
+3. Explain the difference between recursive and iterative DNS queries.
+4. Identify the purpose of the following DNS records:
+
+| Record | Purpose |
+|---|---|
+| A | Maps a hostname to an IPv4 address. |
+| AAAA | Maps a hostname to an IPv6 address. |
+| CNAME | Creates a canonical name alias. |
+| MX | Identifies mail servers. |
+| NS | Identifies authoritative name servers. |
+| SOA | Provides zone authority information. |
+| PTR | Supports reverse DNS lookup. |
+| TXT | Stores arbitrary text information. |
+| SRV | Identifies service locations. |
+| CAA | Specifies permitted certificate authorities. |
+
+5. Display the configured DNS resolver information:
+
+```bash
+resolvectl status
+```
+
+6. Inspect the resolver configuration:
+
+```bash
+cat /etc/resolv.conf
+```
+
+7. Inspect the hosts file:
+
+```bash
+cat /etc/hosts
+```
+
+8. Explain the role of `/etc/hosts` in name resolution.
+9. Inspect the hosts lookup configuration:
+
+```bash
+grep '^hosts:' /etc/nsswitch.conf
+```
+
+10. Resolve a hostname using:
+
+```bash
+getent hosts google.com
+```
+
+11. Query DNS records using `dig`:
+
+```bash
+dig google.com
+```
+
+12. Query IPv4 records:
+
+```bash
+dig A google.com
+```
+
+13. Query IPv6 records:
+
+```bash
+dig AAAA google.com
+```
+
+14. Query mail exchange records:
+
+```bash
+dig MX google.com
+```
+
+15. Query authoritative name servers:
+
+```bash
+dig NS google.com
+```
+
+16. Perform a reverse DNS lookup:
+
+```bash
+dig -x 8.8.8.8
+```
+
+17. Query a specific DNS server:
+
+```bash
+dig @8.8.8.8 google.com
+```
+
+18. Inspect DNS resolution using:
+
+```bash
+resolvectl query google.com
+```
+
+19. Clear the systemd-resolved DNS cache, if that service is in use:
+
+```bash
+sudo resolvectl flush-caches
+```
+
+20. Explain the differences between DNS resolution failure, routing failure, and general network connectivity failure.
+
+21. Describe the purposes of DNS over TLS and DNS over HTTPS.
+22. Explain why DNS can use both UDP and TCP port 53.
+
+### Exercise 8 — Netfilter and Firewall Management
+
+**Objective:** Understand Linux firewall architecture and practice managing firewall rules safely.
+
+1. Explain the purpose of Netfilter.
+2. Describe the differences between packet filtering, connection tracking, NAT, and packet modification.
+3. Identify the five major Netfilter hooks:
+   - PREROUTING
+   - INPUT
+   - FORWARD
+   - OUTPUT
+   - POSTROUTING
+4. Explain the purpose of the following iptables tables:
+   - filter
+   - nat
+   - mangle
+   - raw
+   - security
+5. Inspect the current iptables rules:
+
+```bash
+sudo iptables -L -n -v
+```
+
+6. Inspect the NAT table:
+
+```bash
+sudo iptables -t nat -L -n -v
+```
+
+7. Explain the difference between ACCEPT, DROP, and REJECT.
+8. Identify the purpose of connection tracking states:
+   - NEW
+   - ESTABLISHED
+   - RELATED
+   - INVALID
+9. Explain how iptables rules are processed.
+10. Describe the differences between iptables and nftables.
+11. Inspect the current nftables ruleset:
+
+```bash
+sudo nft list ruleset
+```
+
+12. Explain the purpose of the `inet` family in nftables.
+13. Identify the differences between runtime and permanent firewall configuration in firewalld.
+14. Check whether UFW is installed and active:
+
+```bash
+sudo ufw status verbose
+```
+
+15. Inspect the firewalld status, if installed:
+
+```bash
+sudo firewall-cmd --state
+```
+
+16. Display available firewalld zones:
+
+```bash
+sudo firewall-cmd --get-zones
+```
+
+17. Explain the purpose of firewall zones.
+18. Describe why IPv4 and IPv6 firewall rules must both be considered.
+19. Explain why indiscriminately blocking ICMPv6 can break important IPv6 functionality.
+20. Describe the risks of flushing an entire firewall ruleset.
+
+21. In an isolated test VM, configure UFW to allow SSH before enabling the firewall:
+
+```bash
+sudo ufw allow OpenSSH
+```
+
+22. Inspect the resulting rules:
+
+```bash
+sudo ufw status numbered
+```
+
+23. If you are using a disposable test VM, practice adding and removing a test port rule:
+
+```bash
+sudo ufw allow 8080/tcp
+sudo ufw delete allow 8080/tcp
+```
+
+24. Restore the original firewall configuration after the exercise.
+
+**Important:** Never enable a firewall with a default DROP policy or modify remote firewall rules without first confirming that your SSH access is allowed and that you have console or recovery access.
+
+### Exercise 9 — SSH and Remote Access
+
+**Objective:** Establish secure remote connections and understand SSH authentication.
+
+1. Explain what SSH is and why it is used.
+2. Identify the differences between SSH and Telnet.
+3. Identify the default SSH server port.
+4. Check whether the SSH client is installed:
+
+```bash
+ssh -V
+```
+
+5. Check whether the SSH service is installed and active:
+
+```bash
+systemctl status ssh
+```
+
+On some distributions, the service is named `sshd`.
+
+6. Connect to a remote Linux system:
+
+```bash
+ssh username@192.168.1.100
+```
+
+7. Explain the purpose of the SSH host key verification prompt.
+8. Inspect the SSH client configuration:
+
+```bash
+cat ~/.ssh/config
+```
+
+9. Inspect the SSH server configuration:
+
+```bash
+sudo less /etc/ssh/sshd_config
+```
+
+10. Generate an Ed25519 SSH key pair:
+
+```bash
+ssh-keygen -t ed25519 -C "rootbound-key"
+```
+
+11. Identify the purpose of the following files:
+
+```text
+~/.ssh/id_ed25519
+~/.ssh/id_ed25519.pub
+~/.ssh/known_hosts
+~/.ssh/authorized_keys
+```
+
+12. Display your public key:
+
+```bash
+cat ~/.ssh/id_ed25519.pub
+```
+
+13. Copy your public key to a test remote system:
+
+```bash
+ssh-copy-id username@192.168.1.100
+```
+
+14. Test key-based authentication:
+
+```bash
+ssh username@192.168.1.100
+```
+
+15. Explain the differences between password authentication and public-key authentication.
+16. Describe the purpose of SSH agent forwarding and why it should be used carefully.
+17. Explain the purpose of SSH port forwarding.
+18. Create a local port-forwarding example using a test service:
+
+```bash
+ssh -L 8080:127.0.0.1:80 username@192.168.1.100
+```
+
+19. Explain the purpose of the following SSH security settings:
+
+```text
+PermitRootLogin
+PasswordAuthentication
+PubkeyAuthentication
+PermitEmptyPasswords
+MaxAuthTries
+AllowUsers
+AllowGroups
+```
+
+20. Explain why the SSH server configuration should be validated before restarting the service:
+
+```bash
+sudo sshd -t
+```
+
+21. Describe the security benefits of disabling direct root SSH login and using a non-root administrative account.
+22. Explain why SSH host key verification should not be disabled casually.
+23. Identify methods for monitoring SSH authentication attempts:
+
+```bash
+sudo journalctl -u ssh
+```
+
+On some distributions, use:
+
+```bash
+sudo journalctl -u sshd
+```
+
+24. Describe how fail2ban can help protect SSH services against repeated authentication attempts.
+
+**Important:** Do not disable password authentication until public-key login has been tested successfully in a separate session. Always preserve a recovery connection when modifying SSH settings.
+
+### Exercise 10 — Network File Transfer
+
+**Objective:** Transfer files securely between Linux systems and synchronize directories.
+
+1. Explain the differences between SCP, SFTP, FTP, TFTP, and rsync.
+2. Identify which of these protocols use SSH for transport.
+3. Identify the default ports:
+
+| Protocol | Default Port | Transport |
+|---|---:|---|
+| SSH | 22 | TCP |
+| SCP | 22 | TCP |
+| SFTP | 22 | TCP |
+| FTP Control | 21 | TCP |
+| TFTP | 69 | UDP |
+| rsync Daemon | 873 | TCP |
+
+4. Create a test directory:
+
+```bash
+mkdir -p ~/network-transfer/source
+```
+
+5. Create a test file:
+
+```bash
+echo "RootBound Network Transfer" > ~/network-transfer/source/test.txt
+```
+
+6. Copy a file to a remote Linux system using SCP:
+
+```bash
+scp ~/network-transfer/source/test.txt \
+username@192.168.1.100:/tmp/
+```
+
+7. Copy a remote file to your local machine:
+
+```bash
+scp username@192.168.1.100:/tmp/test.txt \
+~/network-transfer/
+```
+
+8. Copy an entire directory recursively:
+
+```bash
+scp -r ~/network-transfer/source \
+username@192.168.1.100:/tmp/
+```
+
+9. Connect to a remote server using SFTP:
+
+```bash
+sftp username@192.168.1.100
+```
+
+10. Practice the following SFTP commands:
+
+```text
+pwd
+lpwd
+ls
+lls
+cd
+lcd
+get
+put
+mkdir
+rename
+rm
+bye
+```
+
+11. Upload and download a test file using SFTP.
+12. Synchronize a local directory with a remote directory using rsync:
+
+```bash
+rsync -av ~/network-transfer/source/ \
+username@192.168.1.100:/tmp/rootbound-backup/
+```
+
+13. Explain the difference between these two paths:
+
+```text
+source/
+source
+```
+
+14. Perform a dry run before synchronization:
+
+```bash
+rsync -av --dry-run ~/network-transfer/source/ \
+username@192.168.1.100:/tmp/rootbound-backup/
+```
+
+15. Display transfer progress:
+
+```bash
+rsync -av --progress ~/network-transfer/source/ \
+username@192.168.1.100:/tmp/rootbound-backup/
+```
+
+16. Explain the purpose of `--delete` and why it must be used carefully.
+17. Synchronize files over SSH using a non-default SSH port.
+18. Explain why FTP sends credentials and data without encryption by default.
+19. Describe the differences between active and passive FTP.
+20. Explain why TFTP is not suitable for general secure file transfer.
+21. Compare the use cases of SCP, SFTP, and rsync.
+22. Verify the transferred files using:
+
+```bash
+ls -l
+diff
+sha256sum
+```
+
+### Exercise 11 — Testing Connectivity with ping
+
+**Objective:** Use ICMP diagnostics to investigate network reachability and latency.
+
+1. Test connectivity to the local loopback address:
+
+```bash
+ping -c 4 127.0.0.1
+```
+
+2. Identify your default gateway:
+
+```bash
+ip route
+```
+
+3. Test connectivity to your default gateway:
+
+```bash
+ping -c 4 192.168.1.1
+```
+
+Replace the address with your actual gateway.
+
+4. Test connectivity to an external IP address:
+
+```bash
+ping -c 4 8.8.8.8
+```
+
+5. Test connectivity to a hostname:
+
+```bash
+ping -c 4 google.com
+```
+
+6. Compare the results of IP-based and hostname-based tests.
+7. Send a specific number of packets:
+
+```bash
+ping -c 10 8.8.8.8
+```
+
+8. Change the packet interval:
+
+```bash
+ping -i 2 -c 5 8.8.8.8
+```
+
+9. Set a different ICMP payload size:
+
+```bash
+ping -s 1000 -c 5 8.8.8.8
+```
+
+10. Force IPv4:
+
+```bash
+ping -4 -c 4 google.com
+```
+
+11. Force IPv6:
+
+```bash
+ping -6 -c 4 google.com
+```
+
+12. Record the following statistics:
+
+   - Packets transmitted.
+   - Packets received.
+   - Packet loss percentage.
+   - Minimum RTT.
+   - Average RTT.
+   - Maximum RTT.
+
+13. Explain the differences between latency, packet loss, and jitter.
+14. Describe at least five reasons why a ping request might fail.
+15. Explain why a successful ping does not guarantee that an application service is available.
+16. Use ping results to distinguish a local network problem from a possible external connectivity problem.
+
+### Exercise 12 — Tracing Routes with traceroute
+
+**Objective:** Analyze network paths and investigate routing behavior.
+
+1. Install traceroute if it is not available.
+2. Trace the route to an external hostname:
+
+```bash
+traceroute google.com
+```
+
+3. Trace the route to an external IP address:
+
+```bash
+traceroute 8.8.8.8
+```
+
+4. Display numeric IP addresses without hostname resolution:
+
+```bash
+traceroute -n google.com
+```
+
+5. Limit the maximum number of hops:
+
+```bash
+traceroute -m 15 google.com
+```
+
+6. Change the number of probes per hop:
+
+```bash
+traceroute -q 2 google.com
+```
+
+7. Perform an ICMP-based trace:
+
+```bash
+traceroute -I google.com
+```
+
+8. Perform a TCP-based trace toward HTTPS:
+
+```bash
+traceroute -T -p 443 google.com
+```
+
+9. Use tracepath to investigate the route and Path MTU:
+
+```bash
+tracepath google.com
+```
+
+10. Install and run MTR:
+
+```bash
+mtr google.com
+```
+
+11. Generate a report:
+
+```bash
+mtr -r -c 10 google.com
+```
+
+12. Record the number of hops and the response times.
+13. Identify where the largest latency changes occur.
+14. Explain why some routers display asterisks.
+15. Explain why an intermediate router with high response time does not necessarily indicate slow packet forwarding.
+16. Compare traceroute and MTR.
+
+### Exercise 13 — Inspecting Connections with ss
+
+**Objective:** Inspect listening ports, active connections, and socket states.
+
+1. Display all listening TCP and UDP sockets:
+
+```bash
+sudo ss -tuln
+```
+
+2. Display all TCP connections:
+
+```bash
+ss -ta
+```
+
+3. Display all UDP sockets:
+
+```bash
+ss -ua
+```
+
+4. Display established TCP connections:
+
+```bash
+ss -t state established
+```
+
+5. Display socket statistics:
+
+```bash
+ss -s
+```
+
+6. Display process information associated with sockets:
+
+```bash
+sudo ss -tulnp
+```
+
+7. Inspect the SSH listening port:
+
+```bash
+sudo ss -tulnp 'sport = :22'
+```
+
+8. Inspect connections involving HTTPS:
+
+```bash
+ss -tn '( sport = :443 or dport = :443 )'
+```
+
+9. Display IPv4 sockets:
+
+```bash
+ss -4 -tuln
+```
+
+10. Display IPv6 sockets:
+
+```bash
+ss -6 -tuln
+```
+
+11. Identify the services listening on your system.
+12. Identify the process and PID associated with each listening service.
+13. Explain the differences between LISTEN and ESTABLISHED states.
+14. Explain the meaning of SYN-SENT, TIME-WAIT, and CLOSE-WAIT.
+15. Describe what unusually large socket queues may indicate.
+16. Explain why a listening port does not necessarily mean that the service is accessible from other systems.
+
+### Exercise 14 — Inspecting Network Traffic with tcpdump
+
+**Objective:** Capture, filter, and analyze network packets.
+
+1. Install tcpdump if it is not available.
+2. List available capture interfaces:
+
+```bash
+sudo tcpdump -D
+```
+
+3. Capture traffic on your primary interface:
+
+```bash
+sudo tcpdump -i eth0
+```
+
+4. Capture a limited number of packets:
+
+```bash
+sudo tcpdump -i eth0 -c 20
+```
+
+5. Disable hostname and service name resolution:
+
+```bash
+sudo tcpdump -i eth0 -nn
+```
+
+6. Capture only ICMP traffic:
+
+```bash
+sudo tcpdump -i eth0 icmp
+```
+
+7. Capture DNS traffic:
+
+```bash
+sudo tcpdump -i eth0 port 53
+```
+
+8. Capture SSH traffic:
+
+```bash
+sudo tcpdump -i eth0 port 22
+```
+
+9. Capture packets involving a specific IP address:
+
+```bash
+sudo tcpdump -i eth0 host 192.168.1.100
+```
+
+10. Capture only TCP traffic:
+
+```bash
+sudo tcpdump -i eth0 tcp
+```
+
+11. Capture ARP requests and replies:
+
+```bash
+sudo tcpdump -i eth0 arp
+```
+
+12. Combine filters using logical operators:
+
+```bash
+sudo tcpdump -i eth0 'tcp and port 443'
+```
+
+13. Save packets to a capture file:
+
+```bash
+sudo tcpdump -i eth0 -w network-capture.pcap
+```
+
+14. Read the saved capture:
+
+```bash
+tcpdump -nn -r network-capture.pcap
+```
+
+15. Display packet contents in hexadecimal and ASCII:
+
+```bash
+sudo tcpdump -i eth0 -X -c 5
+```
+
+16. Generate DNS traffic in another terminal and inspect the corresponding packets.
+17. Generate a TCP connection and inspect its handshake.
+18. Explain the differences between capture filters and display filters.
+19. Open a capture file with Wireshark or TShark, if available.
+20. Identify the source address, destination address, protocol, and packet length of selected packets.
+
+**Important:** Only capture traffic on systems and networks where you have permission. Packet captures can contain sensitive information.
+
+### Exercise 15 — Monitoring Network Usage
+
+**Objective:** Monitor bandwidth, interface statistics, and network traffic over time.
+
+1. Display interface traffic counters:
+
+```bash
+ip -s link
+```
+
+2. Identify received and transmitted byte counters.
+3. Inspect interface errors and dropped packets.
+4. Install nload and monitor your primary interface:
+
+```bash
+nload
+```
+
+5. Monitor a specific interface:
+
+```bash
+nload eth0
+```
+
+6. Install iftop and inspect network connections:
+
+```bash
+sudo iftop -i eth0
+```
+
+7. Identify the remote hosts consuming the most bandwidth.
+8. Install nethogs and identify processes generating network traffic:
+
+```bash
+sudo nethogs
+```
+
+9. Install vnstat and inspect historical network usage:
+
+```bash
+vnstat
+```
+
+10. Display daily traffic statistics:
+
+```bash
+vnstat -d
+```
+
+11. Display monthly traffic statistics:
+
+```bash
+vnstat -m
+```
+
+12. Install sysstat and inspect network device statistics:
+
+```bash
+sar -n DEV 1 5
+```
+
+13. Inspect network error statistics:
+
+```bash
+sar -n EDEV 1 5
+```
+
+14. Inspect Ethernet link information:
+
+```bash
+sudo ethtool eth0
+```
+
+15. Inspect driver-specific interface statistics:
+
+```bash
+sudo ethtool -S eth0
+```
+
+16. Compare the purposes of:
+    - nload
+    - iftop
+    - nethogs
+    - vnstat
+    - sar
+    - bmon
+
+17. Explain the differences between real-time monitoring and historical monitoring.
+18. Identify at least three possible causes of high network utilization.
+19. Explain why interface counters may reset after a reboot or interface reinitialization.
+20. Create a short report containing:
+    - Interface name.
+    - Total received data.
+    - Total transmitted data.
+    - Current traffic rate.
+    - Interface errors.
+    - Interface drops.
+    - Highest observed traffic usage.
+
+### Exercise 16 — Network Troubleshooting with Command Pipelines
+
+**Objective:** Combine Linux networking commands to investigate real-world connectivity problems.
+
+1. Display the active network interfaces:
+
+```bash
+ip -br link
+```
+
+2. Display IP addresses in a compact format:
+
+```bash
+ip -br addr
+```
+
+3. Display the routing table:
+
+```bash
+ip route
+```
+
+4. Display listening ports:
+
+```bash
+sudo ss -tulnp
+```
+
+5. Identify DNS resolver information:
+
+```bash
+resolvectl status
+```
+
+6. Display the current neighbor table:
+
+```bash
+ip neigh show
+```
+
+7. Find listening TCP ports:
+
+```bash
+sudo ss -tlnp
+```
+
+8. Count listening TCP sockets:
+
+```bash
+sudo ss -tlnH | wc -l
+```
+
+9. Find SSH-related connections:
+
+```bash
+sudo ss -tnp | grep ':22'
+```
+
+10. Identify the default gateway:
+
+```bash
+ip route | grep '^default'
+```
+
+11. Inspect network interface counters:
+
+```bash
+ip -s link
+```
+
+12. Find DNS-related log entries:
+
+```bash
+journalctl -b | grep -i dns
+```
+
+13. Identify the route used to reach a specific destination:
+
+```bash
+ip route get 8.8.8.8
+```
+
+14. Capture DNS and SSH traffic:
+
+```bash
+sudo tcpdump -i any -nn 'port 53 or port 22'
+```
+
+15. Explain how pipes and text-processing commands can help automate network investigations.
+
+16. Create a short command sequence that collects:
+    - Network interface information.
+    - IP addresses.
+    - Routing table.
+    - DNS configuration.
+    - Listening ports.
+    - Interface statistics.
+
+17. Save the output into a file:
+
+```bash
+{
+    echo "===== Network Interfaces ====="
+    ip -br link
+
+    echo "===== IP Addresses ====="
+    ip -br addr
+
+    echo "===== Routing Table ====="
+    ip route
+
+    echo "===== DNS Configuration ====="
+    resolvectl status
+
+    echo "===== Listening Ports ====="
+    sudo ss -tulnp
+
+    echo "===== Interface Statistics ====="
+    ip -s link
+} > network-report.txt 2>&1
+```
+
+18. Review the generated report and identify any unexpected configuration.
+
+### Exercise 17 — Network Troubleshooting Scenarios
+
+**Objective:** Apply networking knowledge to diagnose realistic problems.
+
+For each scenario:
+
+1. Identify the possible cause.
+2. Select appropriate diagnostic commands.
+3. Collect evidence.
+4. Explain your findings.
+5. Suggest a solution without making unnecessary configuration changes.
+
+**Scenario 1 — No Network Connectivity**
+
+A Linux system cannot access any external network resources.
+
+Investigate:
+
+- Interface state.
+- IP address configuration.
+- Default gateway.
+- Routing table.
+- Local network connectivity.
+- External connectivity.
+
+Useful commands:
+
+```bash
+ip link show
+ip addr show
+ip route
+ping -c 4 127.0.0.1
+ping -c 4 192.168.1.1
+ping -c 4 8.8.8.8
+```
+
+**Scenario 2 — DNS Resolution Failure**
+
+A system can reach external IP addresses but cannot access websites using hostnames.
+
+Investigate:
+
+- DNS resolver configuration.
+- `/etc/resolv.conf`.
+- `/etc/hosts`.
+- Name service switch configuration.
+- DNS server availability.
+- DNS query responses.
+
+Useful commands:
+
+```bash
+cat /etc/resolv.conf
+cat /etc/hosts
+getent hosts google.com
+resolvectl status
+dig google.com
+```
+
+**Scenario 3 — SSH Connection Failure**
+
+A remote Linux server is reachable, but SSH connections fail.
+
+Investigate:
+
+- SSH service status.
+- Listening port.
+- Firewall rules.
+- SSH configuration.
+- Authentication logs.
+- Network connectivity.
+
+Useful commands:
+
+```bash
+ping -c 4 192.168.1.100
+sudo ss -tulnp
+sudo systemctl status ssh
+sudo journalctl -u ssh
+```
+
+Use `sshd` instead of `ssh` where appropriate.
+
+**Scenario 4 — High Network Latency**
+
+Users report that applications respond slowly.
+
+Investigate:
+
+- Round-trip time.
+- Packet loss.
+- Network path.
+- Interface errors.
+- Traffic utilization.
+- Congestion.
+
+Useful commands:
+
+```bash
+ping -c 10 8.8.8.8
+mtr -r -c 10 8.8.8.8
+ip -s link
+sudo iftop
+```
+
+**Scenario 5 — Unexpected Open Port**
+
+A Linux server is listening on an unexpected network port.
+
+Investigate:
+
+- Listening sockets.
+- Associated process.
+- Process owner.
+- Service configuration.
+- Firewall exposure.
+
+Useful commands:
+
+```bash
+sudo ss -tulnp
+ps aux
+systemctl --type=service --state=running
+```
+
+**Scenario 6 — DHCP Address Assignment Failure**
+
+A Linux system does not receive an IP address automatically.
+
+Investigate:
+
+- Interface state.
+- DHCP client configuration.
+- DHCP server availability.
+- DHCP lease information.
+- DHCP-related logs.
+- VLAN or relay configuration.
+
+Useful commands:
+
+```bash
+ip link show
+ip addr show
+nmcli device status
+journalctl -b | grep -i dhcp
+```
+
+**Scenario 7 — Network Traffic Is Unusually High**
+
+A server is using more bandwidth than expected.
+
+Investigate:
+
+- Interface traffic counters.
+- Active connections.
+- Processes generating network traffic.
+- Remote destinations.
+- Historical traffic usage.
+
+Useful commands:
+
+```bash
+ip -s link
+sudo ss -tunap
+sudo iftop
+sudo nethogs
+vnstat
+```
+
+**Scenario 8 — Website Is Not Accessible**
+
+A Linux system cannot access a specific website.
+
+Investigate:
+
+- DNS resolution.
+- Routing.
+- TCP connectivity.
+- Firewall restrictions.
+- TLS or application-level failures.
+
+Useful commands:
+
+```bash
+getent hosts example.com
+dig example.com
+traceroute example.com
+ss -tn
+curl -I https://example.com
+```
+
+Explain why a successful DNS lookup does not guarantee that the website is available.
+
+### Exercise 18 — Final Challenge: Complete Linux Network Administration
+
+**Objective:** Build, configure, inspect, secure, and troubleshoot a complete Linux network environment using the skills developed throughout Day 12.
+
+Create an isolated virtual network containing at least two Linux virtual machines.
+
+Use the following example environment:
+
+| Component | Machine A | Machine B |
+|---|---|---|
+| Hostname | `rootbound-client` | `rootbound-server` |
+| IPv4 Address | `192.168.100.10/24` | `192.168.100.20/24` |
+| Role | Client | Server |
+| SSH | Client | Server |
+| File Transfer | Client | Server |
+| Firewall | Enabled | Enabled |
+
+The network should be isolated from production systems.
+
+**Part 1 — Network Configuration**
+
+1. Configure the hostnames.
+2. Identify the active network interfaces.
+3. Configure the IP addresses.
+4. Verify subnet membership.
+5. Inspect MAC addresses.
+6. Verify connectivity between both machines.
+7. Document the routing tables.
+8. Identify the default gateway if one exists.
+
+**Part 2 — Network Services**
+
+1. Configure SSH on Machine B.
+2. Verify that the SSH server is listening.
+3. Connect from Machine A.
+4. Configure public-key authentication.
+5. Verify key-based login.
+6. Inspect authentication logs.
+7. Explain the SSH server configuration used.
+
+**Part 3 — DHCP and DNS**
+
+1. Explain how DHCP would assign addresses in this network.
+2. If a DHCP server is available in the isolated environment, configure a small address pool.
+3. Create or configure DHCP reservations for both machines.
+4. Configure hostname resolution using a test DNS server or `/etc/hosts`.
+5. Verify hostname resolution from both machines.
+6. Inspect DNS queries using `dig` and `tcpdump`.
+
+If no DHCP or DNS server is available, document the required configuration and demonstrate the client-side diagnostic steps without installing unnecessary services.
+
+**Part 4 — Routing and Connectivity**
+
+1. Verify connectivity between both machines.
+2. Inspect the routing table.
+3. Use `ip route get` to identify the selected route.
+4. Run traceroute between the systems.
+5. Explain how traffic would be routed if the machines were placed in different subnets.
+6. Configure a temporary static route only if a second test subnet and router are available.
+
+**Part 5 — Firewall Configuration**
+
+1. Inspect the current firewall configuration.
+2. Allow SSH access from the test network.
+3. Configure the firewall to permit only the required test services.
+4. Verify that permitted services are accessible.
+5. Verify that an intentionally blocked test port is inaccessible.
+6. Explain the differences between DROP and REJECT.
+7. Document the firewall rules.
+8. Restore the original firewall configuration after testing.
+
+**Part 6 — Network File Transfer**
+
+1. Create a test directory on Machine A.
+2. Create several test files.
+3. Transfer the files to Machine B using SCP.
+4. Connect to Machine B using SFTP.
+5. Upload and download a test file.
+6. Synchronize the directory using rsync.
+7. Verify the transferred files using SHA-256 checksums.
+8. Document the commands and results.
+
+**Part 7 — Network Monitoring**
+
+1. Inspect the network interfaces on both machines.
+2. Display interface statistics.
+3. Monitor network usage with nload or bmon.
+4. Identify active connections with ss.
+5. Capture test traffic using tcpdump.
+6. Generate ICMP traffic and inspect it.
+7. Generate SSH traffic and inspect the TCP connection.
+8. Save a packet capture for analysis.
+9. Compare transmitted and received traffic.
+
+**Part 8 — Troubleshooting**
+
+Simulate or investigate the following problems in the isolated environment:
+
+1. A network interface is down.
+2. An incorrect IP address is configured.
+3. A missing route prevents communication.
+4. DNS resolution fails.
+5. SSH is not listening.
+6. A firewall blocks an expected connection.
+7. File transfer fails because of permissions.
+8. Network traffic is unexpectedly high.
+
+For each problem:
+
+- Identify the symptoms.
+- Collect diagnostic information.
+- Determine the likely cause.
+- Apply a controlled correction.
+- Verify that the problem is resolved.
+- Document the final result.
+
+**Part 9 — Final Network Administration Report**
+
+Create a file named:
+
+```text
+network-administration-report.md
+```
+
+The report should contain:
+
+1. Network topology.
+2. Machine hostnames and roles.
+3. IP addressing information.
+4. MAC addresses.
+5. Subnet information.
+6. Routing configuration.
+7. DNS configuration.
+8. DHCP configuration or design.
+9. SSH configuration.
+10. Firewall rules.
+11. File transfer results.
+12. Network monitoring results.
+13. Packet capture observations.
+14. Troubleshooting scenarios and solutions.
+15. Lessons learned.
+
+Include relevant command outputs and screenshots where appropriate.
+
+### Exercise 19 — Networking Knowledge Check
+
+**Objective:** Evaluate your understanding of Linux networking concepts and tools.
+
+Answer the following questions without immediately referring to the documentation.
+
+1. What is the difference between LAN and WAN?
+2. What are the seven layers of the OSI model?
+3. How does the TCP/IP model differ from the OSI model?
+4. What is the difference between TCP and UDP?
+5. What is the purpose of a network port?
+6. What is the difference between IPv4 and IPv6?
+7. What does CIDR notation represent?
+8. What is the purpose of a subnet mask?
+9. What are the private IPv4 address ranges?
+10. What is the purpose of a default gateway?
+11. What is the difference between a MAC address and an IP address?
+12. How does ARP resolve IPv4 addresses into MAC addresses?
+13. What is the purpose of Ethernet switches?
+14. What is the difference between DHCP and static IP configuration?
+15. What are the four stages of the DHCP DORA process?
+16. What is a DHCP reservation?
+17. What is the purpose of a routing table?
+18. What is the longest-prefix-match rule?
+19. What is the difference between a default route and a static route?
+20. What is the purpose of IP forwarding?
+21. What is DNS and how does name resolution work?
+22. What are the differences between A, AAAA, CNAME, MX, and PTR records?
+23. Why can DNS use both UDP and TCP?
+24. What is the purpose of Netfilter?
+25. What are the differences between iptables and nftables?
+26. What is the difference between ACCEPT, DROP, and REJECT?
+27. What is the difference between UFW and firewalld?
+28. Why should ICMPv6 not be blocked indiscriminately?
+29. What is SSH and why is it preferred over Telnet?
+30. What is the difference between private and public SSH keys?
+31. What is the purpose of `authorized_keys`?
+32. What are the differences between SCP, SFTP, and rsync?
+33. What is the difference between FTP and TFTP?
+34. How does ping test network connectivity?
+35. How does traceroute identify intermediate network hops?
+36. What is the difference between latency and packet loss?
+37. What is the purpose of the `ss` command?
+38. How does tcpdump capture network traffic?
+39. What is the difference between iftop and nethogs?
+40. What is the difference between real-time and historical network monitoring?
 
 ---
 
-**Goal:** Develop practical skills in understanding network fundamentals, configuring network interfaces, managing IP addressing and routing, troubleshooting connectivity, and securing Linux network services.
+**Goal:** Develop practical Linux networking skills by configuring network interfaces and IP addressing, understanding TCP/IP and subnetting, managing DHCP, routing, and DNS, securing systems with firewalls and SSH, transferring files across networks, and troubleshooting connectivity and performance issues using essential Linux networking tools.
 
 <p align="right">
   <a href="../Day-11/README.md">← Day 11</a>
