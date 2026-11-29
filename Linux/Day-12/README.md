@@ -169,17 +169,82 @@
       - [Additional Resources](#additional-resources-2)
   - [Network Configuration](#network-configuration)
     - [Understanding Network Configuration](#understanding-network-configuration)
+      - [Understanding the Main Network Configuration Components](#understanding-the-main-network-configuration-components)
+      - [Understanding Static and Dynamic Network Configuration](#understanding-static-and-dynamic-network-configuration)
+      - [Understanding DHCP and Static IP Assignment](#understanding-dhcp-and-static-ip-assignment)
+      - [Understanding Runtime and Persistent Configuration](#understanding-runtime-and-persistent-configuration)
+      - [Understanding Network Configuration Tools](#understanding-network-configuration-tools-1)
+      - [Inspecting Current Network Configuration](#inspecting-current-network-configuration)
+      - [Understanding Network Configuration Problems](#understanding-network-configuration-problems)
     - [Configuring IP Addresses](#configuring-ip-addresses)
+      - [Understanding IPv4 Address Configuration](#understanding-ipv4-address-configuration)
+      - [Assigning an IPv4 Address](#assigning-an-ipv4-address)
+      - [Removing an IPv4 Address](#removing-an-ipv4-address)
+      - [Replacing an IPv4 Address](#replacing-an-ipv4-address)
+      - [Configuring IPv6 Addresses](#configuring-ipv6-addresses)
+      - [Understanding IPv6 Link-Local Addresses](#understanding-ipv6-link-local-addresses)
+      - [Understanding DHCP-Based IPv4 Configuration](#understanding-dhcp-based-ipv4-configuration)
+      - [Configuring a Static IPv4 Address with NetworkManager](#configuring-a-static-ipv4-address-with-networkmanager)
+      - [Configuring Multiple IP Addresses](#configuring-multiple-ip-addresses)
+      - [Understanding Automatic IPv6 Configuration](#understanding-automatic-ipv6-configuration)
+      - [Understanding Address Lifetimes](#understanding-address-lifetimes)
+      - [Understanding Runtime vs. Persistent IP Configuration](#understanding-runtime-vs-persistent-ip-configuration)
+      - [Best Practices for IP Address Configuration](#best-practices-for-ip-address-configuration)
     - [Configuring Network Routes](#configuring-network-routes)
+      - [Understanding IP Routing](#understanding-ip-routing)
+      - [Understanding the Routing Table](#understanding-the-routing-table)
+      - [Understanding Routing Table Fields](#understanding-routing-table-fields)
+      - [Understanding Route Selection](#understanding-route-selection)
+      - [Inspecting the IPv4 Routing Table](#inspecting-the-ipv4-routing-table)
+      - [Adding a Static Route](#adding-a-static-route)
+      - [Adding a Directly Connected Route](#adding-a-directly-connected-route)
+      - [Replacing an Existing Route](#replacing-an-existing-route)
+      - [Deleting a Route](#deleting-a-route)
+      - [Understanding Route Metrics](#understanding-route-metrics)
+      - [Understanding IPv6 Routing](#understanding-ipv6-routing)
+      - [Understanding Policy Routing](#understanding-policy-routing)
+      - [Understanding Persistent Routes](#understanding-persistent-routes)
+      - [Troubleshooting Routing Problems](#troubleshooting-routing-problems)
+      - [Best Practices for Route Management](#best-practices-for-route-management)
     - [Understanding Default Gateways](#understanding-default-gateways)
+      - [Understanding How a Default Gateway Works](#understanding-how-a-default-gateway-works)
+      - [Understanding the Default Route](#understanding-the-default-route)
+      - [Adding a Default Gateway](#adding-a-default-gateway)
+      - [Replacing the Default Gateway](#replacing-the-default-gateway)
+      - [Removing the Default Gateway](#removing-the-default-gateway)
+      - [Understanding Multiple Default Gateways](#understanding-multiple-default-gateways)
+      - [Understanding the Relationship Between a Gateway and ARP](#understanding-the-relationship-between-a-gateway-and-arp)
+      - [Configuring a Persistent Default Gateway with NetworkManager](#configuring-a-persistent-default-gateway-with-networkmanager)
+      - [Understanding Default Gateway Troubleshooting](#understanding-default-gateway-troubleshooting)
+      - [Best Practices for Default Gateway Management](#best-practices-for-default-gateway-management)
     - [Managing Network Configuration with NetworkManager](#managing-network-configuration-with-networkmanager)
+      - [Understanding NetworkManager Architecture](#understanding-networkmanager-architecture)
+      - [Understanding NetworkManager Devices and Connections](#understanding-networkmanager-devices-and-connections)
+      - [Inspecting NetworkManager Status](#inspecting-networkmanager-status)
+      - [Managing Network Connections](#managing-network-connections)
+      - [Creating an Ethernet Connection](#creating-an-ethernet-connection)
+      - [Configuring DHCP with NetworkManager](#configuring-dhcp-with-networkmanager)
+      - [Configuring a Static IPv4 Connection](#configuring-a-static-ipv4-connection)
+      - [Configuring IPv6 with NetworkManager](#configuring-ipv6-with-networkmanager)
+      - [Managing DNS Settings](#managing-dns-settings)
+      - [Managing Static Routes with NetworkManager](#managing-static-routes-with-networkmanager)
+      - [Managing Wi-Fi Connections](#managing-wi-fi-connections)
+      - [Understanding Autoconnect](#understanding-autoconnect)
+      - [Understanding NetworkManager Connection Profiles](#understanding-networkmanager-connection-profiles)
+      - [Understanding nmtui](#understanding-nmtui)
+      - [Reloading NetworkManager Configuration](#reloading-networkmanager-configuration)
+      - [Troubleshooting NetworkManager](#troubleshooting-networkmanager)
+      - [Understanding Unmanaged Devices](#understanding-unmanaged-devices)
+      - [Best Practices for NetworkManager](#best-practices-for-networkmanager)
+      - [Network Configuration Command Reference](#network-configuration-command-reference)
+      - [Additional Resources](#additional-resources-3)
   - [DHCP](#dhcp)
     - [Understanding DHCP](#understanding-dhcp)
     - [Understanding the DHCP Process](#understanding-the-dhcp-process)
     - [Managing DHCP Clients](#managing-dhcp-clients)
     - [Understanding DHCP Reservations](#understanding-dhcp-reservations)
   - [IP Routing](#ip-routing)
-    - [Understanding IP Routing](#understanding-ip-routing)
+    - [Understanding IP Routing](#understanding-ip-routing-1)
     - [Inspecting the Routing Table](#inspecting-the-routing-table)
     - [Managing Static Routes](#managing-static-routes)
     - [Understanding Packet Forwarding](#understanding-packet-forwarding)
@@ -5298,17 +5363,2152 @@ Packet capture generally requires elevated privileges or appropriate capture cap
 
 ---
 
+
 ## Network Configuration
+
+Network configuration is an essential part of Linux system administration. It defines how a Linux system connects to local and remote networks, communicates with other devices, and accesses external resources.
+
+A properly configured network requires several components, including network interfaces, IP addresses, subnet masks, routing tables, default gateways, and DNS settings.
+
+Linux provides multiple tools for managing network configuration. The `ip` command is commonly used for low-level network configuration, while NetworkManager provides a higher-level system for managing network connections.
+
+Understanding these components allows administrators to configure network interfaces, establish connectivity, manage routes, and troubleshoot network-related problems.
 
 ### Understanding Network Configuration
 
+Network configuration refers to the process of assigning network settings to a system so that it can communicate with other devices.
+
+A typical Linux network configuration includes:
+
+- Network interfaces.
+- IP addresses.
+- Subnet masks or CIDR prefixes.
+- Default gateways.
+- Routing tables.
+- DNS servers.
+- Network connection profiles.
+
+Each component has a specific role in network communication.
+
+#### Understanding the Main Network Configuration Components
+
+**1. Network Interface**
+
+A network interface provides the connection between a Linux system and a network.
+
+Examples include:
+
+```text
+eth0
+ens33
+enp0s3
+wlan0
+lo
+```
+
+Inspect available interfaces:
+
+```bash
+ip link show
+```
+
+**2. IP Address**
+
+An IP address identifies a device within an IP network.
+
+For example:
+
+```text
+192.168.1.100
+```
+
+Display configured IPv4 addresses:
+
+```bash
+ip -4 addr show
+```
+
+Display IPv6 addresses:
+
+```bash
+ip -6 addr show
+```
+
+**3. Subnet Mask and CIDR Prefix**
+
+A subnet mask determines which portion of an IPv4 address identifies the network and which portion identifies the host.
+
+For example:
+
+```text
+IP Address:  192.168.1.100
+Subnet Mask: 255.255.255.0
+CIDR:        /24
+```
+
+The `/24` prefix indicates that the first 24 bits represent the network portion.
+
+**4. Default Gateway**
+
+A default gateway is the router used to forward traffic when no more specific routing entry matches the destination.
+
+Example:
+
+```text
+Default Gateway: 192.168.1.1
+```
+
+**5. DNS Servers**
+
+DNS servers translate domain names into IP addresses.
+
+For example:
+
+```text
+Domain: example.com
+IP:     93.184.216.34
+```
+
+DNS configuration is usually managed separately from IP addressing and routing.
+
+#### Understanding Static and Dynamic Network Configuration
+
+Linux systems can obtain network configuration in different ways.
+
+**Static Configuration**
+
+Static configuration means that network settings are manually assigned and remain unchanged until an administrator modifies them or another configuration mechanism overrides them.
+
+Example:
+
+```text
+Interface:     eth0
+IP Address:    192.168.1.100
+Subnet:        255.255.255.0
+Gateway:       192.168.1.1
+DNS Server:    1.1.1.1
+```
+
+Static configuration is commonly used for:
+
+- Servers.
+- Network appliances.
+- Infrastructure devices.
+- Systems that require predictable IP addresses.
+
+**Dynamic Configuration**
+
+Dynamic configuration allows a system to obtain network settings automatically, commonly through DHCP.
+
+A DHCP server can provide:
+
+- IP addresses.
+- Subnet masks.
+- Default gateways.
+- DNS servers.
+- Lease duration.
+- Additional network options.
+
+Dynamic configuration is commonly used for:
+
+- Desktop computers.
+- Laptops.
+- Wireless clients.
+- General-purpose workstations.
+
+#### Understanding DHCP and Static IP Assignment
+
+DHCP automatically assigns network configuration to clients.
+
+When a Linux system requests a DHCP lease, it commonly follows the DORA process:
+
+| Step | Message | Description |
+|---|---|---|
+| 1 | Discover | Client searches for DHCP servers |
+| 2 | Offer | Server offers network configuration |
+| 3 | Request | Client requests the offered configuration |
+| 4 | Acknowledge | Server confirms the lease |
+
+A DHCP-assigned address may change when a lease expires or when the client reconnects.
+
+A DHCP reservation can provide a predictable address while still allowing the server to manage the assignment.
+
+#### Understanding Runtime and Persistent Configuration
+
+Linux network settings can be applied temporarily or stored persistently.
+
+**Runtime Configuration**
+
+Runtime configuration changes the current network state.
+
+For example:
+
+```bash
+sudo ip addr add 192.168.1.100/24 dev eth0
+```
+
+This assigns an IP address to the interface immediately.
+
+However, the configuration is not automatically preserved after reboot.
+
+**Persistent Configuration**
+
+Persistent configuration is stored using a network management system or configuration files.
+
+Common methods include:
+
+- NetworkManager connection profiles.
+- systemd-networkd configuration files.
+- Netplan configuration files.
+- Distribution-specific network configuration systems.
+
+The correct method depends on the Linux distribution and which service manages the interface.
+
+#### Understanding Network Configuration Tools
+
+Linux provides several tools for inspecting and configuring network settings.
+
+| Tool | Purpose |
+|---|---|
+| `ip` | Manage interfaces, IP addresses, and routes |
+| `nmcli` | Manage NetworkManager connections |
+| `nmtui` | Text-based NetworkManager interface |
+| `networkctl` | Inspect systemd-networkd |
+| `netplan` | Configure network settings on supported distributions |
+| `resolvectl` | Inspect and manage systemd-resolved DNS settings |
+| `ethtool` | Inspect and configure Ethernet device properties |
+| `ss` | Inspect sockets and network connections |
+
+Not every distribution uses all these tools.
+
+For example, a system managed by NetworkManager may not use systemd-networkd to configure its interfaces.
+
+#### Inspecting Current Network Configuration
+
+Display all network interfaces and their addresses:
+
+```bash
+ip addr show
+```
+
+Display a compact overview:
+
+```bash
+ip -br addr
+```
+
+Display IPv4 addresses:
+
+```bash
+ip -4 addr show
+```
+
+Display IPv6 addresses:
+
+```bash
+ip -6 addr show
+```
+
+Display the routing table:
+
+```bash
+ip route show
+```
+
+Display the IPv6 routing table:
+
+```bash
+ip -6 route show
+```
+
+Inspect DNS information when systemd-resolved is available:
+
+```bash
+resolvectl status
+```
+
+Display NetworkManager device status:
+
+```bash
+nmcli device status
+```
+
+These commands provide a useful overview of the current network configuration.
+
+#### Understanding Network Configuration Problems
+
+Incorrect network settings can prevent a Linux system from communicating properly.
+
+Common problems include:
+
+- Incorrect IP addresses.
+- Invalid subnet masks.
+- Duplicate IP addresses.
+- Missing default gateways.
+- Incorrect routing entries.
+- DNS resolution failures.
+- Disabled network interfaces.
+- Incorrect VLAN configuration.
+- MTU mismatches.
+- DHCP lease failures.
+
+A structured troubleshooting process should examine each network layer separately.
+
+For example:
+
+1. Verify that the network interface is enabled.
+2. Check whether the interface has a valid IP address.
+3. Verify the subnet and routing configuration.
+4. Test communication with the default gateway.
+5. Test connectivity to an external IP address.
+6. Test DNS resolution.
+7. Inspect firewall rules if necessary.
+
+Example:
+
+```bash
+ip -br addr
+ip route
+ping -c 4 192.168.1.1
+ping -c 4 1.1.1.1
+getent hosts example.com
+```
+
+A successful connection to an IP address but failed domain-name resolution may indicate a DNS problem rather than an IP connectivity problem.
+
+---
+
 ### Configuring IP Addresses
+
+An IP address is a logical identifier assigned to a network interface.
+
+Linux supports both IPv4 and IPv6 addressing.
+
+Administrators can configure addresses manually, obtain them through DHCP, or use automatic IPv6 configuration mechanisms.
+
+The `ip` command provides direct control over IP addresses and interface configuration.
+
+#### Understanding IPv4 Address Configuration
+
+An IPv4 address consists of 32 bits and is commonly represented using four decimal octets.
+
+Example:
+
+```text
+192.168.1.100
+```
+
+An IPv4 address is usually configured together with a CIDR prefix.
+
+For example:
+
+```text
+192.168.1.100/24
+```
+
+This represents an address in the `192.168.1.0/24` network.
+
+The prefix determines the size of the network portion.
+
+Common examples:
+
+| CIDR | Subnet Mask | Total Addresses |
+|---|---|---:|
+| /8 | 255.0.0.0 | 16,777,216 |
+| /16 | 255.255.0.0 | 65,536 |
+| /24 | 255.255.255.0 | 256 |
+| /25 | 255.255.255.128 | 128 |
+| /26 | 255.255.255.192 | 64 |
+| /27 | 255.255.255.224 | 32 |
+| /28 | 255.255.255.240 | 16 |
+| /30 | 255.255.255.252 | 4 |
+
+For conventional IPv4 subnets, the network and broadcast addresses are not assigned to ordinary hosts.
+
+However, special cases such as `/31` point-to-point networks and `/32` host routes have different behavior.
+
+#### Assigning an IPv4 Address
+
+Use `ip addr add` to assign an IPv4 address to an interface.
+
+Example:
+
+```bash
+sudo ip addr add 192.168.1.100/24 dev eth0
+```
+
+This command:
+
+- Assigns `192.168.1.100` to `eth0`.
+- Configures a `/24` network prefix.
+- Applies the configuration immediately.
+
+Verify the address:
+
+```bash
+ip -4 addr show dev eth0
+```
+
+Display all addresses:
+
+```bash
+ip addr show
+```
+
+An interface can have multiple IPv4 addresses.
+
+For example:
+
+```bash
+sudo ip addr add 192.168.1.101/24 dev eth0
+```
+
+Inspect the interface:
+
+```bash
+ip addr show dev eth0
+```
+
+#### Removing an IPv4 Address
+
+Remove an assigned address using `ip addr del`.
+
+Example:
+
+```bash
+sudo ip addr del 192.168.1.100/24 dev eth0
+```
+
+Verify the result:
+
+```bash
+ip -4 addr show dev eth0
+```
+
+Removing an address may interrupt existing network connections that depend on it.
+
+#### Replacing an IPv4 Address
+
+The `ip addr replace` command can add an address or replace an existing matching address.
+
+Example:
+
+```bash
+sudo ip addr replace 192.168.1.150/24 dev eth0
+```
+
+This is useful when updating an address without first checking whether the exact address already exists.
+
+Inspect the result:
+
+```bash
+ip -4 addr show dev eth0
+```
+
+#### Configuring IPv6 Addresses
+
+IPv6 addresses are 128 bits long and are represented using hexadecimal notation.
+
+Example:
+
+```text
+2001:db8:1::100/64
+```
+
+Assign an IPv6 address:
+
+```bash
+sudo ip -6 addr add 2001:db8:1::100/64 dev eth0
+```
+
+Verify the configuration:
+
+```bash
+ip -6 addr show dev eth0
+```
+
+Remove the address:
+
+```bash
+sudo ip -6 addr del 2001:db8:1::100/64 dev eth0
+```
+
+The `2001:db8::/32` prefix is reserved for documentation and examples. It should not be used as a real public IPv6 allocation.
+
+#### Understanding IPv6 Link-Local Addresses
+
+IPv6 interfaces normally use link-local addresses for communication within the local network segment.
+
+Link-local addresses belong to:
+
+```text
+fe80::/10
+```
+
+They are commonly generated automatically when IPv6 is enabled.
+
+Inspect link-local addresses:
+
+```bash
+ip -6 addr show
+```
+
+Example:
+
+```text
+inet6 fe80::a00:27ff:fe4e:66a1/64 scope link
+```
+
+Link-local addresses are not routed across ordinary network boundaries.
+
+They are important for IPv6 Neighbor Discovery and communication with local routers.
+
+#### Understanding DHCP-Based IPv4 Configuration
+
+DHCP allows a client to obtain an IPv4 address and other network settings automatically.
+
+On systems managed by NetworkManager, DHCP can be enabled through `nmcli`.
+
+First, identify the connection:
+
+```bash
+nmcli connection show
+```
+
+Configure a connection to use DHCP:
+
+```bash
+sudo nmcli connection modify "Wired connection 1" \
+  ipv4.method auto
+```
+
+Activate the connection:
+
+```bash
+sudo nmcli connection up "Wired connection 1"
+```
+
+Inspect the assigned address:
+
+```bash
+ip -4 addr show
+```
+
+Inspect connection properties:
+
+```bash
+nmcli connection show "Wired connection 1"
+```
+
+The actual connection name depends on the system.
+
+#### Configuring a Static IPv4 Address with NetworkManager
+
+NetworkManager can store static network settings in a persistent connection profile.
+
+Example:
+
+```bash
+sudo nmcli connection modify "Wired connection 1" \
+  ipv4.method manual \
+  ipv4.addresses 192.168.1.100/24 \
+  ipv4.gateway 192.168.1.1 \
+  ipv4.dns "1.1.1.1 8.8.8.8"
+```
+
+Activate the updated configuration:
+
+```bash
+sudo nmcli connection up "Wired connection 1"
+```
+
+Verify the IP address:
+
+```bash
+ip -4 addr show
+```
+
+Verify DNS settings:
+
+```bash
+nmcli device show
+```
+
+This configuration assumes that the selected connection is managed by NetworkManager and that the example addresses match the actual network.
+
+#### Configuring Multiple IP Addresses
+
+A Linux interface can have multiple IPv4 or IPv6 addresses.
+
+For example:
+
+```bash
+sudo ip addr add 192.168.1.100/24 dev eth0
+sudo ip addr add 192.168.1.101/24 dev eth0
+```
+
+Inspect all assigned addresses:
+
+```bash
+ip addr show dev eth0
+```
+
+Multiple addresses can be useful for:
+
+- Hosting multiple services.
+- Supporting multiple network identities.
+- Server migrations.
+- Testing network applications.
+- Running services on different IP addresses.
+
+Persistent multiple-address configuration depends on the network management system.
+
+#### Understanding Automatic IPv6 Configuration
+
+IPv6 supports several address configuration mechanisms.
+
+**1. SLAAC**
+
+Stateless Address Autoconfiguration allows a device to generate its own IPv6 address using network information advertised by a router.
+
+**2. DHCPv6**
+
+DHCPv6 provides IPv6 configuration through a DHCP server.
+
+**3. Static IPv6 Configuration**
+
+An administrator manually assigns IPv6 addresses and related settings.
+
+A Linux system may use SLAAC, DHCPv6, or a combination depending on router advertisements and system configuration.
+
+Inspect IPv6 configuration:
+
+```bash
+ip -6 addr show
+```
+
+Inspect IPv6 routes:
+
+```bash
+ip -6 route show
+```
+
+#### Understanding Address Lifetimes
+
+Linux IPv6 addresses may have preferred and valid lifetimes.
+
+- Preferred lifetime: The period during which an address can normally be used as a preferred source address.
+- Valid lifetime: The period during which an address remains valid.
+
+Inspect address lifetime information:
+
+```bash
+ip -6 addr show
+```
+
+Example output may include:
+
+```text
+valid_lft 3600sec preferred_lft 1800sec
+```
+
+When the preferred lifetime expires, an address may become deprecated. When the valid lifetime expires, it is no longer valid.
+
+#### Understanding Runtime vs. Persistent IP Configuration
+
+Commands such as:
+
+```bash
+sudo ip addr add 192.168.1.100/24 dev eth0
+```
+
+modify the current kernel network configuration.
+
+These changes generally do not survive a reboot.
+
+For persistent configuration, use the system's active network management service.
+
+Examples include:
+
+- NetworkManager connection profiles.
+- Netplan YAML files.
+- systemd-networkd `.network` files.
+
+Avoid configuring the same interface independently through multiple network managers because they may overwrite or conflict with one another.
+
+#### Best Practices for IP Address Configuration
+
+- Verify the correct interface before assigning an address.
+- Use the correct subnet prefix.
+- Avoid duplicate IP addresses.
+- Understand the difference between static and dynamic configuration.
+- Use persistent configuration for production systems.
+- Check IPv4 and IPv6 settings separately.
+- Verify the default gateway and DNS configuration.
+- Avoid changing remote management addresses without a recovery plan.
+
+---
 
 ### Configuring Network Routes
 
+Routing determines how network packets travel from a source system to their destinations.
+
+A Linux system uses a routing table to decide where packets should be sent.
+
+When an application sends data to a remote destination, the kernel checks the routing table and selects the appropriate route.
+
+The selected route determines:
+
+- The outgoing interface.
+- The next-hop gateway, if required.
+- The source address, when specified or selected by the kernel.
+- The route's metric and other routing attributes.
+
+Linux provides the `ip route` command for inspecting and managing IPv4 routes and `ip -6 route` for IPv6 routing.
+
+#### Understanding IP Routing
+
+Routing is the process of forwarding IP packets between networks.
+
+Consider the following network:
+
+```text
++-------------------+
+| Linux Host        |
+|                   |
+| 192.168.1.100/24  |
++-------------------+
+          |
+          |
++-------------------+
+| Router            |
+|                   |
+| 192.168.1.1        |
++-------------------+
+          |
+          |
+     External Network
+```
+
+The Linux host can communicate directly with devices in its local subnet.
+
+For destinations outside the local subnet, it normally sends packets to its default gateway.
+
+The router then determines the next destination for those packets.
+
+#### Understanding the Routing Table
+
+A routing table contains entries describing where packets should be forwarded.
+
+Display the IPv4 routing table:
+
+```bash
+ip route show
+```
+
+Example output:
+
+```text
+default via 192.168.1.1 dev eth0
+192.168.1.0/24 dev eth0 proto kernel scope link src 192.168.1.100
+```
+
+The first entry is the default route.
+
+The second entry represents the directly connected network.
+
+The system can reach addresses in `192.168.1.0/24` through `eth0` without using an external gateway.
+
+#### Understanding Routing Table Fields
+
+Important routing fields include:
+
+| Field | Description |
+|---|---|
+| Destination | Network or host to reach |
+| Gateway | Next-hop router |
+| Dev | Outgoing interface |
+| Src | Preferred source address |
+| Metric | Route preference value |
+| Proto | Origin of the route |
+| Scope | Route scope |
+| Table | Routing table identifier |
+
+Example:
+
+```text
+192.168.1.0/24 dev eth0 proto kernel scope link src 192.168.1.100
+```
+
+This indicates that the destination network is directly connected through `eth0`.
+
+#### Understanding Route Selection
+
+Linux uses routing rules and route lookup logic to select an appropriate route.
+
+For ordinary routes in the same routing table, the most specific matching prefix is generally preferred.
+
+This is known as Longest Prefix Match.
+
+For example:
+
+```text
+10.0.0.0/8       via 192.168.1.1
+10.10.0.0/16     via 192.168.1.2
+10.10.10.0/24    via 192.168.1.3
+```
+
+A packet destined for:
+
+```text
+10.10.10.50
+```
+
+matches all three routes.
+
+The `/24` route is selected because it is the most specific match.
+
+If routes have the same prefix length, other factors such as route priority and metrics may influence selection.
+
+Policy routing can also use routing rules to select different routing tables.
+
+#### Inspecting the IPv4 Routing Table
+
+Display all IPv4 routes:
+
+```bash
+ip -4 route show
+```
+
+Display only the default route:
+
+```bash
+ip route show default
+```
+
+Display routes for a specific interface:
+
+```bash
+ip route show dev eth0
+```
+
+Display routes from a particular table:
+
+```bash
+ip route show table main
+```
+
+Inspect the route used for a destination:
+
+```bash
+ip route get 8.8.8.8
+```
+
+The `ip route get` command performs a route lookup and displays the selected path.
+
+Example output may include:
+
+```text
+8.8.8.8 via 192.168.1.1 dev eth0 src 192.168.1.100
+```
+
+This indicates that the packet will use `eth0`, with `192.168.1.1` as the next hop and `192.168.1.100` as the selected source address.
+
+#### Adding a Static Route
+
+A static route is manually configured by an administrator.
+
+Example:
+
+```bash
+sudo ip route add 10.10.0.0/16 via 192.168.1.1
+```
+
+This tells the system to send traffic for `10.10.0.0/16` through `192.168.1.1`.
+
+Specify an outgoing interface:
+
+```bash
+sudo ip route add 10.10.0.0/16 \
+  via 192.168.1.1 dev eth0
+```
+
+Inspect the route:
+
+```bash
+ip route show
+```
+
+The gateway must be reachable through the selected interface unless special routing configuration is used.
+
+#### Adding a Directly Connected Route
+
+A route can also be added without specifying a gateway.
+
+Example:
+
+```bash
+sudo ip route add 192.168.2.0/24 dev eth1
+```
+
+This tells the kernel that the destination network is directly reachable through `eth1`.
+
+This type of route is appropriate only when the network is actually reachable through that interface.
+
+#### Replacing an Existing Route
+
+The `ip route replace` command adds a route or replaces an existing matching route.
+
+Example:
+
+```bash
+sudo ip route replace 10.10.0.0/16 \
+  via 192.168.1.254 dev eth0
+```
+
+Inspect the updated route:
+
+```bash
+ip route show 10.10.0.0/16
+```
+
+This is useful when changing the next-hop gateway of an existing route.
+
+#### Deleting a Route
+
+Remove a specific route:
+
+```bash
+sudo ip route del 10.10.0.0/16
+```
+
+Remove a route through a specific gateway:
+
+```bash
+sudo ip route del 10.10.0.0/16 \
+  via 192.168.1.1
+```
+
+Verify the result:
+
+```bash
+ip route show
+```
+
+Be careful when deleting routes because removing an important route may interrupt network connectivity.
+
+#### Understanding Route Metrics
+
+A route metric represents a route preference value.
+
+When multiple otherwise comparable routes are available in the same routing table, a lower metric is generally preferred.
+
+Example:
+
+```text
+default via 192.168.1.1 dev eth0 metric 100
+default via 192.168.2.1 dev eth1 metric 200
+```
+
+The route with metric `100` is preferred when both routes are otherwise equally suitable.
+
+Add a route with a metric:
+
+```bash
+sudo ip route add default \
+  via 192.168.1.1 dev eth0 metric 100
+```
+
+Inspect route metrics:
+
+```bash
+ip route show
+```
+
+Metrics can be used to influence route selection, but they do not replace more specific prefix matching or policy routing rules.
+
+#### Understanding IPv6 Routing
+
+IPv6 uses a separate routing table.
+
+Display IPv6 routes:
+
+```bash
+ip -6 route show
+```
+
+Display the IPv6 default route:
+
+```bash
+ip -6 route show default
+```
+
+Add an IPv6 route:
+
+```bash
+sudo ip -6 route add 2001:db8:2::/64 \
+  via 2001:db8:1::1 dev eth0
+```
+
+Delete an IPv6 route:
+
+```bash
+sudo ip -6 route del 2001:db8:2::/64
+```
+
+Inspect the selected IPv6 route:
+
+```bash
+ip -6 route get 2001:db8:2::10
+```
+
+IPv6 link-local gateways may require an explicit outgoing interface.
+
+#### Understanding Policy Routing
+
+Policy routing allows Linux to select routing tables based on rules rather than relying exclusively on the destination address.
+
+Routing policies can consider attributes such as:
+
+- Source IP address.
+- Destination IP address.
+- Incoming interface.
+- Firewall mark.
+- Routing table priority.
+
+Display routing rules:
+
+```bash
+ip rule show
+```
+
+Display all routing tables:
+
+```bash
+ip route show table all
+```
+
+Linux provides multiple routing tables, including:
+
+| Table | Description |
+|---|---|
+| local | Local and broadcast routes |
+| main | Main routing table |
+| default | Default routing table |
+
+Custom routing tables can be assigned numeric IDs or names through `/etc/iproute2/rt_tables`.
+
+For example, add a custom table:
+
+```bash
+echo "100 custom" | sudo tee -a /etc/iproute2/rt_tables
+```
+
+Add a route to that table:
+
+```bash
+sudo ip route add 10.20.0.0/16 \
+  via 192.168.1.1 table custom
+```
+
+Create a rule directing traffic from a specific source address to that table:
+
+```bash
+sudo ip rule add from 192.168.1.100/32 \
+  table custom priority 1000
+```
+
+Inspect the rules:
+
+```bash
+ip rule show
+```
+
+This is useful in multi-homed systems, VPN configurations, and advanced network environments.
+
+The example is a basic illustration. Real policy-routing configurations may also require additional routes for connected networks and careful handling of return traffic.
+
+#### Understanding Persistent Routes
+
+Routes created using `ip route add` generally exist only in the current runtime configuration.
+
+They are not automatically preserved after reboot.
+
+Persistent routes should be configured through the active network management system.
+
+For example, NetworkManager supports persistent routes through connection profiles.
+
+A persistent IPv4 route can be added with:
+
+```bash
+sudo nmcli connection modify "Wired connection 1" \
+  +ipv4.routes "10.10.0.0/16 192.168.1.1"
+```
+
+Activate the updated connection:
+
+```bash
+sudo nmcli connection up "Wired connection 1"
+```
+
+Inspect the connection:
+
+```bash
+nmcli connection show "Wired connection 1"
+```
+
+The exact syntax and behavior can vary with NetworkManager versions and connection types.
+
+#### Troubleshooting Routing Problems
+
+When a system cannot reach a destination, inspect its routing configuration.
+
+**1. Inspect the Routing Table**
+
+```bash
+ip route show
+```
+
+**2. Check the Default Gateway**
+
+```bash
+ip route show default
+```
+
+**3. Inspect the Selected Route**
+
+```bash
+ip route get 8.8.8.8
+```
+
+**4. Test the Gateway**
+
+```bash
+ping -c 4 192.168.1.1
+```
+
+**5. Inspect Neighbor Resolution**
+
+```bash
+ip neigh show
+```
+
+**6. Trace the Network Path**
+
+```bash
+tracepath 8.8.8.8
+```
+
+Alternatively:
+
+```bash
+traceroute 8.8.8.8
+```
+
+These tools help identify whether a problem is related to local connectivity, routing, gateway availability, or a remote network.
+
+A failed ping does not always prove that a route is missing because ICMP traffic may be filtered.
+
+#### Best Practices for Route Management
+
+- Inspect existing routes before making changes.
+- Understand the difference between connected and static routes.
+- Use the most appropriate prefix length.
+- Avoid unnecessary default routes.
+- Configure route metrics carefully.
+- Understand policy routing before modifying routing rules.
+- Make important routes persistent through the active network manager.
+- Verify routes with `ip route get`.
+- Avoid deleting routes used by active SSH sessions.
+
+---
+
 ### Understanding Default Gateways
 
+A default gateway is a router that forwards packets when the destination does not match a more specific route in the routing table.
+
+It is commonly used to reach devices outside the local network.
+
+Without a suitable default route, a Linux system may communicate with devices on directly connected networks but fail to reach remote networks.
+
+#### Understanding How a Default Gateway Works
+
+Consider the following network:
+
+```text
++--------------------------+
+| Linux Host               |
+|                          |
+| IP: 192.168.1.100/24     |
++--------------------------+
+             |
+             |
++--------------------------+
+| Default Gateway          |
+|                          |
+| IP: 192.168.1.1          |
++--------------------------+
+             |
+             |
+       External Network
+```
+
+The Linux host belongs to:
+
+```text
+192.168.1.0/24
+```
+
+Its default gateway is:
+
+```text
+192.168.1.1
+```
+
+When the host communicates with another device in the same subnet, it sends traffic directly to that device.
+
+When it communicates with a remote address such as:
+
+```text
+8.8.8.8
+```
+
+the system sends the packet to its default gateway.
+
+The router then forwards the packet toward its destination.
+
+#### Understanding the Default Route
+
+A default route is represented by the destination prefix:
+
+```text
+0.0.0.0/0
+```
+
+This prefix matches all IPv4 destinations.
+
+For IPv6, the default route is:
+
+```text
+::/0
+```
+
+Inspect the IPv4 default route:
+
+```bash
+ip route show default
+```
+
+Example:
+
+```text
+default via 192.168.1.1 dev eth0
+```
+
+This means that traffic without a more specific matching route is sent through `192.168.1.1` using `eth0`.
+
+Inspect the IPv6 default route:
+
+```bash
+ip -6 route show default
+```
+
+Example:
+
+```text
+default via fe80::1 dev eth0
+```
+
+IPv6 default gateways are frequently link-local addresses.
+
+#### Adding a Default Gateway
+
+Add an IPv4 default route:
+
+```bash
+sudo ip route add default via 192.168.1.1
+```
+
+Specify the outgoing interface:
+
+```bash
+sudo ip route add default \
+  via 192.168.1.1 dev eth0
+```
+
+Inspect the result:
+
+```bash
+ip route show default
+```
+
+The gateway must be reachable through the specified interface.
+
+#### Replacing the Default Gateway
+
+Use `ip route replace` to update the default route.
+
+Example:
+
+```bash
+sudo ip route replace default \
+  via 192.168.1.254 dev eth0
+```
+
+Verify the configuration:
+
+```bash
+ip route show default
+```
+
+Replacing a default gateway may immediately change how the system reaches external networks.
+
+#### Removing the Default Gateway
+
+Remove the default route:
+
+```bash
+sudo ip route del default
+```
+
+Verify that it has been removed:
+
+```bash
+ip route show default
+```
+
+After removing the default route, the system may lose access to networks that are not directly connected.
+
+Do not perform this operation on a remote system unless an alternative route or recovery method is available.
+
+#### Understanding Multiple Default Gateways
+
+A Linux system can have multiple default routes.
+
+Example:
+
+```text
+default via 192.168.1.1 dev eth0 metric 100
+default via 192.168.2.1 dev eth1 metric 200
+```
+
+The system generally prefers the route with the lower metric when both routes are otherwise comparable.
+
+This can be useful when a system has multiple network connections.
+
+However, multiple default routes do not automatically provide sophisticated load balancing or reliable failover.
+
+Advanced multi-homed configurations may require policy routing, monitoring, or dedicated routing protocols.
+
+#### Understanding the Relationship Between a Gateway and ARP
+
+Before sending an IPv4 Ethernet frame to a gateway, a Linux system needs the gateway's MAC address.
+
+It uses ARP to resolve the gateway's IPv4 address.
+
+For example:
+
+```text
+Host IP:       192.168.1.100
+Gateway IP:    192.168.1.1
+Gateway MAC:   00:11:22:33:44:55
+```
+
+The host sends an ARP request to discover the gateway's MAC address.
+
+After resolution, it can transmit Ethernet frames to the gateway.
+
+Inspect the neighbor table:
+
+```bash
+ip neigh show
+```
+
+The destination IP address in the IP packet remains the remote destination. The Ethernet destination MAC address is the gateway's MAC address.
+
+This distinction is fundamental to understanding how Layer 2 and Layer 3 networking work together.
+
+#### Configuring a Persistent Default Gateway with NetworkManager
+
+A persistent default gateway can be configured through a NetworkManager connection profile.
+
+Example:
+
+```bash
+sudo nmcli connection modify "Wired connection 1" \
+  ipv4.gateway 192.168.1.1
+```
+
+Activate the connection:
+
+```bash
+sudo nmcli connection up "Wired connection 1"
+```
+
+Inspect the default route:
+
+```bash
+ip route show default
+```
+
+For IPv6:
+
+```bash
+sudo nmcli connection modify "Wired connection 1" \
+  ipv6.gateway 2001:db8:1::1
+```
+
+The IPv6 gateway must be valid and reachable in the actual network.
+
+#### Understanding Default Gateway Troubleshooting
+
+A missing or incorrect default gateway can prevent access to remote networks.
+
+Common symptoms include:
+
+- Local devices are reachable, but external IP addresses are not.
+- The system can communicate with its subnet but cannot access the Internet.
+- Packets are sent through an incorrect interface.
+- Return traffic follows an unexpected route.
+
+A basic troubleshooting sequence:
+
+**1. Inspect the Default Route**
+
+```bash
+ip route show default
+```
+
+**2. Inspect the Routing Decision**
+
+```bash
+ip route get 8.8.8.8
+```
+
+**3. Test the Gateway**
+
+```bash
+ping -c 4 192.168.1.1
+```
+
+**4. Inspect Neighbor Resolution**
+
+```bash
+ip neigh show
+```
+
+**5. Test an External IP Address**
+
+```bash
+ping -c 4 1.1.1.1
+```
+
+If the gateway is unreachable, investigate the local interface, subnet, VLAN, physical connection, and gateway configuration.
+
+If the gateway is reachable but external addresses are not, investigate router forwarding, firewall rules, upstream connectivity, and return routing.
+
+#### Best Practices for Default Gateway Management
+
+- Use a gateway belonging to the appropriate directly connected network.
+- Verify the outgoing interface.
+- Understand the effect of route metrics.
+- Avoid unnecessary default routes.
+- Verify IPv4 and IPv6 default routes independently.
+- Check ARP or IPv6 Neighbor Discovery when gateway resolution fails.
+- Configure persistent gateway settings through the active network manager.
+- Avoid modifying the default route during an active remote session without a recovery plan.
+
+---
+
 ### Managing Network Configuration with NetworkManager
+
+NetworkManager is a system service that manages network connections on many Linux distributions.
+
+It provides a centralized way to configure and control Ethernet, Wi-Fi, VPN, bridge, bond, and other network connections.
+
+NetworkManager supports both graphical and command-line administration.
+
+Its main command-line tools are:
+
+- `nmcli` — Command-line interface for NetworkManager.
+- `nmtui` — Text-based user interface for NetworkManager.
+
+NetworkManager stores connection profiles so that network settings can be reused and activated automatically.
+
+#### Understanding NetworkManager Architecture
+
+NetworkManager operates as a background service.
+
+It manages network devices and connection profiles while communicating with other system components.
+
+Its main responsibilities include:
+
+- Detecting network devices.
+- Managing wired and wireless connections.
+- Configuring IP addresses.
+- Managing DHCP clients.
+- Configuring DNS settings.
+- Managing routes.
+- Activating and deactivating connections.
+- Supporting VPN and virtual network connections.
+
+The NetworkManager service is commonly named:
+
+```text
+NetworkManager.service
+```
+
+Check its status:
+
+```bash
+systemctl status NetworkManager
+```
+
+Start the service:
+
+```bash
+sudo systemctl start NetworkManager
+```
+
+Enable it at boot:
+
+```bash
+sudo systemctl enable NetworkManager
+```
+
+Restart it:
+
+```bash
+sudo systemctl restart NetworkManager
+```
+
+Restarting NetworkManager can interrupt active network connections.
+
+#### Understanding NetworkManager Devices and Connections
+
+NetworkManager distinguishes between devices and connections.
+
+**Devices**
+
+A device represents a network interface, such as:
+
+```text
+eth0
+wlan0
+ens33
+```
+
+**Connections**
+
+A connection is a configuration profile containing settings used to activate a network connection.
+
+A connection profile may contain:
+
+- Interface name.
+- Connection type.
+- IP addresses.
+- Gateway.
+- DNS servers.
+- Routes.
+- Wi-Fi credentials.
+- IPv4 and IPv6 methods.
+- Autoconnect settings.
+
+A single device can have multiple connection profiles, although only compatible connections can be active on that device at a time.
+
+#### Inspecting NetworkManager Status
+
+Display NetworkManager's overall status:
+
+```bash
+nmcli general status
+```
+
+Display all network devices:
+
+```bash
+nmcli device status
+```
+
+Example output:
+
+```text
+DEVICE  TYPE      STATE         CONNECTION
+eth0    ethernet  connected     Wired connection 1
+wlan0   wifi      disconnected  --
+lo      loopback  unmanaged     --
+```
+
+The exact output depends on the system.
+
+Display all saved connection profiles:
+
+```bash
+nmcli connection show
+```
+
+Display only active connections:
+
+```bash
+nmcli connection show --active
+```
+
+Display detailed device information:
+
+```bash
+nmcli device show
+```
+
+Inspect one device:
+
+```bash
+nmcli device show eth0
+```
+
+#### Managing Network Connections
+
+NetworkManager provides commands for activating, deactivating, and deleting connection profiles.
+
+Activate a connection:
+
+```bash
+sudo nmcli connection up "Wired connection 1"
+```
+
+Deactivate a connection:
+
+```bash
+sudo nmcli connection down "Wired connection 1"
+```
+
+Display available connections:
+
+```bash
+nmcli connection show
+```
+
+Delete a connection profile:
+
+```bash
+sudo nmcli connection delete "Wired connection 1"
+```
+
+Deleting a profile removes its saved configuration, not necessarily the physical network device.
+
+#### Creating an Ethernet Connection
+
+Create a new Ethernet connection:
+
+```bash
+sudo nmcli connection add \
+  type ethernet \
+  ifname eth0 \
+  con-name rootbound-ethernet
+```
+
+Inspect the new connection:
+
+```bash
+nmcli connection show rootbound-ethernet
+```
+
+Activate it:
+
+```bash
+sudo nmcli connection up rootbound-ethernet
+```
+
+The interface must exist, and NetworkManager must be managing it.
+
+#### Configuring DHCP with NetworkManager
+
+Configure a connection to obtain its IPv4 settings automatically:
+
+```bash
+sudo nmcli connection modify rootbound-ethernet \
+  ipv4.method auto
+```
+
+Activate the updated connection:
+
+```bash
+sudo nmcli connection up rootbound-ethernet
+```
+
+Inspect the assigned address:
+
+```bash
+ip -4 addr show dev eth0
+```
+
+Inspect the resulting connection settings:
+
+```bash
+nmcli connection show rootbound-ethernet
+```
+
+The DHCP server normally provides the address, gateway, and DNS information according to its configuration.
+
+#### Configuring a Static IPv4 Connection
+
+A static IPv4 configuration can be stored in a NetworkManager profile.
+
+Example:
+
+```bash
+sudo nmcli connection modify rootbound-ethernet \
+  ipv4.method manual \
+  ipv4.addresses 192.168.1.100/24 \
+  ipv4.gateway 192.168.1.1 \
+  ipv4.dns "1.1.1.1 8.8.8.8"
+```
+
+Activate the connection:
+
+```bash
+sudo nmcli connection up rootbound-ethernet
+```
+
+Verify the IP address:
+
+```bash
+ip -4 addr show dev eth0
+```
+
+Verify the routing table:
+
+```bash
+ip route show
+```
+
+Inspect DNS information:
+
+```bash
+nmcli device show eth0
+```
+
+This configuration is persistent and will normally be reused when the connection is activated.
+
+#### Configuring IPv6 with NetworkManager
+
+NetworkManager supports several IPv6 configuration methods.
+
+Common methods include:
+
+| Method | Description |
+|---|---|
+| auto | Automatic IPv6 configuration |
+| manual | Manually assigned IPv6 settings |
+| disabled | IPv6 disabled for the connection |
+| ignore | NetworkManager does not configure IPv6 for the connection |
+
+Configure automatic IPv6:
+
+```bash
+sudo nmcli connection modify rootbound-ethernet \
+  ipv6.method auto
+```
+
+Configure a static IPv6 address:
+
+```bash
+sudo nmcli connection modify rootbound-ethernet \
+  ipv6.method manual \
+  ipv6.addresses 2001:db8:1::100/64 \
+  ipv6.gateway 2001:db8:1::1 \
+  ipv6.dns "2606:4700:4700::1111"
+```
+
+Activate the connection:
+
+```bash
+sudo nmcli connection up rootbound-ethernet
+```
+
+Inspect IPv6 settings:
+
+```bash
+ip -6 addr show dev eth0
+ip -6 route show
+```
+
+The example uses documentation-only IPv6 addressing and must be replaced with valid addresses for a real network.
+
+#### Managing DNS Settings
+
+NetworkManager can store DNS servers in connection profiles.
+
+Configure DNS servers:
+
+```bash
+sudo nmcli connection modify rootbound-ethernet \
+  ipv4.dns "1.1.1.1 8.8.8.8"
+```
+
+Prevent automatic DNS information from DHCP from being used:
+
+```bash
+sudo nmcli connection modify rootbound-ethernet \
+  ipv4.ignore-auto-dns yes
+```
+
+Reactivate the connection:
+
+```bash
+sudo nmcli connection up rootbound-ethernet
+```
+
+Inspect DNS information:
+
+```bash
+nmcli device show eth0
+```
+
+If systemd-resolved is used:
+
+```bash
+resolvectl status
+```
+
+The effective DNS configuration depends on how NetworkManager integrates with the system resolver.
+
+#### Managing Static Routes with NetworkManager
+
+NetworkManager can store static routes in connection profiles.
+
+Add a persistent IPv4 route:
+
+```bash
+sudo nmcli connection modify rootbound-ethernet \
+  +ipv4.routes "10.10.0.0/16 192.168.1.1"
+```
+
+Activate the connection:
+
+```bash
+sudo nmcli connection up rootbound-ethernet
+```
+
+Verify the route:
+
+```bash
+ip route show
+```
+
+Inspect the connection's route configuration:
+
+```bash
+nmcli connection show rootbound-ethernet
+```
+
+Remove a configured route by modifying the connection's route list.
+
+For example:
+
+```bash
+sudo nmcli connection modify rootbound-ethernet \
+  -ipv4.routes "10.10.0.0/16 192.168.1.1"
+```
+
+Reactivate the connection if necessary.
+
+The route must be valid for the connection and reachable through its configured network.
+
+#### Managing Wi-Fi Connections
+
+NetworkManager can also manage wireless interfaces.
+
+Display available Wi-Fi networks:
+
+```bash
+nmcli device wifi list
+```
+
+Connect to a wireless network:
+
+```bash
+sudo nmcli device wifi connect "NetworkName" \
+  password "YourPassword"
+```
+
+Display active wireless connections:
+
+```bash
+nmcli connection show --active
+```
+
+Disconnect a wireless interface:
+
+```bash
+sudo nmcli device disconnect wlan0
+```
+
+Reconnect a saved connection:
+
+```bash
+sudo nmcli connection up "NetworkName"
+```
+
+Avoid placing real passwords directly into shell history or shared scripts. For sensitive environments, use a more secure credential-handling method.
+
+#### Understanding Autoconnect
+
+NetworkManager can automatically activate a connection when the device becomes available.
+
+Inspect the autoconnect setting:
+
+```bash
+nmcli connection show rootbound-ethernet
+```
+
+Enable automatic connection:
+
+```bash
+sudo nmcli connection modify rootbound-ethernet \
+  connection.autoconnect yes
+```
+
+Disable automatic connection:
+
+```bash
+sudo nmcli connection modify rootbound-ethernet \
+  connection.autoconnect no
+```
+
+Autoconnect priority can also be configured:
+
+```bash
+sudo nmcli connection modify rootbound-ethernet \
+  connection.autoconnect-priority 100
+```
+
+Higher priority values are preferred when NetworkManager chooses between eligible autoconnect profiles for a device.
+
+#### Understanding NetworkManager Connection Profiles
+
+NetworkManager stores connection profiles in configuration files.
+
+A common system-wide location is:
+
+```text
+/etc/NetworkManager/system-connections/
+```
+
+List available profiles:
+
+```bash
+sudo ls -l /etc/NetworkManager/system-connections/
+```
+
+Profiles commonly use the `.nmconnection` extension.
+
+Example:
+
+```text
+rootbound-ethernet.nmconnection
+```
+
+A simplified profile may look like:
+
+```ini
+[connection]
+id=rootbound-ethernet
+type=ethernet
+interface-name=eth0
+autoconnect=true
+
+[ethernet]
+
+[ipv4]
+method=manual
+address1=192.168.1.100/24,192.168.1.1
+dns=1.1.1.1;8.8.8.8;
+
+[ipv6]
+method=auto
+```
+
+Actual key-file syntax and supported properties depend on NetworkManager versions.
+
+Connection profiles may contain sensitive information, including wireless credentials. Their permissions should be restricted.
+
+#### Understanding nmtui
+
+`nmtui` is a text-based interface for managing NetworkManager connections.
+
+Launch it:
+
+```bash
+sudo nmtui
+```
+
+It provides menu-based options for:
+
+- Editing a connection.
+- Activating a connection.
+- Deactivating a connection.
+- Setting network configuration.
+
+`nmtui` is useful when a graphical desktop is unavailable but an interactive interface is preferred over command-line configuration.
+
+#### Reloading NetworkManager Configuration
+
+NetworkManager can reload saved connection profiles.
+
+Reload connection profiles:
+
+```bash
+sudo nmcli connection reload
+```
+
+Reload NetworkManager configuration:
+
+```bash
+sudo nmcli general reload
+```
+
+The exact effect depends on the reload operation and the configuration being changed.
+
+Activate a specific connection to apply its updated settings:
+
+```bash
+sudo nmcli connection up rootbound-ethernet
+```
+
+A reload does not necessarily activate every modified connection.
+
+#### Troubleshooting NetworkManager
+
+Check NetworkManager status:
+
+```bash
+systemctl status NetworkManager
+```
+
+Check device status:
+
+```bash
+nmcli device status
+```
+
+Display active connections:
+
+```bash
+nmcli connection show --active
+```
+
+Inspect a specific device:
+
+```bash
+nmcli device show eth0
+```
+
+Display NetworkManager logs:
+
+```bash
+journalctl -u NetworkManager
+```
+
+Follow logs in real time:
+
+```bash
+journalctl -u NetworkManager -f
+```
+
+Inspect recent messages:
+
+```bash
+journalctl -u NetworkManager -n 50
+```
+
+Common NetworkManager problems include:
+
+- Device marked as unmanaged.
+- Incorrect connection profile.
+- DHCP server unavailable.
+- Invalid static IP configuration.
+- Authentication failures.
+- DNS configuration conflicts.
+- Duplicate connection profiles.
+- Incorrect interface binding.
+
+When troubleshooting, inspect the device state, active profile, IP configuration, routes, and logs before changing settings.
+
+#### Understanding Unmanaged Devices
+
+NetworkManager may identify an interface as unmanaged.
+
+An unmanaged device is not controlled by NetworkManager.
+
+Possible reasons include:
+
+- Configuration policies.
+- Explicit unmanaged-device settings.
+- Another network management service controlling the interface.
+- Distribution-specific configuration.
+
+Inspect the device:
+
+```bash
+nmcli device status
+```
+
+Inspect NetworkManager configuration files:
+
+```bash
+sudo ls -l /etc/NetworkManager/
+```
+
+Do not force NetworkManager to manage an interface until you understand whether another service is responsible for it.
+
+Running multiple network managers against the same interface can result in conflicting configuration.
+
+#### Best Practices for NetworkManager
+
+- Identify the active network management service before changing settings.
+- Use connection profiles for persistent network configuration.
+- Verify device and connection names before running commands.
+- Prefer DHCP or static configuration according to the network's requirements.
+- Configure DNS and routes through the same management system.
+- Protect connection profiles containing credentials.
+- Inspect logs when a connection fails.
+- Avoid restarting NetworkManager on remote systems without a recovery plan.
+- Verify connectivity after every significant configuration change.
+
+#### Network Configuration Command Reference
+
+| Command | Description |
+|---|---|
+| `ip addr show` | Display IP addresses |
+| `ip link show` | Display network interfaces |
+| `ip route show` | Display IPv4 routes |
+| `ip -6 route show` | Display IPv6 routes |
+| `ip route get IP` | Inspect the selected route |
+| `ip addr add` | Assign an IP address |
+| `ip addr del` | Remove an IP address |
+| `ip route add` | Add a route |
+| `ip route del` | Remove a route |
+| `ip route replace` | Add or replace a route |
+| `ip route show default` | Display the default route |
+| `nmcli device status` | Display NetworkManager devices |
+| `nmcli connection show` | Display saved connections |
+| `nmcli connection up` | Activate a connection |
+| `nmcli connection down` | Deactivate a connection |
+| `nmcli device show` | Display device configuration |
+| `nmtui` | Open the text-based NetworkManager interface |
+| `journalctl -u NetworkManager` | Inspect NetworkManager logs |
+
+#### Additional Resources
+
+- [Linux IP Manual](https://man7.org/linux/man-pages/man8/ip.8.html)
+- [Linux IP Address Manual](https://man7.org/linux/man-pages/man8/ip-address.8.html)
+- [Linux IP Route Manual](https://man7.org/linux/man-pages/man8/ip-route.8.html)
+- [NetworkManager Documentation](https://networkmanager.dev/docs/)
+- [NetworkManager nmcli Manual](https://networkmanager.dev/docs/api/latest/nmcli.html)
+- [NetworkManager nmtui Manual](https://networkmanager.dev/docs/api/latest/nmtui.html)
+- [RFC 2131 — Dynamic Host Configuration Protocol](https://www.rfc-editor.org/rfc/rfc2131)
+- [RFC 4862 — IPv6 Stateless Address Autoconfiguration](https://www.rfc-editor.org/rfc/rfc4862)
+- [RFC 4291 — IPv6 Addressing Architecture](https://www.rfc-editor.org/rfc/rfc4291)
 
 ---
 
