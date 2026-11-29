@@ -20010,17 +20010,2218 @@ Choosing the correct tool helps improve security, performance, and reliability i
 
 ---
 
+
 ## Network Troubleshooting and Monitoring
+
+Network troubleshooting and monitoring are essential skills for Linux system administrators and network engineers.
+
+They help identify connectivity problems, investigate network failures, analyze traffic, monitor active connections, and detect unusual network behavior.
+
+Linux provides several command-line utilities that allow administrators to inspect network interfaces, test connectivity, trace packet routes, analyze network traffic, and monitor bandwidth usage.
+
+The most commonly used tools include:
+
+- `ping` — Tests network connectivity and measures response time.
+- `traceroute` — Identifies the network path to a destination.
+- `ss` — Displays socket statistics and active network connections.
+- `tcpdump` — Captures and analyzes network packets.
+- `iftop` — Monitors bandwidth usage by connection.
+- `nload` — Displays real-time network traffic.
+- `vnstat` — Tracks network traffic over time.
+- `ip` — Inspects network interfaces, addresses, and routes.
+
+Understanding these tools makes it easier to diagnose network problems and maintain reliable Linux systems.
 
 ### Testing Connectivity with ping
 
+The `ping` command is one of the simplest and most widely used network troubleshooting tools in Linux.
+
+It tests whether a destination can be reached over an IP network by sending ICMP Echo Request messages and waiting for ICMP Echo Reply messages.
+
+`ping` is commonly used to:
+
+- Test connectivity between two systems.
+- Check whether a remote host responds.
+- Measure network round-trip time.
+- Identify packet loss.
+- Compare network latency.
+- Investigate basic connectivity problems.
+- Test connectivity to routers, gateways, and DNS servers.
+
+#### Understanding ICMP
+
+**ICMP (Internet Control Message Protocol)** is a network-layer protocol used by devices to exchange control and diagnostic information.
+
+It is commonly used for reporting network errors and testing connectivity.
+
+ICMP is different from TCP and UDP because it does not use transport-layer port numbers.
+
+Common ICMP message types include:
+
+| Message | Type | Description |
+|---|---:|---|
+| Echo Reply | 0 | Responds to an Echo Request. |
+| Destination Unreachable | 3 | Indicates that a destination or network cannot be reached. |
+| Redirect | 5 | Informs a host about a potentially better route. |
+| Echo Request | 8 | Requests a response from a destination. |
+| Time Exceeded | 11 | Indicates that a packet's TTL or hop limit expired. |
+
+IPv6 uses ICMPv6, which provides similar diagnostic functions along with essential IPv6 operations such as Neighbor Discovery.
+
+#### Understanding How ping Works
+
+The `ping` command sends ICMP Echo Request packets to a destination.
+
+If the destination receives the request and is configured to respond, it sends an ICMP Echo Reply.
+
+The process looks like this:
+
+```text
++------------------+                   +------------------+
+|                  |                   |                  |
+|   Local System   |                   |  Remote System   |
+|                  |                   |                  |
+|                  |  ICMP Echo Request|                  |
+|                  | ----------------> |                  |
+|                  |                   |                  |
+|                  |  ICMP Echo Reply  |                  |
+|                  | <---------------- |                  |
+|                  |                   |                  |
++------------------+                   +------------------+
+```
+
+The time between sending the request and receiving the reply is called **Round-Trip Time (RTT)**.
+
+RTT is commonly measured in milliseconds.
+
+#### Testing Connectivity to an IP Address
+
+To test connectivity to a remote IP address:
+
+```bash
+ping 8.8.8.8
+```
+
+This sends ICMP Echo Request packets to the destination.
+
+On many Linux distributions, `ping` continues sending packets until interrupted.
+
+Press:
+
+```text
+Ctrl + C
+```
+
+to stop the command.
+
+The output usually contains:
+
+- The destination address.
+- The ICMP sequence number.
+- The TTL value.
+- The response time.
+- Packet statistics.
+
+Example output:
+
+```text
+PING 8.8.8.8 (8.8.8.8) 56(84) bytes of data.
+64 bytes from 8.8.8.8: icmp_seq=1 ttl=117 time=24.5 ms
+64 bytes from 8.8.8.8: icmp_seq=2 ttl=117 time=23.8 ms
+64 bytes from 8.8.8.8: icmp_seq=3 ttl=117 time=24.1 ms
+
+--- 8.8.8.8 ping statistics ---
+3 packets transmitted, 3 received, 0% packet loss
+rtt min/avg/max/mdev = 23.8/24.1/24.5/0.3 ms
+```
+
+This indicates that all three packets received responses.
+
+#### Testing Connectivity to a Hostname
+
+`ping` can also test connectivity using a hostname.
+
+Example:
+
+```bash
+ping google.com
+```
+
+Before sending packets, the system normally resolves the hostname into an IP address.
+
+This makes `ping` useful for checking both basic network reachability and name resolution.
+
+However, a failed hostname test does not necessarily mean that the destination is unreachable. DNS resolution itself may be the problem.
+
+To distinguish DNS problems from IP connectivity problems, test both an IP address and a hostname.
+
+#### Limiting the Number of Packets
+
+Use `-c` to specify the number of packets to send.
+
+Example:
+
+```bash
+ping -c 5 8.8.8.8
+```
+
+This sends five Echo Request packets and then exits.
+
+This option is useful for automated scripts and quick connectivity checks.
+
+#### Controlling the Packet Interval
+
+By default, Linux `ping` commonly sends one packet per second.
+
+Use `-i` to specify a different interval.
+
+Example:
+
+```bash
+ping -i 2 8.8.8.8
+```
+
+This sends a packet every two seconds.
+
+A shorter interval can generate more traffic.
+
+Very small intervals may require root privileges and should be used carefully, especially on shared or production networks.
+
+#### Setting Packet Size
+
+The `-s` option specifies the number of data bytes in the ICMP Echo Request payload.
+
+Example:
+
+```bash
+ping -s 1000 8.8.8.8
+```
+
+This sends packets containing 1000 bytes of ICMP payload.
+
+The actual IP packet size is larger because it also includes IP and ICMP headers.
+
+Changing packet size can help investigate fragmentation and Maximum Transmission Unit (MTU) problems.
+
+#### Understanding TTL
+
+TTL stands for **Time To Live** in IPv4.
+
+It limits how many router hops a packet can traverse before being discarded.
+
+Each router normally decreases the TTL by one.
+
+When TTL reaches zero, the router discards the packet and may send an ICMP Time Exceeded message.
+
+In IPv6, the equivalent field is called **Hop Limit**.
+
+Example:
+
+```bash
+ping -t 64 8.8.8.8
+```
+
+This sets the IPv4 TTL value to 64.
+
+The TTL value displayed in a ping reply is the remaining TTL in the response packet, not necessarily the original TTL selected by the remote host.
+
+#### Testing IPv4 and IPv6 Connectivity
+
+Use `-4` to force IPv4:
+
+```bash
+ping -4 google.com
+```
+
+Use `-6` to force IPv6:
+
+```bash
+ping -6 google.com
+```
+
+These commands help determine whether connectivity problems affect one IP version or both.
+
+#### Understanding Packet Loss
+
+Packet loss occurs when transmitted packets fail to reach their destination or their responses fail to return.
+
+For example:
+
+```text
+5 packets transmitted, 4 received, 20% packet loss
+```
+
+This indicates that one out of five packets did not receive a response.
+
+Possible causes include:
+
+- Network congestion.
+- Unstable wireless connections.
+- Faulty network hardware.
+- Routing problems.
+- Firewall rules.
+- Packet filtering.
+- Overloaded network devices.
+- ICMP rate limiting.
+
+Packet loss observed by `ping` does not always mean that application traffic is being lost at the same rate. Some devices prioritize or limit ICMP responses.
+
+#### Understanding Network Latency
+
+Latency measures the time required for data to travel through a network.
+
+The `ping` command reports round-trip time.
+
+Important latency measurements include:
+
+| Metric | Description |
+|---|---|
+| Minimum | Lowest observed round-trip time. |
+| Average | Average round-trip time. |
+| Maximum | Highest observed round-trip time. |
+| Mdev | Mean deviation of the observed RTT values. |
+
+High latency may result from:
+
+- Long physical distances.
+- Network congestion.
+- Poor routing.
+- Wireless interference.
+- Overloaded routers.
+- Slow network links.
+
+#### Testing MTU and Fragmentation
+
+The `-M` option can control IPv4 Path MTU Discovery behavior in Linux `ping`.
+
+For example:
+
+```bash
+ping -M do -s 1472 8.8.8.8
+```
+
+This requests that the IPv4 packet not be fragmented.
+
+With a 1472-byte ICMP payload and a 28-byte IPv4 and ICMP header combination, the total packet size is 1500 bytes.
+
+If the path cannot carry that packet without fragmentation, the test may fail or report that fragmentation is needed.
+
+You can test smaller sizes:
+
+```bash
+ping -M do -s 1400 8.8.8.8
+```
+
+This can help investigate Path MTU problems.
+
+Some networks filter ICMP or handle fragmentation-related messages differently, so failed tests should be interpreted carefully.
+
+#### Using ping in Scripts
+
+`ping` can be used in shell scripts to check whether a host responds.
+
+Example:
+
+```bash
+#!/bin/bash
+
+HOST="8.8.8.8"
+
+if ping -c 1 -W 2 "$HOST" > /dev/null 2>&1; then
+    echo "$HOST is reachable."
+else
+    echo "$HOST is unreachable."
+fi
+```
+
+Here:
+
+- `-c 1` sends one packet.
+- `-W 2` specifies a response timeout of two seconds.
+- Output is redirected to `/dev/null`.
+- The exit status determines whether the command succeeded.
+
+This is useful for basic automated connectivity checks.
+
+#### Understanding ping Limitations
+
+A successful ping does not guarantee that every service on a remote system is available.
+
+For example:
+
+- A server may respond to ICMP but have its SSH service stopped.
+- A firewall may allow TCP traffic but block ICMP.
+- A server may intentionally ignore Echo Requests.
+- ICMP may be rate-limited.
+
+Use `ping` as one diagnostic tool rather than the only measure of network availability.
+
 ### Tracing Routes with traceroute
+
+The `traceroute` command is used to identify the network path that packets take to reach a destination.
+
+It helps administrators understand how traffic travels through routers and network devices.
+
+`traceroute` is useful for:
+
+- Identifying routing problems.
+- Discovering intermediate routers.
+- Investigating high network latency.
+- Finding where packets stop progressing.
+- Comparing different network paths.
+- Diagnosing connectivity problems between networks.
+
+#### Understanding How traceroute Works
+
+Traceroute uses the TTL field in IPv4 packets or the Hop Limit field in IPv6 packets to identify intermediate network devices.
+
+It starts by sending packets with a small TTL value.
+
+When a router receives a packet whose TTL reaches zero, it discards the packet and may return an ICMP Time Exceeded message.
+
+Traceroute increases the TTL and repeats the process until the destination is reached or the maximum hop count is exceeded.
+
+The process looks like this:
+
+```text
+Source
+  |
+  | TTL = 1
+  v
+Router 1
+  |
+  | TTL = 2
+  v
+Router 2
+  |
+  | TTL = 3
+  v
+Router 3
+  |
+  | TTL = 4
+  v
+Destination
+```
+
+Each discovered router represents a network hop.
+
+#### Running traceroute
+
+The general syntax is:
+
+```bash
+traceroute [options] destination
+```
+
+To trace the route to a destination:
+
+```bash
+traceroute google.com
+```
+
+The output may look like:
+
+```text
+traceroute to google.com (142.250.72.14)
+ 1  192.168.1.1       1.2 ms   1.0 ms   1.1 ms
+ 2  10.10.0.1         8.5 ms   8.1 ms   8.3 ms
+ 3  203.0.113.1      15.2 ms  14.8 ms  15.0 ms
+ 4  142.250.72.14    24.1 ms  23.9 ms  24.0 ms
+```
+
+Each line represents a hop.
+
+The output normally includes:
+
+- Hop number.
+- Router hostname or IP address.
+- Response time for each probe.
+
+Actual routes and response times vary depending on network conditions.
+
+#### Understanding Traceroute Probes
+
+Traditional Linux `traceroute` commonly uses UDP probes by default.
+
+It sends multiple probes for each TTL value.
+
+For example:
+
+```bash
+traceroute -q 3 google.com
+```
+
+The `-q` option specifies the number of probes per hop.
+
+The default is commonly three.
+
+The response times help identify latency changes along the route.
+
+#### Understanding Different Traceroute Methods
+
+Different network environments may filter specific packet types.
+
+Linux traceroute supports several probe methods.
+
+**1. UDP Traceroute**
+
+UDP is the traditional default method on many Linux implementations.
+
+```bash
+traceroute google.com
+```
+
+The destination may respond with an ICMP Port Unreachable message when the probe reaches an unused destination port.
+
+**2. ICMP Traceroute**
+
+ICMP Echo Request probes can be used with `-I`.
+
+```bash
+traceroute -I google.com
+```
+
+This method is useful when UDP probes are filtered.
+
+**3. TCP Traceroute**
+
+TCP probes can be used with `-T`.
+
+```bash
+traceroute -T -p 443 google.com
+```
+
+This sends TCP probes toward port 443.
+
+TCP traceroute can be useful when diagnosing routes to services that permit TCP but filter other probe types.
+
+The exact response depends on firewalls and the destination service.
+
+#### Understanding Traceroute Options
+
+| Option | Description |
+|---|---|
+| `-n` | Disables hostname resolution and displays numeric addresses. |
+| `-I` | Uses ICMP Echo Request probes. |
+| `-T` | Uses TCP SYN probes. |
+| `-p` | Specifies the destination port or probe port. |
+| `-m` | Sets the maximum number of hops. |
+| `-q` | Sets the number of probes per hop. |
+| `-w` | Sets the response wait time. |
+| `-f` | Sets the initial TTL value. |
+| `-4` | Forces IPv4. |
+| `-6` | Forces IPv6. |
+
+Example:
+
+```bash
+traceroute -n -m 20 -q 2 google.com
+```
+
+This command:
+
+- Displays numeric IP addresses.
+- Limits the trace to 20 hops.
+- Sends two probes per hop.
+
+#### Understanding Asterisks in Traceroute Output
+
+Traceroute may display asterisks:
+
+```text
+ 1  192.168.1.1      1.1 ms   1.0 ms   1.2 ms
+ 2  *                *        *
+ 3  203.0.113.1     15.2 ms  14.9 ms  15.0 ms
+```
+
+An asterisk means that a probe did not receive a response within the configured timeout.
+
+Possible reasons include:
+
+- A router does not send ICMP Time Exceeded messages.
+- A firewall filters traceroute probes.
+- A router rate-limits diagnostic messages.
+- The network has asymmetric routing.
+- The device is configured not to respond to these probes.
+
+An asterisk does not necessarily indicate a broken network.
+
+If later hops respond, traffic may still be passing through the unresponsive device.
+
+#### Understanding Hop Latency
+
+Traceroute reports round-trip times for probes reaching each hop.
+
+A sudden increase in latency may indicate:
+
+- A slower network link.
+- Congestion.
+- A long-distance route.
+- Router processing delays.
+- ICMP response rate limiting.
+
+However, an intermediate router may respond slowly to diagnostic packets while forwarding normal traffic quickly.
+
+Therefore, high latency at one hop does not automatically mean that the router is delaying all forwarded traffic.
+
+Compare multiple hops and test the final destination before identifying a problem.
+
+#### Understanding traceroute and Routing Problems
+
+Traceroute can help identify where a network path becomes unavailable.
+
+For example:
+
+```text
+ 1  192.168.1.1       1.0 ms
+ 2  10.10.0.1         5.0 ms
+ 3  *                 * 
+ 4  *                 *
+ 5  *                 *
+```
+
+This output suggests that probes are not receiving responses after the second hop.
+
+Possible explanations include:
+
+- A filtering device.
+- A routing problem.
+- A network device that does not respond to probes.
+- A downstream connectivity issue.
+
+Additional tests are required before determining the actual cause.
+
+#### Using tracepath
+
+`tracepath` is another Linux utility for investigating network routes.
+
+It can also help discover Path MTU information.
+
+Example:
+
+```bash
+tracepath google.com
+```
+
+Unlike some traceroute implementations, `tracepath` can often run without root privileges.
+
+It is useful when investigating MTU-related problems.
+
+#### Understanding mtr
+
+`mtr` combines the functionality of `ping` and `traceroute`.
+
+It continuously sends probes and displays information about each hop.
+
+Install it on Debian and Ubuntu:
+
+```bash
+sudo apt install mtr
+```
+
+On Fedora:
+
+```bash
+sudo dnf install mtr
+```
+
+Run an interactive trace:
+
+```bash
+mtr google.com
+```
+
+Use report mode:
+
+```bash
+mtr -r -c 10 google.com
+```
+
+This sends ten probe cycles and displays a report.
+
+Common information includes:
+
+- Loss percentage.
+- Sent packets.
+- Received packets.
+- Average latency.
+- Best latency.
+- Worst latency.
+- Standard deviation.
+
+MTR is particularly useful for observing network behavior over time.
 
 ### Inspecting Connections with ss
 
+The `ss` command is a powerful Linux utility used to inspect network sockets.
+
+It provides information about listening ports, established connections, socket states, and network statistics.
+
+`ss` is commonly used for:
+
+- Identifying listening TCP and UDP ports.
+- Inspecting active network connections.
+- Finding services listening on specific ports.
+- Investigating connection failures.
+- Checking socket states.
+- Identifying processes associated with sockets.
+- Diagnosing server networking problems.
+
+It is generally preferred over the older `netstat` command on modern Linux systems.
+
+#### Understanding Network Sockets
+
+A socket is an endpoint used by applications to communicate over a network.
+
+A network socket is commonly identified by:
+
+- Address family.
+- Transport protocol.
+- Local IP address.
+- Local port.
+- Remote IP address.
+- Remote port.
+
+For example:
+
+```text
+192.168.1.10:22
+```
+
+This represents a local address and port used by an application.
+
+A TCP connection is typically identified by a combination of source and destination addresses and ports, along with the transport protocol.
+
+#### Understanding TCP Socket States
+
+TCP connections move through different states during their lifecycle.
+
+Common TCP states include:
+
+| State | Description |
+|---|---|
+| `LISTEN` | Waiting for incoming connections. |
+| `ESTABLISHED` | Connection is active. |
+| `SYN-SENT` | Connection request has been sent. |
+| `SYN-RECV` | Connection request has been received. |
+| `FIN-WAIT-1` | Waiting for connection termination acknowledgment. |
+| `FIN-WAIT-2` | Waiting for the peer to close its side. |
+| `TIME-WAIT` | Waiting before fully releasing a closed connection. |
+| `CLOSE-WAIT` | Waiting for the local application to close its socket. |
+| `LAST-ACK` | Waiting for acknowledgment of the final close request. |
+| `CLOSING` | Both sides are closing simultaneously. |
+| `CLOSED` | Connection is closed. |
+
+Understanding these states helps diagnose connection lifecycle problems.
+
+For example, a large number of `CLOSE-WAIT` connections may indicate that an application is not properly closing sockets.
+
+A large number of `TIME-WAIT` connections is not automatically a problem; it can be normal for busy servers.
+
+#### Understanding ss Command Syntax
+
+The general syntax is:
+
+```bash
+ss [options] [filter]
+```
+
+The command can display different types of sockets depending on the selected options.
+
+#### Displaying All Listening TCP and UDP Ports
+
+Use:
+
+```bash
+ss -tuln
+```
+
+Where:
+
+- `-t` displays TCP sockets.
+- `-u` displays UDP sockets.
+- `-l` displays listening sockets.
+- `-n` displays numeric addresses and ports.
+
+Example output:
+
+```text
+Netid  State   Recv-Q  Send-Q  Local Address:Port
+tcp    LISTEN  0       128     0.0.0.0:22
+tcp    LISTEN  0       128     127.0.0.1:631
+udp    UNCONN  0       0       0.0.0.0:5353
+```
+
+For UDP, Linux commonly displays `UNCONN` rather than `LISTEN` because UDP is connectionless.
+
+#### Displaying All TCP Connections
+
+Use:
+
+```bash
+ss -t
+```
+
+To display all TCP sockets, including listening and non-listening sockets:
+
+```bash
+ss -ta
+```
+
+#### Displaying All UDP Sockets
+
+Use:
+
+```bash
+ss -u
+```
+
+To display all UDP sockets:
+
+```bash
+ss -ua
+```
+
+#### Displaying Established Connections
+
+To display established TCP connections:
+
+```bash
+ss -t state established
+```
+
+This is useful for identifying active client-server communication.
+
+#### Displaying Process Information
+
+Use `-p` to display processes associated with sockets.
+
+Example:
+
+```bash
+sudo ss -tulnp
+```
+
+The output may include:
+
+- Process name.
+- Process ID.
+- File descriptor.
+- Listening address.
+- Port number.
+
+Root privileges may be required to see complete process information for sockets owned by other users.
+
+#### Displaying Socket Statistics
+
+Use:
+
+```bash
+ss -s
+```
+
+This displays a summary of socket statistics.
+
+The output may include:
+
+- Total sockets.
+- TCP socket counts.
+- UDP socket counts.
+- UNIX sockets.
+- Listening sockets.
+- Connection states.
+
+This provides a quick overview of network socket activity.
+
+#### Filtering by Port Number
+
+To inspect a specific local port:
+
+```bash
+ss -tuln 'sport = :22'
+```
+
+This displays sockets using local port 22.
+
+To inspect connections involving remote port 443:
+
+```bash
+ss -tn 'dport = :443'
+```
+
+To inspect connections involving either local or remote port 80:
+
+```bash
+ss -tn '( sport = :80 or dport = :80 )'
+```
+
+These filters are useful for investigating specific services.
+
+#### Filtering by IP Address
+
+To inspect connections involving a particular destination address:
+
+```bash
+ss -tn dst 192.168.1.100
+```
+
+To inspect connections involving a specific source address:
+
+```bash
+ss -tn src 192.168.1.50
+```
+
+This helps identify communication with specific systems.
+
+#### Displaying IPv4 and IPv6 Connections
+
+Display IPv4 sockets:
+
+```bash
+ss -4 -tuln
+```
+
+Display IPv6 sockets:
+
+```bash
+ss -6 -tuln
+```
+
+This is useful when investigating services that behave differently across IP versions.
+
+#### Understanding Receive and Send Queues
+
+The `ss` output includes `Recv-Q` and `Send-Q`.
+
+Their meanings depend on the socket state.
+
+For a listening TCP socket:
+
+- `Recv-Q` represents the current number of connections waiting to be accepted.
+- `Send-Q` represents the configured maximum backlog for pending connections.
+
+For established sockets:
+
+- `Recv-Q` represents data received by the kernel but not yet consumed by the application.
+- `Send-Q` represents data queued for transmission but not yet acknowledged.
+
+Large queues may indicate an overloaded application, network congestion, or a slow receiver, depending on the situation.
+
+#### Understanding Important ss Options
+
+| Option | Description |
+|---|---|
+| `-t` | Displays TCP sockets. |
+| `-u` | Displays UDP sockets. |
+| `-l` | Displays listening sockets. |
+| `-a` | Displays all sockets. |
+| `-n` | Displays numeric addresses and ports. |
+| `-p` | Displays associated processes. |
+| `-s` | Displays socket statistics. |
+| `-4` | Displays IPv4 sockets. |
+| `-6` | Displays IPv6 sockets. |
+| `-e` | Displays extended socket information. |
+| `-o` | Displays timer information. |
+| `-i` | Displays internal TCP information. |
+| `-m` | Displays socket memory information. |
+
+#### Comparing ss and netstat
+
+`netstat` is an older utility traditionally used to inspect network connections and routing information.
+
+Modern Linux systems generally recommend `ss` for socket inspection.
+
+| Feature | ss | netstat |
+|---|---|---|
+| Active TCP connections | Yes | Yes |
+| Listening ports | Yes | Yes |
+| UDP sockets | Yes | Yes |
+| Process information | Yes | Yes |
+| Socket statistics | Yes | Yes |
+| Advanced socket filtering | Yes | More limited |
+| Modern Linux preference | Yes | Legacy utility |
+
+The `netstat` command is usually provided by the `net-tools` package.
+
 ### Inspecting Network Traffic
 
+Network traffic inspection is the process of capturing and analyzing packets transmitted across a network.
+
+It helps administrators understand communication between systems, identify unexpected traffic, troubleshoot protocol problems, and investigate network performance.
+
+Linux provides several tools for inspecting network traffic.
+
+The most important command-line tool is `tcpdump`.
+
+Other tools include:
+
+- `tshark` — Command-line packet analysis based on Wireshark.
+- `Wireshark` — Graphical packet analysis.
+- `ngrep` — Searches network traffic using patterns.
+- `ip` — Displays interface and traffic statistics.
+
+#### Understanding Packet Capture
+
+Network communication is divided into packets.
+
+Each packet contains information such as:
+
+- Source IP address.
+- Destination IP address.
+- Source and destination ports, when applicable.
+- Transport protocol.
+- Packet length.
+- Protocol-specific headers.
+- Payload data.
+
+A packet capture tool records network packets so they can be analyzed.
+
+The general process looks like this:
+
+```text
++---------------------+
+|                     |
+|   Network Traffic   |
+|                     |
++----------+----------+
+           |
+           v
++---------------------+
+|                     |
+|   Network Interface |
+|                     |
++----------+----------+
+           |
+           v
++---------------------+
+|                     |
+|    Packet Capture   |
+|       tcpdump       |
+|                     |
++----------+----------+
+           |
+           v
++---------------------+
+|                     |
+|   Packet Analysis   |
+|                     |
++---------------------+
+```
+
+Packet capture may require elevated privileges because it accesses network interfaces directly.
+
+#### Understanding tcpdump
+
+`tcpdump` is a command-line packet analyzer that captures and displays network packets.
+
+It is widely used for:
+
+- Troubleshooting connectivity.
+- Inspecting DNS queries.
+- Monitoring HTTP and HTTPS connections.
+- Investigating TCP handshakes.
+- Identifying packet loss and retransmissions.
+- Analyzing network protocols.
+- Capturing traffic for later analysis.
+
+#### Installing tcpdump
+
+On Debian and Ubuntu:
+
+```bash
+sudo apt install tcpdump
+```
+
+On Fedora:
+
+```bash
+sudo dnf install tcpdump
+```
+
+On Arch Linux:
+
+```bash
+sudo pacman -S tcpdump
+```
+
+Check the installed version:
+
+```bash
+tcpdump --version
+```
+
+#### Listing Available Network Interfaces
+
+Before capturing traffic, identify the available interfaces.
+
+Use:
+
+```bash
+ip link show
+```
+
+Or:
+
+```bash
+tcpdump -D
+```
+
+The output lists interfaces that can be used for packet capture.
+
+Example:
+
+```text
+1.eth0
+2.wlan0
+3.lo
+```
+
+Interface names depend on the system.
+
+#### Capturing Packets on an Interface
+
+The basic syntax is:
+
+```bash
+sudo tcpdump -i interface
+```
+
+For example:
+
+```bash
+sudo tcpdump -i eth0
+```
+
+This captures packets observed on `eth0`.
+
+To capture traffic on any supported interface:
+
+```bash
+sudo tcpdump -i any
+```
+
+The `any` interface is useful for general troubleshooting, although the capture may use Linux cooked packet formats rather than ordinary Ethernet headers.
+
+#### Limiting the Number of Captured Packets
+
+Use `-c` to specify the number of packets to capture.
+
+Example:
+
+```bash
+sudo tcpdump -i eth0 -c 10
+```
+
+This captures ten packets and exits.
+
+This is useful when performing short diagnostic captures.
+
+#### Displaying Numeric Addresses
+
+By default, tcpdump may attempt to resolve addresses and service names.
+
+Use `-n` to disable hostname resolution:
+
+```bash
+sudo tcpdump -i eth0 -n
+```
+
+Use `-nn` to disable both hostname and port-name resolution:
+
+```bash
+sudo tcpdump -i eth0 -nn
+```
+
+This often makes output faster and easier to interpret.
+
+#### Capturing Specific Protocols
+
+Capture TCP traffic:
+
+```bash
+sudo tcpdump -i eth0 tcp
+```
+
+Capture UDP traffic:
+
+```bash
+sudo tcpdump -i eth0 udp
+```
+
+Capture ICMP traffic:
+
+```bash
+sudo tcpdump -i eth0 icmp
+```
+
+Capture ARP traffic:
+
+```bash
+sudo tcpdump -i eth0 arp
+```
+
+Capture DNS traffic:
+
+```bash
+sudo tcpdump -i eth0 port 53
+```
+
+Capture SSH traffic:
+
+```bash
+sudo tcpdump -i eth0 port 22
+```
+
+These filters help narrow the capture to relevant traffic.
+
+#### Filtering by IP Address
+
+Capture packets involving a specific host:
+
+```bash
+sudo tcpdump -i eth0 host 192.168.1.100
+```
+
+Capture packets from a specific source:
+
+```bash
+sudo tcpdump -i eth0 src host 192.168.1.100
+```
+
+Capture packets destined for a specific address:
+
+```bash
+sudo tcpdump -i eth0 dst host 192.168.1.100
+```
+
+These filters help investigate communication with a particular system.
+
+#### Filtering by Port
+
+Capture traffic involving port 80:
+
+```bash
+sudo tcpdump -i eth0 port 80
+```
+
+Capture traffic using source port 443:
+
+```bash
+sudo tcpdump -i eth0 src port 443
+```
+
+Capture traffic destined for port 22:
+
+```bash
+sudo tcpdump -i eth0 dst port 22
+```
+
+#### Combining Packet Filters
+
+tcpdump supports logical operators.
+
+Common operators include:
+
+| Operator | Meaning |
+|---|---|
+| `and` | Both conditions must match. |
+| `or` | At least one condition must match. |
+| `not` | Excludes matching traffic. |
+
+Example:
+
+```bash
+sudo tcpdump -i eth0 'tcp and port 443'
+```
+
+Capture traffic to or from two different hosts:
+
+```bash
+sudo tcpdump -i eth0 \
+    'host 192.168.1.100 or host 192.168.1.200'
+```
+
+Exclude SSH traffic:
+
+```bash
+sudo tcpdump -i eth0 'not port 22'
+```
+
+Parentheses and logical operators should be quoted so the shell does not interpret them.
+
+#### Inspecting TCP Connections
+
+Capture TCP traffic and display packet details:
+
+```bash
+sudo tcpdump -i eth0 -nn tcp
+```
+
+To inspect the TCP handshake:
+
+```bash
+sudo tcpdump -i eth0 -nn 'tcp[tcpflags] & (tcp-syn|tcp-ack) != 0'
+```
+
+The TCP handshake normally involves:
+
+1. SYN.
+2. SYN-ACK.
+3. ACK.
+
+These packets establish a TCP connection.
+
+#### Capturing DNS Traffic
+
+DNS commonly uses UDP port 53, but it can also use TCP port 53.
+
+Capture DNS traffic:
+
+```bash
+sudo tcpdump -i eth0 -nn port 53
+```
+
+This can help identify:
+
+- DNS queries.
+- DNS responses.
+- Query destinations.
+- DNS timeouts.
+- Unexpected DNS servers.
+
+For more detailed DNS analysis, use `dig` alongside packet capture.
+
+#### Displaying Packet Contents
+
+Use `-v`, `-vv`, or `-vvv` for increasingly detailed protocol information.
+
+Example:
+
+```bash
+sudo tcpdump -i eth0 -vv
+```
+
+Use `-A` to display packet payload as ASCII:
+
+```bash
+sudo tcpdump -i eth0 -A
+```
+
+Use `-X` to display packet contents in hexadecimal and ASCII:
+
+```bash
+sudo tcpdump -i eth0 -X
+```
+
+Payload inspection can expose sensitive information, so packet captures must be handled carefully.
+
+Encrypted HTTPS and SSH payloads cannot normally be interpreted as readable application data without appropriate decryption material and analysis.
+
+#### Saving Packet Captures
+
+Use `-w` to save captured packets to a file.
+
+Example:
+
+```bash
+sudo tcpdump -i eth0 -w capture.pcap
+```
+
+Stop the capture with `Ctrl + C`.
+
+The resulting file can be opened using Wireshark or analyzed with tshark.
+
+To read a saved capture:
+
+```bash
+tcpdump -r capture.pcap
+```
+
+Display a saved capture without resolving names:
+
+```bash
+tcpdump -nn -r capture.pcap
+```
+
+#### Capturing Traffic with a Time Limit
+
+The `timeout` command can limit the capture duration.
+
+Example:
+
+```bash
+sudo timeout 30 tcpdump -i eth0 -w capture.pcap
+```
+
+This runs the capture for approximately 30 seconds.
+
+It is useful when collecting short diagnostic traces.
+
+#### Understanding tshark
+
+`tshark` is the command-line packet analyzer included with Wireshark.
+
+It can read packet capture files and inspect live network traffic.
+
+Install it on Debian and Ubuntu:
+
+```bash
+sudo apt install tshark
+```
+
+Read a capture file:
+
+```bash
+tshark -r capture.pcap
+```
+
+Capture live traffic:
+
+```bash
+sudo tshark -i eth0
+```
+
+Filter DNS packets:
+
+```bash
+tshark -r capture.pcap -Y dns
+```
+
+Filter TCP traffic:
+
+```bash
+tshark -r capture.pcap -Y tcp
+```
+
+Display selected fields:
+
+```bash
+tshark -r capture.pcap \
+    -T fields \
+    -e frame.number \
+    -e ip.src \
+    -e ip.dst \
+    -e frame.protocols
+```
+
+TShark display filters use Wireshark's display filter syntax, which is different from tcpdump's capture filter syntax.
+
+#### Understanding Wireshark
+
+Wireshark is a graphical network protocol analyzer.
+
+It provides detailed packet inspection and protocol dissection.
+
+Its features include:
+
+- Packet capture.
+- Protocol decoding.
+- Conversation analysis.
+- Stream reconstruction.
+- Display filters.
+- Network troubleshooting.
+- Exporting packet data.
+- Following TCP and other protocol streams.
+
+Install Wireshark on Debian and Ubuntu:
+
+```bash
+sudo apt install wireshark
+```
+
+Start the application:
+
+```bash
+wireshark
+```
+
+Common display filters include:
+
+```text
+ip.addr == 192.168.1.100
+```
+
+```text
+tcp.port == 443
+```
+
+```text
+dns
+```
+
+```text
+icmp
+```
+
+```text
+tcp.flags.syn == 1
+```
+
+Wireshark is especially useful when command-line packet output is not sufficient.
+
+#### Understanding Packet Capture Permissions
+
+Packet capture usually requires elevated privileges.
+
+For example:
+
+```bash
+sudo tcpdump -i eth0
+```
+
+Some distributions support non-root packet capture through capabilities or a dedicated Wireshark capture group.
+
+Avoid granting broad privileges unnecessarily.
+
+Capture files can contain sensitive information such as:
+
+- Internal IP addresses.
+- Hostnames.
+- DNS queries.
+- Authentication metadata.
+- Application data.
+- Session information.
+
+Store packet captures securely and delete them when they are no longer required.
+
+#### Understanding Network Traffic Inspection Limitations
+
+Packet captures provide valuable information, but they do not reveal everything.
+
+Some limitations include:
+
+- Encrypted application data cannot normally be read directly.
+- Hardware offloading may affect packet capture appearance.
+- Traffic on other devices may not be visible without appropriate capture placement.
+- Switches normally forward unicast traffic only to relevant ports.
+- VLANs and network namespaces may require separate capture points.
+- Packet loss in a capture can result from capture-system limitations rather than actual network loss.
+
+For accurate analysis, understand where packets are captured and which traffic is visible at that location.
+
 ### Monitoring Network Usage
+
+Network monitoring involves measuring traffic volume, bandwidth consumption, connection activity, and network interface performance over time.
+
+It helps administrators understand how network resources are being used and identify performance problems.
+
+Network usage monitoring is useful for:
+
+- Measuring incoming and outgoing traffic.
+- Identifying bandwidth-heavy applications.
+- Detecting unusual network activity.
+- Monitoring interface performance.
+- Investigating network congestion.
+- Tracking data usage over time.
+- Planning network capacity.
+
+Linux provides several tools for monitoring network usage.
+
+Common tools include:
+
+- `ip -s link`
+- `sar`
+- `nload`
+- `iftop`
+- `nethogs`
+- `vnstat`
+- `bmon`
+- `iptraf-ng`
+
+#### Understanding Network Bandwidth
+
+Bandwidth represents the maximum theoretical data transfer capacity of a network connection.
+
+It is commonly measured in bits per second.
+
+Examples include:
+
+| Unit | Description |
+|---|---|
+| Kbit/s | Kilobits per second. |
+| Mbit/s | Megabits per second. |
+| Gbit/s | Gigabits per second. |
+| KByte/s | Kilobytes per second. |
+| MByte/s | Megabytes per second. |
+
+Remember:
+
+```text
+1 Byte = 8 bits
+```
+
+For example:
+
+```text
+100 Mbit/s = 12.5 MB/s
+```
+
+This is a theoretical conversion. Actual transfer speeds are usually lower because of protocol overhead, network conditions, and other limitations.
+
+#### Understanding Incoming and Outgoing Traffic
+
+Network interfaces transmit and receive data.
+
+Two important measurements are:
+
+**RX (Receive):**
+
+Data received by the local network interface.
+
+**TX (Transmit):**
+
+Data sent by the local network interface.
+
+For example:
+
+```text
+RX: 150 MB
+TX: 45 MB
+```
+
+This indicates that the interface has received 150 MB and transmitted 45 MB during the measurement period.
+
+The counters are generally cumulative since the interface or system counters were initialized, not instantaneous bandwidth measurements.
+
+#### Monitoring Interface Statistics with ip
+
+The `ip` command provides interface traffic statistics.
+
+Display interface counters:
+
+```bash
+ip -s link
+```
+
+Display statistics for a specific interface:
+
+```bash
+ip -s link show eth0
+```
+
+Example output:
+
+```text
+2: eth0: <BROADCAST,MULTICAST,UP,LOWER_UP>
+    RX: bytes  packets  errors  dropped
+    150000000  120000   0       10
+    TX: bytes  packets  errors  dropped
+    45000000   90000    0       0
+```
+
+Important fields include:
+
+| Field | Description |
+|---|---|
+| RX bytes | Total received bytes. |
+| RX packets | Total received packets. |
+| RX errors | Receive errors. |
+| RX dropped | Received packets dropped. |
+| TX bytes | Total transmitted bytes. |
+| TX packets | Total transmitted packets. |
+| TX errors | Transmission errors. |
+| TX dropped | Transmitted packets dropped. |
+
+Nonzero error or drop counters deserve investigation, especially if they continue increasing.
+
+However, some drops can occur for reasons that are normal for a particular interface or driver.
+
+#### Monitoring Network Usage with nload
+
+`nload` is a terminal-based tool that displays incoming and outgoing network traffic in real time.
+
+Install it on Debian and Ubuntu:
+
+```bash
+sudo apt install nload
+```
+
+On Fedora:
+
+```bash
+sudo dnf install nload
+```
+
+Start monitoring:
+
+```bash
+nload
+```
+
+Monitor a specific interface:
+
+```bash
+nload eth0
+```
+
+Monitor multiple interfaces:
+
+```bash
+nload eth0 wlan0
+```
+
+The interface displays:
+
+- Incoming traffic.
+- Outgoing traffic.
+- Current transfer rate.
+- Average traffic rate.
+- Maximum observed rate.
+- Total transferred data.
+
+`nload` is useful for quickly observing network activity.
+
+#### Monitoring Connections with iftop
+
+`iftop` displays network bandwidth usage by connection.
+
+It helps identify which remote systems are consuming network bandwidth.
+
+Install it on Debian and Ubuntu:
+
+```bash
+sudo apt install iftop
+```
+
+On Fedora:
+
+```bash
+sudo dnf install iftop
+```
+
+Run:
+
+```bash
+sudo iftop
+```
+
+Monitor a specific interface:
+
+```bash
+sudo iftop -i eth0
+```
+
+Common options include:
+
+| Option | Description |
+|---|---|
+| `-i` | Selects a network interface. |
+| `-n` | Disables hostname resolution. |
+| `-N` | Disables service name resolution. |
+| `-P` | Displays port numbers. |
+| `-B` | Displays bandwidth in bytes per second. |
+| `-f` | Applies a packet filter. |
+
+Example:
+
+```bash
+sudo iftop -i eth0 -nNP
+```
+
+This displays numeric addresses and ports without resolving names.
+
+`iftop` is useful for identifying active bandwidth consumers.
+
+#### Monitoring Per-Process Network Usage with nethogs
+
+`nethogs` groups network traffic by process.
+
+Unlike `iftop`, which focuses on network connections, `nethogs` helps identify which local processes are generating traffic.
+
+Install it on Debian and Ubuntu:
+
+```bash
+sudo apt install nethogs
+```
+
+On Fedora:
+
+```bash
+sudo dnf install nethogs
+```
+
+Run:
+
+```bash
+sudo nethogs
+```
+
+Monitor a specific interface:
+
+```bash
+sudo nethogs eth0
+```
+
+The output commonly includes:
+
+- Process ID.
+- Program name.
+- User.
+- Sent traffic rate.
+- Received traffic rate.
+
+This is useful when investigating unexpected bandwidth usage caused by local applications.
+
+Process attribution may be incomplete in some situations, such as traffic generated by kernel services or processes that cannot be identified.
+
+#### Monitoring Network Traffic with vnstat
+
+`vnstat` is a network traffic monitoring utility that collects interface traffic statistics over time.
+
+Unlike tools that primarily show real-time traffic, vnstat maintains a database of historical traffic information.
+
+It can report:
+
+- Hourly traffic.
+- Daily traffic.
+- Monthly traffic.
+- Total transferred data.
+- Estimated traffic usage.
+- Interface-specific statistics.
+
+Install it on Debian and Ubuntu:
+
+```bash
+sudo apt install vnstat
+```
+
+On Fedora:
+
+```bash
+sudo dnf install vnstat
+```
+
+Enable its service:
+
+```bash
+sudo systemctl enable --now vnstat
+```
+
+Display traffic statistics:
+
+```bash
+vnstat
+```
+
+Display daily statistics:
+
+```bash
+vnstat -d
+```
+
+Display hourly statistics:
+
+```bash
+vnstat -h
+```
+
+Display monthly statistics:
+
+```bash
+vnstat -m
+```
+
+Display statistics for a specific interface:
+
+```bash
+vnstat -i eth0
+```
+
+Display a summary:
+
+```bash
+vnstat --summary
+```
+
+The database is updated by the vnstat service or daemon, depending on the installed version and distribution.
+
+Historical statistics become useful after the tool has had time to collect data.
+
+#### Monitoring Network Usage with sar
+
+`sar` is part of the `sysstat` package.
+
+It collects and reports system performance statistics, including network interface activity.
+
+Install it on Debian and Ubuntu:
+
+```bash
+sudo apt install sysstat
+```
+
+On Fedora:
+
+```bash
+sudo dnf install sysstat
+```
+
+Display current network interface statistics:
+
+```bash
+sar -n DEV 1 5
+```
+
+This reports network device activity every second for five intervals.
+
+Display network error statistics:
+
+```bash
+sar -n EDEV 1 5
+```
+
+Display TCP statistics:
+
+```bash
+sar -n TCP 1 5
+```
+
+Display socket statistics:
+
+```bash
+sar -n SOCK 1 5
+```
+
+The exact statistics depend on the installed sysstat version and kernel support.
+
+For historical reports, data collection must be enabled and configured.
+
+#### Monitoring Network Usage with bmon
+
+`bmon` is a bandwidth monitoring and rate estimation tool.
+
+Install it on Debian and Ubuntu:
+
+```bash
+sudo apt install bmon
+```
+
+On Fedora:
+
+```bash
+sudo dnf install bmon
+```
+
+Run:
+
+```bash
+bmon
+```
+
+It displays traffic statistics for available network interfaces.
+
+The interface typically shows:
+
+- Received traffic.
+- Transmitted traffic.
+- Current traffic rates.
+- Historical rate information.
+- Interface counters.
+
+`bmon` is useful for monitoring several network interfaces in a terminal.
+
+#### Monitoring Network Usage with iptraf-ng
+
+`iptraf-ng` provides interactive network traffic monitoring.
+
+Install it on Debian and Ubuntu:
+
+```bash
+sudo apt install iptraf-ng
+```
+
+On Fedora, package availability may depend on enabled repositories.
+
+Run:
+
+```bash
+sudo iptraf-ng
+```
+
+It can provide information about:
+
+- IP traffic.
+- TCP and UDP connections.
+- Network interface statistics.
+- Packet and byte counts.
+- Traffic distribution.
+
+It is useful for more detailed interactive traffic monitoring.
+
+#### Monitoring Interface Performance with ethtool
+
+`ethtool` provides information about Ethernet devices and driver settings.
+
+Install it if necessary:
+
+```bash
+sudo apt install ethtool
+```
+
+Display interface information:
+
+```bash
+sudo ethtool eth0
+```
+
+The output may include:
+
+- Link status.
+- Supported link modes.
+- Advertised link modes.
+- Negotiated speed.
+- Duplex mode.
+- Auto-negotiation status.
+
+Display driver information:
+
+```bash
+sudo ethtool -i eth0
+```
+
+Display interface statistics:
+
+```bash
+sudo ethtool -S eth0
+```
+
+These statistics are driver-dependent.
+
+They can help identify hardware-level problems such as:
+
+- Receive errors.
+- Transmit errors.
+- Dropped packets.
+- Link issues.
+- Driver-specific failures.
+
+#### Monitoring Network Traffic Over Time
+
+Real-time monitoring tools show what is happening now, while historical monitoring helps identify longer-term trends.
+
+For example, `vnstat` can help answer questions such as:
+
+- How much data was transferred today?
+- Which day had the highest traffic?
+- How much bandwidth was consumed this month?
+- Is network usage increasing over time?
+
+Historical data is especially useful for capacity planning and investigating recurring network problems.
+
+#### Understanding Network Monitoring Metrics
+
+Important network monitoring metrics include:
+
+| Metric | Description |
+|---|---|
+| Bandwidth | Maximum or configured data transfer capacity. |
+| Throughput | Actual amount of data transferred per unit of time. |
+| Latency | Time required for data to travel between endpoints. |
+| Packet Loss | Percentage of packets that fail to reach their destination. |
+| Jitter | Variation in packet delay. |
+| RX Traffic | Data received by an interface. |
+| TX Traffic | Data transmitted by an interface. |
+| Errors | Packets affected by transmission or reception errors. |
+| Drops | Packets discarded by the networking subsystem or device. |
+| Connections | Active or established communication sessions. |
+
+Monitoring several metrics together provides a more accurate picture of network health.
+
+#### Understanding Network Troubleshooting Workflow
+
+Network problems should be investigated systematically rather than by randomly changing configuration settings.
+
+A useful troubleshooting workflow is:
+
+**Step 1 — Check the Network Interface**
+
+Inspect interface state:
+
+```bash
+ip link show
+```
+
+Check IP addresses:
+
+```bash
+ip addr show
+```
+
+Confirm that the interface is enabled and has the expected address.
+
+**Step 2 — Check the Local Network**
+
+Test the loopback interface:
+
+```bash
+ping -c 3 127.0.0.1
+```
+
+Test the local gateway:
+
+```bash
+ping -c 3 192.168.1.1
+```
+
+Replace the gateway address with the actual address used by your network.
+
+**Step 3 — Test External IP Connectivity**
+
+Test a known external IP address:
+
+```bash
+ping -c 3 8.8.8.8
+```
+
+If the gateway responds but the external address does not, investigate routing, upstream connectivity, and firewall rules.
+
+**Step 4 — Check DNS Resolution**
+
+Test hostname resolution:
+
+```bash
+getent hosts google.com
+```
+
+You can also use:
+
+```bash
+dig google.com
+```
+
+If IP connectivity works but hostname resolution fails, investigate DNS configuration.
+
+**Step 5 — Inspect the Routing Table**
+
+Display routes:
+
+```bash
+ip route
+```
+
+Inspect the route selected for a destination:
+
+```bash
+ip route get 8.8.8.8
+```
+
+Check whether a valid default route exists when external connectivity is required.
+
+**Step 6 — Inspect Active Connections**
+
+Display listening services:
+
+```bash
+sudo ss -tulnp
+```
+
+Check whether the required service is listening on the expected address and port.
+
+**Step 7 — Trace the Network Path**
+
+Use:
+
+```bash
+traceroute 8.8.8.8
+```
+
+Or:
+
+```bash
+mtr -r -c 10 8.8.8.8
+```
+
+This can help identify routing and path-related problems.
+
+**Step 8 — Capture Network Traffic**
+
+Use tcpdump to inspect packets:
+
+```bash
+sudo tcpdump -i any -nn
+```
+
+Apply filters to focus on the relevant protocol, host, or port.
+
+**Step 9 — Monitor Network Usage**
+
+Use:
+
+```bash
+ip -s link
+```
+
+Or:
+
+```bash
+sudo iftop
+```
+
+Check whether unusual traffic, congestion, or interface errors are contributing to the problem.
+
+#### Common Network Problems and Diagnostic Commands
+
+| Problem | Useful Commands |
+|---|---|
+| Interface is down | `ip link show` |
+| Missing IP address | `ip addr show` |
+| Missing default route | `ip route` |
+| Gateway unreachable | `ping`, `ip neigh` |
+| DNS resolution failure | `getent`, `dig`, `resolvectl` |
+| Service not listening | `ss -tulnp` |
+| Connection timeout | `ping`, `traceroute`, `tcpdump` |
+| High latency | `ping`, `mtr` |
+| Packet loss | `ping`, `mtr`, `tcpdump` |
+| Unexpected traffic | `iftop`, `nethogs`, `tcpdump` |
+| High bandwidth usage | `nload`, `iftop`, `vnstat` |
+| Interface errors | `ip -s link`, `ethtool -S` |
+
+#### Best Practices for Network Troubleshooting and Monitoring
+
+1. Check interface status and IP configuration before investigating higher network layers.
+2. Test connectivity at multiple points instead of relying on a single ping result.
+3. Use traceroute or MTR to investigate network paths.
+4. Inspect listening sockets before assuming that a service is available.
+5. Use tcpdump to verify what packets are actually transmitted and received.
+6. Monitor incoming and outgoing traffic to identify unusual usage.
+7. Compare current traffic with historical network statistics.
+8. Investigate increasing packet error and drop counters.
+9. Avoid assuming that missing ICMP responses indicate complete network failure.
+10. Protect packet captures because they may contain sensitive information.
+11. Avoid changing firewall or interface settings on remote systems without recovery access.
+12. Record diagnostic results before making configuration changes.
+
+#### Summary
+
+| Command | Purpose |
+|---|---|
+| `ping` | Tests connectivity and measures round-trip time. |
+| `traceroute` | Identifies intermediate network hops. |
+| `tracepath` | Traces network paths and helps discover Path MTU. |
+| `mtr` | Combines continuous connectivity testing and route tracing. |
+| `ss` | Displays sockets and network connections. |
+| `tcpdump` | Captures and analyzes network packets. |
+| `tshark` | Provides command-line packet analysis. |
+| `wireshark` | Provides graphical packet analysis. |
+| `ip -s link` | Displays network interface counters. |
+| `iftop` | Monitors bandwidth by network connection. |
+| `nload` | Displays real-time interface traffic. |
+| `nethogs` | Monitors network usage by process. |
+| `vnstat` | Tracks historical network traffic. |
+| `sar` | Reports network and system performance statistics. |
+| `bmon` | Monitors interface bandwidth. |
+| `iptraf-ng` | Provides interactive network traffic monitoring. |
+| `ethtool` | Inspects Ethernet link and driver information. |
+
+#### Additional Resources
+
+- [Linux iputils Documentation](https://github.com/iputils/iputils)
+- [Traceroute Manual](https://man7.org/linux/man-pages/man8/traceroute.8.html)
+- [MTR Official Website](https://www.bitwizard.nl/mtr/)
+- [ss Manual](https://man7.org/linux/man-pages/man8/ss.8.html)
+- [tcpdump Official Website](https://www.tcpdump.org/)
+- [Wireshark Official Website](https://www.wireshark.org/)
+- [RHEL Network Monitoring Documentation](https://docs.redhat.com/)
+- [vnstat Official Website](https://humdi.net/vnstat/)
 
 ---
 
