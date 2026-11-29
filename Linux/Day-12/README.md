@@ -240,9 +240,60 @@
       - [Additional Resources](#additional-resources-3)
   - [DHCP](#dhcp)
     - [Understanding DHCP](#understanding-dhcp)
+      - [Why DHCP Is Important](#why-dhcp-is-important)
+      - [Understanding DHCP Components](#understanding-dhcp-components)
+      - [Understanding DHCP Ports](#understanding-dhcp-ports)
+      - [Understanding DHCP Address Allocation Methods](#understanding-dhcp-address-allocation-methods)
+      - [Understanding DHCP Options](#understanding-dhcp-options)
+      - [Understanding DHCP and Network Configuration](#understanding-dhcp-and-network-configuration)
+      - [Understanding DHCPv4 and DHCPv6](#understanding-dhcpv4-and-dhcpv6)
+      - [Understanding DHCP and NetworkManager](#understanding-dhcp-and-networkmanager)
     - [Understanding the DHCP Process](#understanding-the-dhcp-process)
+      - [Understanding the DORA Process](#understanding-the-dora-process)
+      - [Visualizing the DORA Process](#visualizing-the-dora-process)
+      - [Understanding DHCP Message Types](#understanding-dhcp-message-types)
+      - [Understanding DHCP Lease Duration](#understanding-dhcp-lease-duration)
+      - [Understanding Lease Renewal (T1)](#understanding-lease-renewal-t1)
+      - [Understanding Lease Rebinding (T2)](#understanding-lease-rebinding-t2)
+      - [Understanding DHCP Lease States](#understanding-dhcp-lease-states)
+      - [Understanding DHCPNAK](#understanding-dhcpnak)
+      - [Understanding DHCPDECLINE](#understanding-dhcpdecline)
+      - [Understanding DHCPRELEASE](#understanding-dhcprelease)
+      - [Understanding DHCPINFORM](#understanding-dhcpinform)
+      - [Understanding DHCP Relay Agents](#understanding-dhcp-relay-agents)
+      - [Understanding DHCP and Network Security](#understanding-dhcp-and-network-security)
+      - [Capturing the DHCP Process with tcpdump](#capturing-the-dhcp-process-with-tcpdump)
+      - [Best Practices for DHCP Process Management](#best-practices-for-dhcp-process-management)
     - [Managing DHCP Clients](#managing-dhcp-clients)
+      - [Understanding DHCP Client Implementations](#understanding-dhcp-client-implementations)
+      - [Checking the Current DHCP Configuration](#checking-the-current-dhcp-configuration)
+      - [Enabling DHCP with NetworkManager](#enabling-dhcp-with-networkmanager)
+      - [Requesting a DHCP Lease with dhclient](#requesting-a-dhcp-lease-with-dhclient)
+      - [Releasing a DHCP Lease with dhclient](#releasing-a-dhcp-lease-with-dhclient)
+      - [Renewing a DHCP Lease with dhclient](#renewing-a-dhcp-lease-with-dhclient)
+      - [Understanding DHCP Lease Files](#understanding-dhcp-lease-files)
+      - [Understanding NetworkManager DHCP Information](#understanding-networkmanager-dhcp-information)
+      - [Renewing DHCP Configuration with NetworkManager](#renewing-dhcp-configuration-with-networkmanager)
+      - [Managing DHCP with systemd-networkd](#managing-dhcp-with-systemd-networkd)
+      - [Understanding DHCP with Netplan](#understanding-dhcp-with-netplan)
+      - [Understanding DHCP Client Logs](#understanding-dhcp-client-logs)
+      - [Troubleshooting DHCP Client Problems](#troubleshooting-dhcp-client-problems)
+      - [Best Practices for DHCP Client Management](#best-practices-for-dhcp-client-management)
     - [Understanding DHCP Reservations](#understanding-dhcp-reservations)
+      - [Understanding Why DHCP Reservations Are Used](#understanding-why-dhcp-reservations-are-used)
+      - [Understanding How DHCP Reservations Work](#understanding-how-dhcp-reservations-work)
+      - [Understanding MAC-Based Reservations](#understanding-mac-based-reservations)
+      - [Understanding DHCP Client Identifiers](#understanding-dhcp-client-identifiers)
+      - [Understanding DHCP Reservation vs. Static IP Configuration](#understanding-dhcp-reservation-vs-static-ip-configuration)
+      - [Understanding Reservation Address Planning](#understanding-reservation-address-planning)
+      - [Configuring DHCP Reservations on a DHCP Server](#configuring-dhcp-reservations-on-a-dhcp-server)
+      - [Renewing a DHCP Reservation on the Client](#renewing-a-dhcp-reservation-on-the-client)
+      - [Understanding DHCP Reservations and Address Pools](#understanding-dhcp-reservations-and-address-pools)
+      - [Understanding DHCP Reservation Security](#understanding-dhcp-reservation-security)
+      - [Verifying DHCP Reservations](#verifying-dhcp-reservations)
+      - [Troubleshooting DHCP Reservation Problems](#troubleshooting-dhcp-reservation-problems)
+      - [Best Practices for DHCP Reservations](#best-practices-for-dhcp-reservations)
+      - [Additional Resources](#additional-resources-4)
   - [IP Routing](#ip-routing)
     - [Understanding IP Routing](#understanding-ip-routing-1)
     - [Inspecting the Routing Table](#inspecting-the-routing-table)
@@ -7512,15 +7563,1699 @@ Running multiple network managers against the same interface can result in confl
 
 ---
 
+
 ## DHCP
+
+Dynamic Host Configuration Protocol (DHCP) is a network protocol that automatically provides IP configuration to devices connected to an IP network.
+
+Instead of requiring administrators to manually configure every device, DHCP allows network clients to obtain IP addresses and other network settings from a DHCP server.
+
+DHCP is widely used in home networks, enterprise environments, data centers, wireless networks, and virtualized infrastructure.
+
+It simplifies network administration, reduces configuration errors, and makes it easier to manage large numbers of network devices.
+
+In Linux, DHCP is commonly used to obtain IPv4 addresses, subnet masks, default gateways, DNS servers, and other network configuration parameters.
 
 ### Understanding DHCP
 
+DHCP stands for Dynamic Host Configuration Protocol.
+
+It is an application-layer protocol that allows network devices to obtain configuration information automatically from a DHCP server.
+
+DHCP is based on the earlier Bootstrap Protocol (BOOTP) and extends its capabilities by introducing dynamic address allocation, lease management, and additional configuration options.
+
+DHCP is commonly used in IPv4 networks and has a separate version for IPv6.
+
+#### Why DHCP Is Important
+
+Without DHCP, administrators would need to manually configure network settings on every device.
+
+For example, a manually configured Linux system might require:
+
+```text
+IP Address:      192.168.1.100
+Subnet Mask:     255.255.255.0
+Default Gateway: 192.168.1.1
+DNS Server:      1.1.1.1
+```
+
+When many devices connect to a network, managing these settings manually becomes difficult.
+
+DHCP solves this problem by automatically distributing network configuration.
+
+Its main advantages include:
+
+- Automatic IP address assignment.
+- Centralized network configuration.
+- Reduced manual configuration.
+- Prevention of many common IP configuration mistakes.
+- Efficient reuse of IP addresses.
+- Centralized management of network parameters.
+- Easier deployment of new devices.
+- Flexible management of address allocation.
+
+#### Understanding DHCP Components
+
+A DHCP-based network contains several important components.
+
+**1. DHCP Client**
+
+A DHCP client is a device or operating system that requests network configuration from a DHCP server.
+
+Examples include:
+
+- Linux computers.
+- Windows workstations.
+- Wireless devices.
+- Virtual machines.
+- Network printers.
+- Servers configured to obtain addresses dynamically.
+
+A Linux system can use NetworkManager, a DHCP client daemon, or another networking service to obtain its configuration.
+
+**2. DHCP Server**
+
+A DHCP server manages address allocation and provides network configuration to clients.
+
+It maintains information about available addresses, active leases, reservations, and configuration options.
+
+Common DHCP server implementations include:
+
+- ISC DHCP Server (`dhcpd`), a legacy implementation.
+- Kea DHCP, a modern DHCP server implementation.
+- dnsmasq, a lightweight DHCP and DNS forwarding service.
+- Router-based DHCP services.
+
+**3. DHCP Relay Agent**
+
+A DHCP relay agent forwards DHCP messages between clients and servers located on different IP networks.
+
+DHCPv4 clients initially use broadcast messages, which are not normally forwarded by routers.
+
+A relay agent allows clients in one subnet to communicate with a DHCP server located in another subnet.
+
+**4. DHCP Lease**
+
+A DHCP lease is a temporary assignment of an IP address to a client.
+
+The lease includes information such as:
+
+- Assigned IP address.
+- Lease duration.
+- Lease start time.
+- Lease expiration time.
+- DHCP server information.
+
+The client must renew its lease to continue using the assigned address beyond its expiration.
+
+**5. DHCP Address Pool**
+
+An address pool is a range of IP addresses that a DHCP server can assign to clients.
+
+Example:
+
+```text
+Network:      192.168.1.0/24
+Gateway:      192.168.1.1
+DHCP Pool:    192.168.1.100 - 192.168.1.200
+DNS Server:   1.1.1.1
+```
+
+In this example, the DHCP server can dynamically allocate addresses from the configured pool, subject to its reservations and other allocation policies.
+
+#### Understanding DHCP Ports
+
+DHCPv4 uses UDP for communication between clients and servers.
+
+The standard ports are:
+
+| Port | Protocol | Purpose |
+|---|---|---|
+| UDP 67 | DHCP Server | Receives client requests |
+| UDP 68 | DHCP Client | Receives server responses |
+
+The initial DHCP discovery process commonly uses broadcast communication because the client may not yet have an IP address or know the DHCP server's address.
+
+DHCP relay agents use additional forwarding behavior to communicate with servers across different subnets.
+
+DHCPv6 uses different UDP ports:
+
+| Port | Protocol | Purpose |
+|---|---|---|
+| UDP 546 | DHCPv6 Client | Client communication |
+| UDP 547 | DHCPv6 Server/Relay | Server and relay communication |
+
+DHCPv4 and DHCPv6 are separate protocols with different message formats and configuration mechanisms.
+
+#### Understanding DHCP Address Allocation Methods
+
+DHCP supports three traditional address allocation methods.
+
+**1. Dynamic Allocation**
+
+Dynamic allocation assigns an IP address from a configured address pool for a limited lease period.
+
+When the lease expires and is not renewed, the address may eventually become available for another client.
+
+Example:
+
+```text
+Client A -> 192.168.1.100
+Client B -> 192.168.1.101
+Client C -> 192.168.1.102
+```
+
+Dynamic allocation is commonly used for workstations, laptops, and temporary network devices.
+
+**2. Automatic Allocation**
+
+Automatic allocation assigns an address from an available pool and attempts to provide the same address to a client consistently.
+
+The address is generally retained for that client, depending on the server implementation and its allocation policy.
+
+**3. Manual Allocation**
+
+Manual allocation associates a particular client identifier or hardware address with a predefined IP address.
+
+The DHCP server provides that address when the matching client requests configuration.
+
+This approach is commonly implemented using DHCP reservations.
+
+Example:
+
+```text
+Client MAC: 00:11:22:33:44:55
+Reserved IP: 192.168.1.50
+```
+
+The client still obtains its configuration through DHCP, but its address is predetermined by the server.
+
+#### Understanding DHCP Options
+
+DHCP options provide additional configuration information to clients.
+
+A DHCP server can distribute much more than an IP address.
+
+Common DHCPv4 options include:
+
+| Option | Name | Description |
+|---|---|---|
+| 1 | Subnet Mask | Defines the IPv4 subnet mask |
+| 3 | Router | Specifies default gateway addresses |
+| 6 | DNS Servers | Specifies DNS server addresses |
+| 12 | Host Name | Provides a host name |
+| 15 | Domain Name | Specifies the domain name |
+| 28 | Broadcast Address | Specifies the subnet broadcast address |
+| 42 | NTP Servers | Specifies time synchronization servers |
+| 51 | IP Address Lease Time | Defines the lease duration |
+| 53 | DHCP Message Type | Identifies the DHCP message type |
+| 54 | Server Identifier | Identifies the DHCP server |
+| 58 | Renewal Time (T1) | Specifies the lease renewal time |
+| 59 | Rebinding Time (T2) | Specifies the lease rebinding time |
+| 66 | TFTP Server Name | Specifies a TFTP server name |
+| 67 | Bootfile Name | Specifies a boot file name |
+| 119 | Domain Search | Provides a domain search list |
+
+The exact options provided depend on the DHCP server configuration.
+
+#### Understanding DHCP and Network Configuration
+
+DHCP can automatically configure several network components.
+
+For example, a client may receive:
+
+```text
+IP Address:      192.168.1.120
+Subnet Mask:     255.255.255.0
+Default Gateway: 192.168.1.1
+DNS Servers:     1.1.1.1, 8.8.8.8
+Lease Time:      86400 seconds
+```
+
+After receiving this information, the client can configure its network interface and use the provided gateway and DNS servers.
+
+DHCP does not automatically guarantee Internet connectivity. The router, DNS service, firewall, and upstream network must also be configured correctly.
+
+#### Understanding DHCPv4 and DHCPv6
+
+DHCPv4 and DHCPv6 are separate protocols.
+
+| Feature | DHCPv4 | DHCPv6 |
+|---|---|---|
+| Address Type | IPv4 | IPv6 |
+| Client Port | UDP 68 | UDP 546 |
+| Server Port | UDP 67 | UDP 547 |
+| Initial Discovery | Broadcast | Multicast |
+| Address Assignment | IPv4 addresses | IPv6 addresses |
+| Configuration | DHCPv4 Options | DHCPv6 Options |
+| Router Information | Commonly supplied through DHCP | Default routers are normally learned through Router Advertisements |
+
+DHCPv6 can provide IPv6 addresses and additional network configuration.
+
+However, IPv6 default gateway discovery is normally handled by Router Advertisements rather than by DHCPv6.
+
+DHCPv6 also supports Stateless DHCPv6, where clients obtain additional configuration such as DNS information without receiving their IPv6 addresses through DHCPv6.
+
+#### Understanding DHCP and NetworkManager
+
+NetworkManager can manage DHCP configuration for network interfaces.
+
+For example, configure an Ethernet connection to obtain its IPv4 settings automatically:
+
+```bash
+sudo nmcli connection modify "Wired connection 1" \
+  ipv4.method auto
+```
+
+Activate the connection:
+
+```bash
+sudo nmcli connection up "Wired connection 1"
+```
+
+Inspect the assigned address:
+
+```bash
+ip -4 addr show
+```
+
+Inspect the connection:
+
+```bash
+nmcli connection show "Wired connection 1"
+```
+
+Display the network device configuration:
+
+```bash
+nmcli device show
+```
+
+NetworkManager manages the DHCP process through its configured networking backend and DHCP client implementation.
+
+---
+
 ### Understanding the DHCP Process
+
+The DHCP process describes how a client discovers a DHCP server, obtains an IP address, and maintains its network configuration.
+
+The most commonly known DHCPv4 process is called DORA.
+
+DORA represents four messages:
+
+1. Discover.
+2. Offer.
+3. Request.
+4. Acknowledge.
+
+These messages allow a client to obtain an IPv4 address and other network configuration information.
+
+#### Understanding the DORA Process
+
+**1. DHCP Discover**
+
+When a client starts without an IPv4 address, it broadcasts a DHCP Discover message to locate available DHCP servers.
+
+The client does not initially know which DHCP server is available.
+
+A typical initial message uses:
+
+```text
+Source IP:      0.0.0.0
+Destination IP: 255.255.255.255
+Source Port:    UDP 68
+Destination:    UDP 67
+```
+
+The client uses the broadcast destination because it may not yet know the DHCP server's IP address.
+
+The DHCP Discover message contains information about the client and its configuration requirements.
+
+**2. DHCP Offer**
+
+A DHCP server receives the Discover message and may respond with a DHCP Offer.
+
+The Offer contains proposed network configuration.
+
+Example:
+
+```text
+Offered IP:     192.168.1.120
+Subnet Mask:    255.255.255.0
+Gateway:        192.168.1.1
+DNS Server:     1.1.1.1
+Lease Time:     86400 seconds
+```
+
+A network may contain multiple DHCP servers, so a client can receive multiple offers.
+
+The client can evaluate the offers and select one.
+
+**3. DHCP Request**
+
+After selecting an offer, the client sends a DHCP Request message.
+
+During the initial allocation process, this message commonly identifies the selected server and requested address.
+
+The request is often broadcast so that other DHCP servers can see which offer was accepted and release their unselected offers.
+
+**4. DHCP Acknowledge**
+
+The selected DHCP server responds with a DHCP Acknowledge message, commonly called DHCPACK.
+
+It confirms the address assignment and provides the final configuration.
+
+After receiving a valid acknowledgment, the client configures its network interface and can begin using the assigned address.
+
+#### Visualizing the DORA Process
+
+```text
++------------------+                 +------------------+
+| DHCP Client      |                 | DHCP Server      |
++------------------+                 +------------------+
+         |                                     |
+         |                                     |
+         |-------- DHCP Discover ------------>|
+         |                                     |
+         |<----------- DHCP Offer ------------|
+         |                                     |
+         |-------- DHCP Request ------------->|
+         |                                     |
+         |<---------- DHCP ACK ---------------|
+         |                                     |
+         |                                     |
+         |       Network Configured            |
+         |                                     |
+```
+
+The client can now communicate using the assigned network configuration.
+
+#### Understanding DHCP Message Types
+
+DHCP defines several message types beyond the four messages used during initial allocation.
+
+| Message | Type | Purpose |
+|---|---:|---|
+| DHCPDISCOVER | 1 | Discover available DHCP servers |
+| DHCPOFFER | 2 | Offer an IP configuration |
+| DHCPREQUEST | 3 | Request an offered or previously assigned address |
+| DHCPDECLINE | 4 | Inform the server that an offered address appears to be in use |
+| DHCPACK | 5 | Confirm the configuration |
+| DHCPNAK | 6 | Reject a client's request |
+| DHCPRELEASE | 7 | Release an assigned address |
+| DHCPINFORM | 8 | Request configuration parameters without requesting an address |
+
+These message types are used in different stages of DHCP operation.
+
+#### Understanding DHCP Lease Duration
+
+A DHCP lease defines how long a client can use an assigned IP address.
+
+For example:
+
+```text
+Lease Duration: 86400 seconds
+```
+
+This represents 24 hours.
+
+The lease duration is configured by the DHCP server and communicated to the client.
+
+A lease prevents an address from being permanently reserved for a disconnected device.
+
+When a client obtains an address, it records lease information and attempts to renew the lease before expiration.
+
+#### Understanding Lease Renewal (T1)
+
+DHCP clients normally attempt to renew their leases before they expire.
+
+The first renewal point is called T1.
+
+By default, T1 is commonly set to 50% of the lease duration.
+
+For a lease of 24 hours:
+
+```text
+Lease Duration: 24 hours
+T1:             12 hours
+```
+
+At T1, the client normally sends a DHCPREQUEST directly to the DHCP server that originally assigned the address.
+
+This is known as the renewing state.
+
+If the server responds with DHCPACK, the lease is renewed.
+
+#### Understanding Lease Rebinding (T2)
+
+If the original DHCP server does not respond during the renewal period, the client eventually enters the rebinding state.
+
+The second timer is called T2.
+
+By default, T2 is commonly set to 87.5% of the lease duration.
+
+For a 24-hour lease:
+
+```text
+Lease Duration: 24 hours
+T1:             12 hours
+T2:             21 hours
+```
+
+During rebinding, the client can broadcast DHCPREQUEST messages so that another available DHCP server can respond.
+
+If a server sends DHCPACK, the lease is renewed.
+
+If the lease expires without successful renewal, the client must stop using the expired address.
+
+The actual T1 and T2 values can be provided by DHCP server options 58 and 59.
+
+#### Understanding DHCP Lease States
+
+A simplified DHCP client lifecycle includes:
+
+| State | Description |
+|---|---|
+| INIT | Client has no active DHCP configuration |
+| SELECTING | Client waits for DHCP offers |
+| REQUESTING | Client requests an offered address |
+| BOUND | Client has an active lease |
+| RENEWING | Client attempts to renew its current lease |
+| REBINDING | Client attempts to renew through any available DHCP server |
+| INIT-REBOOT | Client attempts to verify a previously assigned address |
+
+These states describe the DHCPv4 client state machine.
+
+The exact behavior can vary depending on the DHCP client implementation and the network environment.
+
+#### Understanding DHCPNAK
+
+A DHCPNAK message indicates that the server cannot accept a client's requested configuration.
+
+Possible reasons include:
+
+- The requested IP address is no longer valid.
+- The address belongs to a different subnet.
+- The client is requesting an address that the server cannot assign.
+- The client's network configuration has changed.
+- The server's lease information does not match the request.
+
+After receiving a DHCPNAK, the client generally restarts the address acquisition process.
+
+#### Understanding DHCPDECLINE
+
+A DHCPDECLINE message is sent when a client detects that an offered IP address may already be in use.
+
+For example, a client may perform an address conflict detection check before using the address.
+
+If another device responds to that check, the client may decline the offered address.
+
+The DHCP server can then mark the address as unavailable or otherwise handle the conflict according to its implementation.
+
+#### Understanding DHCPRELEASE
+
+A client can send DHCPRELEASE to inform the DHCP server that it is no longer using an assigned address.
+
+For example, when a DHCP client shuts down cleanly or releases its lease manually, it may notify the server.
+
+This allows the server to make the address available for reassignment according to its lease management policy.
+
+A client does not always send a Release message when disconnecting unexpectedly.
+
+#### Understanding DHCPINFORM
+
+DHCPINFORM is used by a client that already has an IP address but wants additional configuration parameters from a DHCP server.
+
+For example, a device may have a manually configured IPv4 address but still request DNS or other DHCP options.
+
+The server can respond with DHCPACK containing the requested configuration information.
+
+#### Understanding DHCP Relay Agents
+
+DHCP clients initially communicate using broadcast messages.
+
+Routers normally do not forward IPv4 broadcasts between different subnets.
+
+A DHCP relay agent solves this problem by forwarding DHCP messages between client networks and remote DHCP servers.
+
+Example:
+
+```text
++-------------------+
+| DHCP Client       |
+| 192.168.10.100    |
++-------------------+
+          |
+          |
++-------------------+
+| Router / Relay    |
+| 192.168.10.1      |
++-------------------+
+          |
+          |
++-------------------+
+| DHCP Server       |
+| 192.168.1.10      |
++-------------------+
+```
+
+The relay agent receives the client's DHCP broadcast and forwards the request to the configured DHCP server.
+
+It also uses the relay information, including the gateway address field (`giaddr`), to help the server identify the client's subnet and select the appropriate address pool.
+
+DHCP relay functionality is particularly important in enterprise networks with multiple VLANs and subnets.
+
+#### Understanding DHCP and Network Security
+
+DHCP is not inherently an authentication protocol.
+
+An unauthorized DHCP server may provide incorrect network configuration to clients.
+
+For example, a rogue DHCP server could distribute:
+
+- An incorrect default gateway.
+- Malicious DNS server addresses.
+- Invalid network settings.
+- Conflicting IP addresses.
+
+These configurations may redirect traffic, interrupt connectivity, or expose users to additional attacks.
+
+Common DHCP security protections include:
+
+- DHCP snooping on supported managed switches.
+- Trusted and untrusted switch ports.
+- Network segmentation.
+- Monitoring DHCP server activity.
+- Restricting access to authorized DHCP servers.
+- Appropriate switch port security policies.
+
+DHCP snooping allows supported switches to inspect DHCP messages and restrict unauthorized DHCP server responses on untrusted ports.
+
+#### Capturing the DHCP Process with tcpdump
+
+`tcpdump` can capture DHCP traffic for troubleshooting and analysis.
+
+Capture DHCPv4 traffic:
+
+```bash
+sudo tcpdump -ni eth0 'udp port 67 or udp port 68'
+```
+
+Display packet details:
+
+```bash
+sudo tcpdump -nn -vvv -i eth0 \
+  'udp port 67 or udp port 68'
+```
+
+Capture DHCPv6 traffic:
+
+```bash
+sudo tcpdump -ni eth0 'udp port 546 or udp port 547'
+```
+
+Save DHCPv4 packets to a file:
+
+```bash
+sudo tcpdump -ni eth0 \
+  'udp port 67 or udp port 68' \
+  -w dhcp-traffic.pcap
+```
+
+Read a previously captured file:
+
+```bash
+tcpdump -nn -r dhcp-traffic.pcap
+```
+
+A packet analyzer such as Wireshark can also be used to inspect DHCP messages and their options.
+
+#### Best Practices for DHCP Process Management
+
+- Use appropriate lease durations for the network environment.
+- Ensure DHCP address pools match the correct subnets.
+- Avoid overlapping address pools between DHCP servers.
+- Use DHCP relay agents for remote subnets when necessary.
+- Monitor DHCPACK and DHCPNAK messages during troubleshooting.
+- Investigate unexpected DHCP servers.
+- Protect DHCP infrastructure with switch-level security controls.
+- Capture DHCP traffic when diagnosing address assignment failures.
+
+---
 
 ### Managing DHCP Clients
 
+A DHCP client is responsible for requesting, receiving, maintaining, and releasing network configuration from a DHCP server.
+
+Linux supports several DHCP client implementations and network management mechanisms.
+
+Depending on the distribution, DHCP may be managed through NetworkManager, systemd-networkd, `dhclient`, or another DHCP client.
+
+Understanding the active DHCP management system is important because multiple services should not independently configure the same network interface.
+
+#### Understanding DHCP Client Implementations
+
+Common DHCP client implementations and management tools include:
+
+**1. NetworkManager**
+
+NetworkManager manages DHCP for interfaces under its control.
+
+It is widely used on desktop Linux distributions and many server environments.
+
+Inspect its devices:
+
+```bash
+nmcli device status
+```
+
+Inspect active connections:
+
+```bash
+nmcli connection show --active
+```
+
+**2. dhclient**
+
+`dhclient` is a DHCP client implementation traditionally provided by the ISC DHCP client software.
+
+It can request and manage IPv4 leases.
+
+Check whether it is installed:
+
+```bash
+command -v dhclient
+```
+
+Display its version when available:
+
+```bash
+dhclient --version
+```
+
+The availability and maintenance status of `dhclient` depend on the distribution and installed packages.
+
+**3. systemd-networkd**
+
+`systemd-networkd` can manage DHCP configuration through `.network` files.
+
+It supports DHCP-based network configuration without requiring NetworkManager.
+
+Check its status:
+
+```bash
+systemctl status systemd-networkd
+```
+
+Inspect managed interfaces:
+
+```bash
+networkctl list
+```
+
+Inspect a specific interface:
+
+```bash
+networkctl status eth0
+```
+
+**4. Other DHCP Clients**
+
+Some distributions and lightweight systems use alternative DHCP clients.
+
+Examples include:
+
+- BusyBox `udhcpc`.
+- `dhcpcd`.
+
+The correct commands depend on which implementation is installed and responsible for the interface.
+
+#### Checking the Current DHCP Configuration
+
+Before modifying DHCP settings, inspect the current network configuration.
+
+Display network interfaces:
+
+```bash
+ip link show
+```
+
+Display IPv4 addresses:
+
+```bash
+ip -4 addr show
+```
+
+Display routing information:
+
+```bash
+ip route show
+```
+
+Inspect NetworkManager devices:
+
+```bash
+nmcli device status
+```
+
+Inspect active connections:
+
+```bash
+nmcli connection show --active
+```
+
+Inspect DNS configuration:
+
+```bash
+resolvectl status
+```
+
+The last command requires systemd-resolved.
+
+A DHCP-assigned address may appear with information such as:
+
+```text
+inet 192.168.1.120/24 brd 192.168.1.255 scope global dynamic eth0
+```
+
+The `dynamic` label indicates that the address was dynamically configured, although the exact output can differ by configuration mechanism.
+
+#### Enabling DHCP with NetworkManager
+
+NetworkManager can configure an interface to obtain its IPv4 settings automatically.
+
+First, identify the connection profile:
+
+```bash
+nmcli connection show
+```
+
+Configure DHCP:
+
+```bash
+sudo nmcli connection modify "Wired connection 1" \
+  ipv4.method auto
+```
+
+Activate the connection:
+
+```bash
+sudo nmcli connection up "Wired connection 1"
+```
+
+Inspect the assigned address:
+
+```bash
+ip -4 addr show
+```
+
+Inspect the connection details:
+
+```bash
+nmcli connection show "Wired connection 1"
+```
+
+The `ipv4.method auto` setting enables automatic IPv4 configuration, typically through DHCP.
+
+#### Requesting a DHCP Lease with dhclient
+
+On systems that use `dhclient`, a DHCP lease can be requested manually.
+
+Request a lease:
+
+```bash
+sudo dhclient eth0
+```
+
+The client attempts to obtain IPv4 configuration for the specified interface.
+
+Display current addresses:
+
+```bash
+ip -4 addr show dev eth0
+```
+
+Inspect the routing table:
+
+```bash
+ip route show
+```
+
+The exact behavior depends on the installed DHCP client and whether another network manager is already controlling the interface.
+
+Do not run an independent DHCP client against an interface managed by NetworkManager or another service unless the configuration explicitly supports that arrangement.
+
+#### Releasing a DHCP Lease with dhclient
+
+A DHCP client can release an assigned lease.
+
+Example:
+
+```bash
+sudo dhclient -r eth0
+```
+
+The `-r` option requests the release of the current lease.
+
+Inspect the interface afterward:
+
+```bash
+ip -4 addr show dev eth0
+```
+
+Releasing a lease can remove network connectivity from the interface.
+
+Do not release the lease on an interface that provides your active remote management connection unless you have another way to recover access.
+
+#### Renewing a DHCP Lease with dhclient
+
+To request or renew a lease:
+
+```bash
+sudo dhclient -v eth0
+```
+
+The `-v` option enables verbose output.
+
+This helps administrators inspect DHCP communication and identify problems.
+
+Example output may include messages indicating:
+
+```text
+DHCPDISCOVER
+DHCPOFFER
+DHCPREQUEST
+DHCPACK
+```
+
+The exact output depends on the client implementation and the server response.
+
+A manual DHCP request does not always force the server to assign a different IP address.
+
+The server may renew the existing lease.
+
+#### Understanding DHCP Lease Files
+
+DHCP clients commonly maintain lease information locally.
+
+The location and format depend on the DHCP implementation.
+
+For ISC `dhclient`, a common lease file location is:
+
+```text
+/var/lib/dhcp/dhclient.leases
+```
+
+Some distributions or versions use interface-specific lease files or other directories.
+
+Inspect the common location if it exists:
+
+```bash
+sudo cat /var/lib/dhcp/dhclient.leases
+```
+
+Search for lease-related files:
+
+```bash
+sudo find /var/lib -type f -iname '*lease*' 2>/dev/null
+```
+
+Lease files may contain information such as:
+
+- Assigned IP address.
+- DHCP server identifier.
+- Lease start time.
+- Lease expiration time.
+- Renewal and rebinding timers.
+- DHCP options.
+
+Not every DHCP client uses this exact file format or location.
+
+#### Understanding NetworkManager DHCP Information
+
+NetworkManager stores connection profiles and manages the runtime configuration received through DHCP.
+
+Inspect a device:
+
+```bash
+nmcli device show eth0
+```
+
+Display relevant DHCP properties:
+
+```bash
+nmcli -f DHCP4 device show eth0
+```
+
+For IPv6:
+
+```bash
+nmcli -f DHCP6 device show eth0
+```
+
+These commands display DHCP information when available.
+
+The exact properties depend on the NetworkManager version and the active DHCP configuration.
+
+#### Renewing DHCP Configuration with NetworkManager
+
+NetworkManager manages lease renewal automatically when a connection uses DHCP.
+
+To request a reconnection and refresh the connection:
+
+```bash
+sudo nmcli connection down "Wired connection 1"
+
+sudo nmcli connection up "Wired connection 1"
+```
+
+This disconnects and reconnects the profile.
+
+The DHCP server may provide the same IP address again.
+
+A connection restart is not always necessary for ordinary lease renewal because NetworkManager handles renewal automatically.
+
+#### Managing DHCP with systemd-networkd
+
+`systemd-networkd` can manage DHCP through network configuration files.
+
+A basic DHCP-enabled interface configuration may look like:
+
+```ini
+[Match]
+Name=eth0
+
+[Network]
+DHCP=ipv4
+```
+
+Save the configuration in a file such as:
+
+```text
+/etc/systemd/network/20-wired.network
+```
+
+Restart systemd-networkd:
+
+```bash
+sudo systemctl restart systemd-networkd
+```
+
+Inspect the interface:
+
+```bash
+networkctl status eth0
+```
+
+Display the assigned IPv4 address:
+
+```bash
+ip -4 addr show dev eth0
+```
+
+The `DHCP=` option can also be configured for IPv6 or both protocol families.
+
+Example:
+
+```ini
+[Match]
+Name=eth0
+
+[Network]
+DHCP=yes
+```
+
+`DHCP=yes` enables DHCP for both IPv4 and IPv6 according to the systemd-networkd configuration and available network services.
+
+Configuration syntax and supported options depend on the systemd version.
+
+#### Understanding DHCP with Netplan
+
+Netplan is a network configuration utility used by some Linux distributions, particularly Ubuntu.
+
+It generates configuration for supported networking backends such as NetworkManager and systemd-networkd.
+
+A DHCP-enabled Ethernet configuration may look like:
+
+```yaml
+network:
+  version: 2
+  ethernets:
+    eth0:
+      dhcp4: true
+      dhcp6: false
+```
+
+Save the configuration in an appropriate YAML file under:
+
+```text
+/etc/netplan/
+```
+
+Generate the backend configuration:
+
+```bash
+sudo netplan generate
+```
+
+Apply the configuration:
+
+```bash
+sudo netplan apply
+```
+
+For remote systems, consider using:
+
+```bash
+sudo netplan try
+```
+
+`netplan try` provides a temporary configuration confirmation mechanism and can revert changes if they are not confirmed within the specified period.
+
+Inspect the resulting configuration:
+
+```bash
+ip addr show dev eth0
+```
+
+The interface name and configuration backend must match the actual system.
+
+#### Understanding DHCP Client Logs
+
+DHCP-related logs are useful when a client cannot obtain or renew an address.
+
+Inspect NetworkManager logs:
+
+```bash
+journalctl -u NetworkManager
+```
+
+Display recent messages:
+
+```bash
+journalctl -u NetworkManager -n 100
+```
+
+Follow messages in real time:
+
+```bash
+journalctl -u NetworkManager -f
+```
+
+Inspect systemd-networkd logs:
+
+```bash
+journalctl -u systemd-networkd
+```
+
+For a traditional `dhclient` implementation, messages may also appear in system logs.
+
+Search for DHCP-related events:
+
+```bash
+sudo journalctl | grep -i dhcp
+```
+
+Inspect recent kernel and network messages:
+
+```bash
+dmesg | grep -i -E 'eth|link|network'
+```
+
+Log locations and message formats vary between distributions.
+
+#### Troubleshooting DHCP Client Problems
+
+A Linux client may fail to obtain a DHCP address for several reasons.
+
+Common causes include:
+
+- DHCP server unavailable.
+- Physical network disconnection.
+- Disabled network interface.
+- Incorrect VLAN configuration.
+- DHCP address pool exhausted.
+- Firewall blocking DHCP traffic.
+- DHCP relay misconfiguration.
+- Conflicting network managers.
+- Invalid DHCP server configuration.
+- NetworkManager marking the device unmanaged.
+
+A structured troubleshooting process is recommended.
+
+**Step 1: Check the Interface State**
+
+```bash
+ip link show dev eth0
+```
+
+Ensure the interface is enabled and has a working link when using Ethernet.
+
+**Step 2: Check Existing IP Configuration**
+
+```bash
+ip -4 addr show dev eth0
+```
+
+Determine whether the interface has a valid IPv4 address.
+
+**Step 3: Check NetworkManager Status**
+
+```bash
+nmcli device status
+```
+
+Check whether the device is connected, disconnected, or unmanaged.
+
+**Step 4: Check the DHCP Client Logs**
+
+```bash
+journalctl -u NetworkManager -n 100
+```
+
+Look for DHCPDISCOVER, DHCPOFFER, DHCPREQUEST, DHCPACK, or DHCPNAK messages.
+
+**Step 5: Capture DHCP Traffic**
+
+```bash
+sudo tcpdump -ni eth0 \
+  'udp port 67 or udp port 68'
+```
+
+This helps determine whether DHCP messages are being transmitted and received.
+
+**Step 6: Check the DHCP Server and Address Pool**
+
+If you administer the DHCP server, verify:
+
+- Server availability.
+- Address pool capacity.
+- Subnet configuration.
+- Excluded addresses.
+- Reservations.
+- Lease database.
+- Relay configuration.
+
+**Step 7: Verify the Resulting Configuration**
+
+```bash
+ip addr show dev eth0
+ip route show
+```
+
+Verify that the client received the expected address and route.
+
+#### Best Practices for DHCP Client Management
+
+- Identify the DHCP client implementation before managing leases.
+- Avoid running multiple independent DHCP clients on the same interface.
+- Use NetworkManager or systemd-networkd consistently.
+- Monitor lease renewal and expiration.
+- Inspect DHCP logs when address assignment fails.
+- Verify the assigned gateway and DNS servers.
+- Avoid releasing leases on remote management interfaces.
+- Use packet capture to investigate communication problems.
+- Protect DHCP configuration and credentials where applicable.
+
+---
+
 ### Understanding DHCP Reservations
+
+A DHCP reservation is a configuration that associates a specific client identifier with a predefined IP address.
+
+It allows a DHCP server to assign the same IP address to a particular device whenever that device requests network configuration.
+
+DHCP reservations combine the centralized management of DHCP with the predictability of static addressing.
+
+They are commonly used for servers, printers, network appliances, monitoring devices, and other systems that require stable IP addresses.
+
+#### Understanding Why DHCP Reservations Are Used
+
+Dynamic DHCP allocation may assign different addresses to a device over time.
+
+This can create problems when other systems need to communicate with that device using a predictable IP address.
+
+For example, consider a network printer:
+
+```text
+Printer Name: Office-Printer
+IP Address:   192.168.1.150
+```
+
+If the printer receives a different address after its lease expires, users or applications may no longer be able to reach it using the previous address.
+
+A DHCP reservation solves this problem by associating the printer with a specific address on the DHCP server.
+
+The printer continues to use DHCP, but the server consistently assigns its reserved address.
+
+#### Understanding How DHCP Reservations Work
+
+A DHCP reservation is usually created by associating an IP address with a client identifier.
+
+In many Ethernet networks, the MAC address is used for this association.
+
+Example:
+
+```text
+Device:       Office-Printer
+MAC Address:  00:11:22:33:44:55
+Reserved IP:  192.168.1.150
+```
+
+When the printer sends a DHCP request, the server identifies the client and checks its reservation configuration.
+
+If the reservation matches, the server offers the configured address.
+
+The client then completes the DHCP process and obtains the reserved address.
+
+#### Understanding MAC-Based Reservations
+
+Many DHCP servers use the client's hardware address to identify devices.
+
+For example:
+
+```text
+MAC Address: 00:11:22:33:44:55
+IP Address:  192.168.1.150
+```
+
+This is common for Ethernet devices.
+
+However, DHCP client identification is not always based exclusively on the MAC address.
+
+DHCPv4 clients may also use a Client Identifier option.
+
+A server can use different matching rules depending on its implementation and configuration.
+
+#### Understanding DHCP Client Identifiers
+
+DHCPv4 defines a Client Identifier option, known as option 61.
+
+A DHCP client can include this identifier in its messages to identify itself to the DHCP server.
+
+A server may use the client identifier rather than the hardware address when matching reservations.
+
+This distinction is important because a reservation based only on a MAC address may not match a client that uses a different identifier.
+
+For reliable reservations, administrators should understand which identifier the DHCP server actually uses.
+
+#### Understanding DHCP Reservation vs. Static IP Configuration
+
+Both reservations and static IP addresses provide predictable network addressing, but they work differently.
+
+| Feature | DHCP Reservation | Static IP |
+|---|---|---|
+| Address Assignment | DHCP Server | Manually configured |
+| Centralized Management | Yes | Usually no |
+| DHCP Required | Yes | No |
+| Predictable Address | Yes | Yes |
+| Client Configuration | Automatic | Manual |
+| Address Changes | Managed by server | Managed locally |
+| Lease Management | Yes | No DHCP lease required |
+
+A DHCP reservation is often preferable when centralized address management is important.
+
+Static IP configuration may be more appropriate when a device must operate without depending on DHCP.
+
+#### Understanding Reservation Address Planning
+
+A well-designed DHCP network should have a clear address allocation plan.
+
+Example:
+
+```text
+Network:          192.168.1.0/24
+Gateway:          192.168.1.1
+
+Infrastructure:   192.168.1.2 - 192.168.1.49
+Reserved Devices: 192.168.1.50 - 192.168.1.99
+DHCP Pool:        192.168.1.100 - 192.168.1.200
+Other Addresses:  192.168.1.201 - 192.168.1.254
+```
+
+Example reservations:
+
+| Device | MAC Address | Reserved IP |
+|---|---|---|
+| Office-Printer | 00:11:22:33:44:55 | 192.168.1.50 |
+| File-Server | 00:AA:BB:CC:DD:EE | 192.168.1.51 |
+| NAS-Device | 00:12:34:56:78:90 | 192.168.1.52 |
+
+The DHCP server must be configured to avoid assigning reserved addresses to unrelated clients.
+
+The exact address allocation policy depends on the DHCP server implementation.
+
+#### Configuring DHCP Reservations on a DHCP Server
+
+Reservations are configured on the DHCP server, not normally on the client.
+
+The following examples illustrate reservation configuration using different DHCP server implementations.
+
+**1. ISC DHCP Server**
+
+ISC DHCP Server traditionally uses the `dhcpd.conf` configuration file.
+
+A reservation can be defined as follows:
+
+```conf
+subnet 192.168.1.0 netmask 255.255.255.0 {
+    range 192.168.1.100 192.168.1.200;
+
+    option routers 192.168.1.1;
+    option subnet-mask 255.255.255.0;
+    option domain-name-servers 1.1.1.1, 8.8.8.8;
+
+    host office-printer {
+        hardware ethernet 00:11:22:33:44:55;
+        fixed-address 192.168.1.50;
+    }
+}
+```
+
+In this example:
+
+- The DHCP pool contains `192.168.1.100` through `192.168.1.200`.
+- The default gateway is `192.168.1.1`.
+- The printer is associated with `192.168.1.50`.
+- The printer receives its reserved address through DHCP.
+
+The reservation address should not conflict with another allocation.
+
+Validate the configuration:
+
+```bash
+sudo dhcpd -t -cf /etc/dhcp/dhcpd.conf
+```
+
+Restart the DHCP server:
+
+```bash
+sudo systemctl restart isc-dhcp-server
+```
+
+The service name and configuration path vary by distribution.
+
+ISC DHCP Server is a legacy implementation and has reached end-of-life. New deployments should generally consider a maintained alternative such as Kea DHCP.
+
+**2. Kea DHCP Server**
+
+Kea DHCP is a modern DHCP server implementation.
+
+Its DHCPv4 configuration commonly uses JSON.
+
+A simplified reservation example is:
+
+```json
+{
+  "Dhcp4": {
+    "interfaces-config": {
+      "interfaces": [ "eth0" ]
+    },
+
+    "lease-database": {
+      "type": "memfile",
+      "persist": true,
+      "name": "/var/lib/kea/kea-leases4.csv"
+    },
+
+    "subnet4": [
+      {
+        "subnet": "192.168.1.0/24",
+
+        "pools": [
+          {
+            "pool": "192.168.1.100 - 192.168.1.200"
+          }
+        ],
+
+        "reservations": [
+          {
+            "hw-address": "00:11:22:33:44:55",
+            "ip-address": "192.168.1.50",
+            "hostname": "office-printer"
+          }
+        ],
+
+        "option-data": [
+          {
+            "name": "routers",
+            "data": "192.168.1.1"
+          },
+          {
+            "name": "domain-name-servers",
+            "data": "1.1.1.1, 8.8.8.8"
+          }
+        ]
+      }
+    ]
+  }
+}
+```
+
+This example illustrates a DHCPv4 reservation based on a hardware address.
+
+Kea supports additional reservation identifiers and configuration options.
+
+Validate the configuration with the appropriate Kea configuration-checking command for the installed version.
+
+For example:
+
+```bash
+sudo kea-dhcp4 -t /etc/kea/kea-dhcp4.conf
+```
+
+Restart the service:
+
+```bash
+sudo systemctl restart kea-dhcp4-server
+```
+
+Service names and configuration locations may differ between distributions and Kea packages.
+
+**3. dnsmasq**
+
+`dnsmasq` provides lightweight DNS forwarding and DHCP services.
+
+A reservation can be defined using a `dhcp-host` directive.
+
+Example:
+
+```conf
+dhcp-range=192.168.1.100,192.168.1.200,255.255.255.0,24h
+
+dhcp-option=option:router,192.168.1.1
+
+dhcp-option=option:dns-server,1.1.1.1,8.8.8.8
+
+dhcp-host=00:11:22:33:44:55,192.168.1.50,office-printer,24h
+```
+
+The `dhcp-host` directive associates the client with its reserved address.
+
+Restart dnsmasq:
+
+```bash
+sudo systemctl restart dnsmasq
+```
+
+Validate the configuration using the options supported by the installed dnsmasq version and package.
+
+#### Renewing a DHCP Reservation on the Client
+
+After a reservation is created on the DHCP server, the client may need to renew its DHCP configuration.
+
+For a client using `dhclient`:
+
+```bash
+sudo dhclient -r eth0
+sudo dhclient -v eth0
+```
+
+For a client managed by NetworkManager:
+
+```bash
+sudo nmcli connection down "Wired connection 1"
+
+sudo nmcli connection up "Wired connection 1"
+```
+
+Inspect the resulting address:
+
+```bash
+ip -4 addr show dev eth0
+```
+
+The client should receive the reserved address if the reservation matches its identifier and the DHCP server is configured correctly.
+
+A reservation does not automatically force an already configured client to immediately change its address.
+
+#### Understanding DHCP Reservations and Address Pools
+
+A DHCP server must manage reservations and dynamic address pools consistently.
+
+Consider:
+
+```text
+Network:        192.168.1.0/24
+Reserved IP:    192.168.1.50
+Dynamic Pool:   192.168.1.100 - 192.168.1.200
+```
+
+The reserved address is outside the dynamic pool.
+
+This is a common address planning approach.
+
+Some DHCP servers also support reservations inside dynamic pools and handle those addresses specially.
+
+The exact behavior depends on the server implementation.
+
+Administrators should ensure that reservations do not conflict with:
+
+- Other reservations.
+- Manually configured static addresses.
+- Active DHCP leases.
+- Addresses allocated by other DHCP servers.
+
+#### Understanding DHCP Reservation Security
+
+DHCP reservations provide predictable address allocation, but they are not a strong authentication mechanism.
+
+A MAC address can be changed or spoofed.
+
+An unauthorized device may attempt to imitate a reserved client's identifier.
+
+Therefore, reservations should not be treated as a replacement for network authentication or access control.
+
+Additional security measures may include:
+
+- IEEE 802.1X network authentication.
+- DHCP snooping.
+- Switch port security.
+- Network segmentation.
+- Firewall rules.
+- Monitoring unexpected DHCP activity.
+
+Reservations help organize network addressing, but they do not prove the identity of a device.
+
+#### Verifying DHCP Reservations
+
+After configuring a reservation, verify the assignment from both the server and client sides.
+
+**On the DHCP Server:**
+
+- Verify the reservation configuration.
+- Check the client identifier or hardware address.
+- Inspect active leases.
+- Review DHCP server logs.
+- Check for address conflicts.
+
+**On the DHCP Client:**
+
+Display the assigned address:
+
+```bash
+ip -4 addr show
+```
+
+Inspect the DHCP connection:
+
+```bash
+nmcli device show
+```
+
+Inspect the routing table:
+
+```bash
+ip route show
+```
+
+Test gateway connectivity:
+
+```bash
+ping -c 4 192.168.1.1
+```
+
+Inspect the DHCP server logs to confirm that the expected reservation was used.
+
+#### Troubleshooting DHCP Reservation Problems
+
+Common DHCP reservation problems include:
+
+- Incorrect MAC address.
+- Incorrect client identifier.
+- Reservation configured in the wrong subnet.
+- Address conflict.
+- Reservation outside an incorrectly configured subnet.
+- Another DHCP server responding to the client.
+- Old lease information.
+- Incorrect server configuration.
+- Client using a different network interface.
+- MAC randomization changing the client's hardware address.
+
+A structured troubleshooting process should include:
+
+**1. Verify the Client MAC Address**
+
+```bash
+ip link show dev eth0
+```
+
+**2. Inspect the Client's DHCP Configuration**
+
+```bash
+nmcli device show eth0
+```
+
+**3. Verify the Server Reservation**
+
+Check that the reservation identifier matches the client's actual DHCP identity.
+
+**4. Inspect DHCP Traffic**
+
+```bash
+sudo tcpdump -ni eth0 \
+  'udp port 67 or udp port 68'
+```
+
+**5. Inspect Server Logs**
+
+Check the DHCP server logs for requests, offers, acknowledgments, and rejected assignments.
+
+**6. Renew the Client Lease**
+
+Use the DHCP management mechanism responsible for the interface.
+
+**7. Verify the Assigned Address**
+
+```bash
+ip -4 addr show dev eth0
+```
+
+#### Best Practices for DHCP Reservations
+
+- Maintain a documented IP address allocation plan.
+- Use reservations for devices that require predictable addresses.
+- Verify the actual DHCP client identifier.
+- Avoid overlapping address assignments.
+- Keep reservation records synchronized with network documentation.
+- Monitor active leases and address conflicts.
+- Remember that MAC addresses can be changed or spoofed.
+- Use network authentication and access controls for stronger security.
+- Test reservations after changing DHCP server configuration.
+- Use maintained DHCP server implementations for new deployments.
+
+#### Additional Resources
+
+- [RFC 2131 — Dynamic Host Configuration Protocol](https://www.rfc-editor.org/rfc/rfc2131)
+- [RFC 2132 — DHCP Options and BOOTP Vendor Extensions](https://www.rfc-editor.org/rfc/rfc2132)
+- [RFC 3046 — DHCP Relay Agent Information Option](https://www.rfc-editor.org/rfc/rfc3046)
+- [RFC 8415 — DHCP for IPv6](https://www.rfc-editor.org/rfc/rfc8415)
+- [ISC DHCP Documentation](https://kb.isc.org/docs/isc-dhcp-44-manual-pages-dhcpdconf)
+- [Kea DHCP Documentation](https://kea.readthedocs.io/)
+- [dnsmasq Manual](https://thekelleys.org.uk/dnsmasq/docs/dnsmasq-man.html)
+- [NetworkManager Documentation](https://networkmanager.dev/docs/)
+- [Linux ip Manual](https://man7.org/linux/man-pages/man8/ip.8.html)
+- [Linux tcpdump Manual](https://man7.org/linux/man-pages/man8/tcpdump.8.html)
 
 ---
 
