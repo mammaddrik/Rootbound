@@ -366,10 +366,98 @@
       - [Additional Resources](#additional-resources-5)
   - [DNS](#dns)
     - [Understanding the Domain Name System](#understanding-the-domain-name-system)
+      - [Understanding Why DNS Is Necessary](#understanding-why-dns-is-necessary)
+      - [Understanding the DNS Hierarchy](#understanding-the-dns-hierarchy)
+      - [Understanding the Root DNS Servers](#understanding-the-root-dns-servers)
+      - [Understanding Top-Level Domains](#understanding-top-level-domains)
+      - [Understanding Authoritative DNS Servers](#understanding-authoritative-dns-servers)
+      - [Understanding Recursive and Authoritative DNS Servers](#understanding-recursive-and-authoritative-dns-servers)
+      - [Understanding DNS Zones](#understanding-dns-zones)
+      - [Understanding DNS Queries](#understanding-dns-queries)
+      - [Understanding DNS Transport Protocols](#understanding-dns-transport-protocols)
+      - [Understanding DNS Caching](#understanding-dns-caching)
+      - [Understanding Time to Live (TTL)](#understanding-time-to-live-ttl)
+      - [Understanding DNS Security](#understanding-dns-security)
     - [Understanding DNS Records](#understanding-dns-records)
+      - [Understanding the Structure of a DNS Record](#understanding-the-structure-of-a-dns-record)
+      - [Understanding A Records](#understanding-a-records)
+      - [Understanding AAAA Records](#understanding-aaaa-records)
+      - [Understanding CNAME Records](#understanding-cname-records)
+      - [Understanding MX Records](#understanding-mx-records)
+      - [Understanding NS Records](#understanding-ns-records)
+      - [Understanding SOA Records](#understanding-soa-records)
+      - [Understanding TXT Records](#understanding-txt-records)
+      - [Understanding SPF Records](#understanding-spf-records)
+      - [Understanding DKIM Records](#understanding-dkim-records)
+      - [Understanding DMARC Records](#understanding-dmarc-records)
+      - [Understanding PTR Records](#understanding-ptr-records)
+      - [Understanding SRV Records](#understanding-srv-records)
+      - [Understanding CAA Records](#understanding-caa-records)
+      - [Understanding DNS Record Types](#understanding-dns-record-types)
+      - [Querying Different DNS Record Types](#querying-different-dns-record-types)
     - [Understanding DNS Resolution](#understanding-dns-resolution)
+      - [Understanding the DNS Resolution Process](#understanding-the-dns-resolution-process)
+      - [Step 1: Application Requests Name Resolution](#step-1-application-requests-name-resolution)
+      - [Step 2: Checking Local Name Resolution Sources](#step-2-checking-local-name-resolution-sources)
+      - [Step 3: Querying the Local DNS Resolver](#step-3-querying-the-local-dns-resolver)
+      - [Step 4: Querying the Recursive Resolver](#step-4-querying-the-recursive-resolver)
+      - [Step 5: Querying a Root DNS Server](#step-5-querying-a-root-dns-server)
+      - [Step 6: Querying a TLD DNS Server](#step-6-querying-a-tld-dns-server)
+      - [Step 7: Querying the Authoritative DNS Server](#step-7-querying-the-authoritative-dns-server)
+      - [Step 8: Returning the DNS Response](#step-8-returning-the-dns-response)
+      - [Understanding Recursive and Iterative Queries](#understanding-recursive-and-iterative-queries)
+      - [Understanding DNS Query Types](#understanding-dns-query-types)
+      - [Understanding DNS Caching During Resolution](#understanding-dns-caching-during-resolution)
+      - [Understanding Positive and Negative Caching](#understanding-positive-and-negative-caching)
+      - [Understanding NXDOMAIN and SERVFAIL](#understanding-nxdomain-and-servfail)
+      - [Understanding Forward and Reverse DNS Resolution](#understanding-forward-and-reverse-dns-resolution)
+      - [Understanding Split-Horizon DNS](#understanding-split-horizon-dns)
+      - [Understanding DNS Propagation](#understanding-dns-propagation)
+      - [Understanding DNS Resolution with dig](#understanding-dns-resolution-with-dig)
+      - [Understanding DNS Resolution with nslookup](#understanding-dns-resolution-with-nslookup)
+      - [Understanding DNS Resolution with host](#understanding-dns-resolution-with-host)
+      - [Understanding DNS Resolution with getent](#understanding-dns-resolution-with-getent)
     - [Configuring DNS on Linux](#configuring-dns-on-linux)
+      - [Understanding /etc/resolv.conf](#understanding-etcresolvconf)
+      - [Configuring DNS Manually Through resolv.conf](#configuring-dns-manually-through-resolvconf)
+      - [Understanding systemd-resolved](#understanding-systemd-resolved)
+      - [Inspecting DNS Configuration with resolvectl](#inspecting-dns-configuration-with-resolvectl)
+      - [Querying DNS with resolvectl](#querying-dns-with-resolvectl)
+      - [Configuring DNS Servers with resolvectl](#configuring-dns-servers-with-resolvectl)
+      - [Flushing the systemd-resolved Cache](#flushing-the-systemd-resolved-cache)
+      - [Configuring DNS with NetworkManager](#configuring-dns-with-networkmanager)
+      - [Configuring IPv6 DNS with NetworkManager](#configuring-ipv6-dns-with-networkmanager)
+      - [Understanding DNS and DHCP](#understanding-dns-and-dhcp)
+      - [Configuring DNS with systemd-networkd](#configuring-dns-with-systemd-networkd)
+      - [Configuring DNS with Netplan](#configuring-dns-with-netplan)
+      - [Understanding DNS Configuration Priority](#understanding-dns-configuration-priority)
+      - [Understanding the Local DNS Stub Resolver](#understanding-the-local-dns-stub-resolver)
+      - [Configuring DNS Manually on a Server](#configuring-dns-manually-on-a-server)
+      - [Understanding DNS Search Domains](#understanding-dns-search-domains)
+      - [Understanding DNS and VPN Connections](#understanding-dns-and-vpn-connections)
     - [Troubleshooting DNS Issues](#troubleshooting-dns-issues)
+      - [Understanding Common DNS Problems](#understanding-common-dns-problems)
+      - [Step 1: Check Network Connectivity](#step-1-check-network-connectivity)
+      - [Step 2: Check DNS Configuration](#step-2-check-dns-configuration)
+      - [Step 3: Test DNS Resolution](#step-3-test-dns-resolution)
+      - [Step 4: Test a Specific DNS Server](#step-4-test-a-specific-dns-server)
+      - [Step 5: Check DNS Server Reachability](#step-5-check-dns-server-reachability)
+      - [Step 6: Inspect DNS Query Details with dig](#step-6-inspect-dns-query-details-with-dig)
+      - [Step 7: Understand Common DNS Response Codes](#step-7-understand-common-dns-response-codes)
+      - [Step 8: Troubleshoot DNS Timeouts](#step-8-troubleshoot-dns-timeouts)
+      - [Step 9: Troubleshoot Incorrect DNS Records](#step-9-troubleshoot-incorrect-dns-records)
+      - [Step 10: Check DNS Delegation](#step-10-check-dns-delegation)
+      - [Step 11: Check DNSSEC Problems](#step-11-check-dnssec-problems)
+      - [Step 12: Troubleshoot systemd-resolved](#step-12-troubleshoot-systemd-resolved)
+      - [Step 13: Troubleshoot NetworkManager DNS](#step-13-troubleshoot-networkmanager-dns)
+      - [Step 14: Flush DNS Caches](#step-14-flush-dns-caches)
+      - [Step 15: Inspect DNS Traffic with tcpdump](#step-15-inspect-dns-traffic-with-tcpdump)
+      - [Step 16: Troubleshoot DNS Search Domain Problems](#step-16-troubleshoot-dns-search-domain-problems)
+      - [Step 17: Troubleshoot Reverse DNS](#step-17-troubleshoot-reverse-dns)
+      - [Step 18: Use a Structured DNS Troubleshooting Workflow](#step-18-use-a-structured-dns-troubleshooting-workflow)
+      - [DNS Troubleshooting Command Reference](#dns-troubleshooting-command-reference)
+      - [Best Practices for DNS Administration](#best-practices-for-dns-administration)
+      - [Additional Resources](#additional-resources-6)
   - [Netfilter and Firewall Management](#netfilter-and-firewall-management)
     - [Understanding Netfilter](#understanding-netfilter)
     - [Understanding iptables](#understanding-iptables)
@@ -11547,17 +11635,3132 @@ Inspect the routing table on the destination device and verify that it can reach
 
 ---
 
+
 ## DNS
+
+The Domain Name System (DNS) is a fundamental component of modern computer networks. It translates human-readable domain names into IP addresses that computers use to communicate with each other.
+
+For example, users can access a website using:
+
+```text
+www.example.com
+```
+
+However, computers communicate across IP networks using addresses such as:
+
+```text
+93.184.216.34
+```
+
+DNS provides the mechanism that connects domain names to their corresponding network information.
+
+DNS is essential for accessing websites, connecting to remote servers, sending emails, discovering network services, and communicating across the Internet.
+
+Linux systems rely on DNS to resolve domain names into IP addresses and may use local DNS resolvers, network managers, caching services, or external DNS servers.
 
 ### Understanding the Domain Name System
 
+The Domain Name System (DNS) is a distributed and hierarchical naming system used to associate domain names with information about network resources.
+
+Its most common function is resolving domain names into IP addresses.
+
+For example:
+
+```text
+www.example.com
+```
+
+Can resolve to:
+
+```text
+93.184.216.34
+```
+
+This allows users and applications to work with memorable names instead of numerical IP addresses.
+
+#### Understanding Why DNS Is Necessary
+
+Computers use IP addresses to identify network destinations.
+
+Remembering numerical addresses for every website, server, and network service would be difficult.
+
+DNS solves this problem by providing a human-readable naming system.
+
+Consider the following example:
+
+```text
+User enters:
+www.example.com
+
+        |
+        v
+
+DNS Resolution
+
+        |
+        v
+
+93.184.216.34
+
+        |
+        v
+
+Connection to the destination server
+```
+
+DNS does not establish the actual application connection. It provides information that applications can use to locate the destination.
+
+After resolution, the application uses the returned IP address to establish a connection through protocols such as TCP or QUIC.
+
+#### Understanding the DNS Hierarchy
+
+DNS uses a hierarchical structure.
+
+The hierarchy starts at the root of the DNS namespace and continues through top-level domains and lower-level domains.
+
+Example:
+
+```text
+                         .
+                       Root
+                         |
+             +-----------+-----------+
+             |           |           |
+            .com        .org        .net
+             |
+          example
+             |
+            www
+```
+
+A complete domain name is made up of multiple labels separated by dots.
+
+Consider:
+
+```text
+www.example.com.
+```
+
+Its components are:
+
+| Component | Description |
+|---|---|
+| `.` | Root domain |
+| `com` | Top-Level Domain (TLD) |
+| `example` | Second-Level Domain |
+| `www` | Subdomain or host label |
+
+The final dot represents the DNS root.
+
+It is commonly omitted in everyday use.
+
+#### Understanding the Root DNS Servers
+
+Root DNS servers are responsible for directing DNS resolvers toward the appropriate top-level domain servers.
+
+They do not normally store the IP addresses of every website.
+
+Instead, they provide referrals to authoritative name servers responsible for specific top-level domains.
+
+There are 13 logical root server identities:
+
+```text
+A.ROOT-SERVERS.NET
+B.ROOT-SERVERS.NET
+C.ROOT-SERVERS.NET
+...
+M.ROOT-SERVERS.NET
+```
+
+These identities are operated through a globally distributed system of many physical instances using Anycast.
+
+The root server system is managed by multiple independent organizations.
+
+#### Understanding Top-Level Domains
+
+A Top-Level Domain (TLD) is the final major label in a domain name.
+
+Examples include:
+
+| TLD | Description |
+|---|---|
+| `.com` | Commercial and general-purpose domains |
+| `.org` | Originally intended for organizations |
+| `.net` | Originally associated with network services |
+| `.edu` | Educational institutions in the United States |
+| `.gov` | U.S. government organizations |
+| `.io` | Country-code TLD originally assigned to the British Indian Ocean Territory |
+| `.uk` | United Kingdom |
+| `.de` | Germany |
+| `.ir` | Iran |
+| `.tr` | Türkiye |
+
+TLDs can be divided into several categories:
+
+- Generic Top-Level Domains (gTLDs).
+- Country-Code Top-Level Domains (ccTLDs).
+- Sponsored Top-Level Domains (sTLDs).
+- Internationalized Domain Names and TLDs.
+
+TLDs are managed through the DNS root zone and their corresponding registries.
+
+#### Understanding Authoritative DNS Servers
+
+An authoritative DNS server stores DNS information for one or more DNS zones.
+
+When a resolver needs information about a domain, it eventually obtains an answer from an authoritative source or from a valid cached copy.
+
+For example, an authoritative server for:
+
+```text
+example.com
+```
+
+may provide records such as:
+
+```text
+www.example.com
+mail.example.com
+ftp.example.com
+```
+
+Authoritative servers provide the official DNS records for their configured zones.
+
+There are two common authoritative server roles:
+
+**Primary (Master) DNS Server**
+
+The primary server is the source of zone data in a primary-secondary DNS configuration.
+
+Administrators manage the zone information on this server.
+
+**Secondary (Slave) DNS Server**
+
+A secondary server obtains zone information from another authoritative server through zone transfers.
+
+It can answer DNS queries independently, providing redundancy and improved availability.
+
+The terms primary and secondary describe zone administration and transfer relationships, not necessarily which server is faster or more important.
+
+#### Understanding Recursive and Authoritative DNS Servers
+
+DNS servers can perform different roles.
+
+**Recursive DNS Resolver**
+
+A recursive resolver performs the work required to obtain an answer for a client.
+
+It may contact:
+
+- Root DNS servers.
+- TLD DNS servers.
+- Authoritative DNS servers.
+
+It can also return previously cached results.
+
+Examples include:
+
+- Cloudflare DNS: `1.1.1.1`
+- Google Public DNS: `8.8.8.8`
+- Quad9 DNS: `9.9.9.9`
+
+**Authoritative DNS Server**
+
+An authoritative server provides official DNS records for the zones it manages.
+
+It does not need to recursively resolve unrelated domain names.
+
+**Forwarding DNS Server**
+
+A forwarding server sends DNS queries to another resolver instead of performing the entire resolution process itself.
+
+For example, a local DNS server may forward external queries to an upstream provider.
+
+These roles can be implemented by different software and are not necessarily mutually exclusive in every deployment.
+
+#### Understanding DNS Zones
+
+A DNS zone is an administrative portion of the DNS namespace managed through a set of DNS records.
+
+For example:
+
+```text
+example.com
+```
+
+may be managed as a DNS zone containing:
+
+```text
+example.com
+www.example.com
+mail.example.com
+api.example.com
+```
+
+A zone does not necessarily contain every possible subdomain.
+
+A subdomain can be delegated to another set of authoritative name servers.
+
+For example:
+
+```text
+example.com
+    |
+    +-- www.example.com
+    |
+    +-- mail.example.com
+    |
+    +-- dev.example.com
+            |
+            +-- api.dev.example.com
+```
+
+The `dev.example.com` subdomain could be delegated to separate authoritative servers.
+
+#### Understanding DNS Queries
+
+A DNS query is a request for information about a domain name.
+
+Common query types include:
+
+- A record queries.
+- AAAA record queries.
+- MX record queries.
+- NS record queries.
+- TXT record queries.
+- PTR record queries.
+
+For example, an application may request the IPv4 address of:
+
+```text
+www.example.com
+```
+
+The resolver sends a DNS query asking for an A record.
+
+The response may contain:
+
+```text
+www.example.com. 300 IN A 93.184.216.34
+```
+
+This response includes the domain name, TTL, class, record type, and returned value.
+
+#### Understanding DNS Transport Protocols
+
+DNS commonly uses UDP port 53 for standard queries.
+
+It also uses TCP port 53 in several situations, including:
+
+- Zone transfers.
+- Responses that require TCP fallback.
+- Queries or responses where TCP is otherwise selected.
+- DNS implementations that support DNS over TCP.
+
+Both UDP and TCP are important to DNS operation.
+
+Other DNS transport methods include:
+
+| Protocol | Default Port | Description |
+|---|---:|---|
+| Traditional DNS over UDP | 53 | Common DNS query transport |
+| Traditional DNS over TCP | 53 | TCP-based DNS communication |
+| DNS over TLS (DoT) | 853 | Encrypts DNS traffic using TLS |
+| DNS over HTTPS (DoH) | 443 | Sends DNS queries over HTTPS |
+| DNS over QUIC (DoQ) | 853 | Sends DNS queries over QUIC |
+
+DoH and DoT encrypt DNS communication between the client and its configured resolver.
+
+They do not automatically make every DNS response trustworthy or guarantee that the resolver has no logging policy.
+
+#### Understanding DNS Caching
+
+DNS caching stores previously obtained DNS answers for a period of time.
+
+Caching improves performance and reduces unnecessary DNS queries.
+
+For example:
+
+```text
+First Request:
+
+Application
+    |
+    v
+DNS Resolver
+    |
+    v
+Authoritative DNS Server
+    |
+    v
+IP Address Returned
+    |
+    v
+Answer Cached
+```
+
+A later request may be answered directly from the cache.
+
+DNS caching can happen at several levels:
+
+- Application-level cache.
+- Operating system or local resolver cache.
+- Local network DNS server.
+- Recursive DNS resolver.
+- Intermediate DNS infrastructure.
+
+Caching behavior depends on the application, operating system, resolver, and DNS record.
+
+#### Understanding Time to Live (TTL)
+
+Time to Live (TTL) specifies how long a DNS record may be cached.
+
+TTL is expressed in seconds.
+
+For example:
+
+```text
+www.example.com. 3600 IN A 93.184.216.34
+```
+
+The TTL is:
+
+```text
+3600 seconds
+```
+
+This means a caching resolver may retain the answer for up to one hour, subject to DNS caching rules.
+
+Common TTL values include:
+
+| TTL | Duration |
+|---:|---|
+| 60 | 1 minute |
+| 300 | 5 minutes |
+| 1800 | 30 minutes |
+| 3600 | 1 hour |
+| 86400 | 24 hours |
+
+A lower TTL allows cached information to expire sooner but can increase DNS query traffic.
+
+A higher TTL reduces repeated queries but can cause changes to take longer to appear in caches.
+
+Changing a DNS record does not immediately remove copies that were already cached.
+
+#### Understanding DNS Security
+
+DNS was originally designed without comprehensive authentication or encryption.
+
+Several technologies improve its security.
+
+**DNSSEC**
+
+DNS Security Extensions provide cryptographic authentication of DNS data.
+
+DNSSEC helps resolvers verify that DNS responses have not been modified and originate from the expected DNS hierarchy.
+
+Important DNSSEC record types include:
+
+- DNSKEY
+- RRSIG
+- DS
+- NSEC
+- NSEC3
+
+DNSSEC provides data origin authentication and integrity, but it does not encrypt ordinary DNS queries.
+
+**DNS over TLS (DoT)**
+
+DoT encrypts DNS communication using TLS.
+
+Its commonly used port is:
+
+```text
+853/TCP
+```
+
+**DNS over HTTPS (DoH)**
+
+DoH carries DNS queries over HTTPS.
+
+Its commonly used port is:
+
+```text
+443/TCP
+```
+
+DoH can make DNS traffic resemble ordinary HTTPS traffic.
+
+**DNS over QUIC (DoQ)**
+
+DoQ carries DNS messages over QUIC and commonly uses:
+
+```text
+853/UDP
+```
+
+These technologies solve different problems.
+
+DNSSEC protects DNS data integrity and authenticity, while encrypted DNS transports protect the communication channel between a client and its resolver.
+
+---
+
 ### Understanding DNS Records
+
+DNS records contain information about domain names and the services associated with them.
+
+They are stored in DNS zones and returned in response to DNS queries.
+
+Each record contains several fields, including:
+
+- Name.
+- TTL.
+- Class.
+- Type.
+- Record data.
+
+Example:
+
+```text
+www.example.com. 3600 IN A 93.184.216.34
+```
+
+Understanding DNS records is essential for configuring domains, hosting websites, setting up email services, and troubleshooting name resolution.
+
+#### Understanding the Structure of a DNS Record
+
+A typical DNS resource record follows this structure:
+
+```text
+NAME    TTL    CLASS    TYPE    VALUE
+```
+
+Example:
+
+```text
+www.example.com. 3600 IN A 93.184.216.34
+```
+
+Explanation:
+
+| Field | Value | Description |
+|---|---|---|
+| NAME | `www.example.com.` | Domain name |
+| TTL | `3600` | Cache lifetime in seconds |
+| CLASS | `IN` | Internet class |
+| TYPE | `A` | Record type |
+| VALUE | `93.184.216.34` | IPv4 address |
+
+The trailing dot represents the fully qualified domain name ending at the DNS root.
+
+#### Understanding A Records
+
+An A record maps a domain name to an IPv4 address.
+
+Example:
+
+```dns
+example.com.     3600 IN A 93.184.216.34
+www.example.com. 3600 IN A 93.184.216.34
+```
+
+This allows clients to resolve the domain names into IPv4 addresses.
+
+Query an A record:
+
+```bash
+dig example.com A
+```
+
+Or:
+
+```bash
+host -t A example.com
+```
+
+A domain can have multiple A records.
+
+This can be used for basic distribution of traffic across multiple IPv4 addresses, although DNS alone does not guarantee load balancing or health checking.
+
+#### Understanding AAAA Records
+
+An AAAA record maps a domain name to an IPv6 address.
+
+Example:
+
+```dns
+example.com. 3600 IN AAAA 2001:db8::10
+```
+
+Query an AAAA record:
+
+```bash
+dig example.com AAAA
+```
+
+Or:
+
+```bash
+host -t AAAA example.com
+```
+
+A domain can have both A and AAAA records.
+
+Applications may use either address family depending on system configuration, network connectivity, and address selection policies.
+
+#### Understanding CNAME Records
+
+A CNAME record creates an alias from one domain name to another canonical domain name.
+
+Example:
+
+```dns
+www.example.com. 3600 IN CNAME example.com.
+```
+
+This means that `www.example.com` is an alias for `example.com`.
+
+Query a CNAME record:
+
+```bash
+dig www.example.com CNAME
+```
+
+Important considerations:
+
+- A CNAME points to another domain name, not directly to an IP address.
+- The resolver follows the alias to obtain the final address.
+- A CNAME normally cannot coexist with other ordinary data at the same owner name.
+- A zone apex generally cannot use a conventional CNAME because it must contain records such as SOA and NS.
+
+Some DNS providers offer ALIAS or ANAME-like features to provide apex alias behavior, but these are provider-specific mechanisms rather than standard DNS record types.
+
+#### Understanding MX Records
+
+An MX (Mail Exchange) record identifies the mail servers responsible for receiving email for a domain.
+
+Example:
+
+```dns
+example.com. 3600 IN MX 10 mail.example.com.
+```
+
+The number `10` represents the preference value.
+
+Lower preference values are preferred over higher values.
+
+A domain can have multiple MX records:
+
+```dns
+example.com. 3600 IN MX 10 mail1.example.com.
+example.com. 3600 IN MX 20 mail2.example.com.
+```
+
+In this example, mail systems normally prefer `mail1.example.com`.
+
+If it is unavailable, they may attempt delivery through `mail2.example.com`.
+
+Query MX records:
+
+```bash
+dig example.com MX
+```
+
+Or:
+
+```bash
+host -t MX example.com
+```
+
+The hostnames referenced by MX records should normally have appropriate address records.
+
+#### Understanding NS Records
+
+An NS (Name Server) record identifies the authoritative name servers for a DNS zone.
+
+Example:
+
+```dns
+example.com. 3600 IN NS ns1.example.com.
+example.com. 3600 IN NS ns2.example.com.
+```
+
+These records identify the servers responsible for answering authoritative queries for the zone.
+
+Query NS records:
+
+```bash
+dig example.com NS
+```
+
+Or:
+
+```bash
+host -t NS example.com
+```
+
+NS records are important for DNS delegation and zone administration.
+
+#### Understanding SOA Records
+
+An SOA (Start of Authority) record contains administrative information about a DNS zone.
+
+Example:
+
+```dns
+example.com. 3600 IN SOA ns1.example.com. admin.example.com. (
+    2026112901
+    3600
+    900
+    1209600
+    300
+)
+```
+
+The SOA record contains several important fields:
+
+| Field | Description |
+|---|---|
+| MNAME | Primary name server for the zone |
+| RNAME | Responsible party's email address in DNS format |
+| Serial | Zone version number |
+| Refresh | Interval before a secondary checks for updates |
+| Retry | Interval before retrying a failed refresh |
+| Expire | Time after which a secondary may stop serving expired zone data |
+| Minimum | Historically used as the default negative-cache TTL; modern negative caching uses this SOA value |
+
+The serial number should be updated when zone data changes so secondary servers can identify newer versions.
+
+Query the SOA record:
+
+```bash
+dig example.com SOA
+```
+
+#### Understanding TXT Records
+
+A TXT record stores text associated with a domain.
+
+TXT records are commonly used for domain verification and email security.
+
+Example:
+
+```dns
+example.com. 3600 IN TXT "verification=abc123"
+```
+
+Common uses include:
+
+- Domain ownership verification.
+- SPF records.
+- DKIM-related public keys.
+- DMARC policies.
+- Service configuration.
+
+Query TXT records:
+
+```bash
+dig example.com TXT
+```
+
+A TXT record can contain multiple character strings within a single record, and the DNS response format may display them separately.
+
+#### Understanding SPF Records
+
+Sender Policy Framework (SPF) specifies which mail servers are authorized to send email for a domain.
+
+SPF is published as a TXT record.
+
+Example:
+
+```dns
+example.com. 3600 IN TXT "v=spf1 ip4:192.0.2.10 include:_spf.example.net -all"
+```
+
+Common SPF mechanisms include:
+
+| Mechanism | Description |
+|---|---|
+| `ip4` | Authorizes an IPv4 address or network |
+| `ip6` | Authorizes an IPv6 address or network |
+| `include` | Includes another domain's SPF policy |
+| `a` | Uses addresses associated with the domain's A or AAAA records |
+| `mx` | Uses addresses of the domain's MX hosts |
+| `all` | Matches all remaining senders |
+
+Common qualifiers include:
+
+| Qualifier | Meaning |
+|---|---|
+| `+` | Pass |
+| `-` | Fail |
+| `~` | SoftFail |
+| `?` | Neutral |
+
+An SPF policy should be designed carefully.
+
+A domain should publish only one SPF policy record for a given owner name.
+
+#### Understanding DKIM Records
+
+DomainKeys Identified Mail (DKIM) allows receiving mail systems to verify a cryptographic signature associated with an email.
+
+The public key is published in DNS as a TXT record.
+
+Example:
+
+```dns
+selector1._domainkey.example.com. 3600 IN TXT "v=DKIM1; k=rsa; p=PUBLIC_KEY"
+```
+
+The selector identifies the key used for a particular signing configuration.
+
+A mail server uses the corresponding private key to sign messages.
+
+Receiving systems retrieve the public key from DNS and use it to verify the signature.
+
+DKIM helps verify message integrity and the association between a message and a signing domain.
+
+#### Understanding DMARC Records
+
+Domain-based Message Authentication, Reporting, and Conformance (DMARC) provides a policy framework for email authentication.
+
+It builds on SPF and DKIM.
+
+A DMARC record is published as a TXT record under:
+
+```text
+_dmarc.example.com
+```
+
+Example:
+
+```dns
+_dmarc.example.com. 3600 IN TXT "v=DMARC1; p=quarantine; rua=mailto:dmarc@example.com"
+```
+
+Common DMARC policy values:
+
+| Policy | Description |
+|---|---|
+| `none` | Monitoring without requesting enforcement |
+| `quarantine` | Requests suspicious messages be treated as suspicious |
+| `reject` | Requests rejection of messages that fail DMARC |
+
+DMARC also supports aggregate and forensic reporting options, subject to receiver support and privacy considerations.
+
+#### Understanding PTR Records
+
+A PTR (Pointer) record performs reverse DNS resolution.
+
+It maps an IP address to a domain name.
+
+For example:
+
+```dns
+34.216.184.93.in-addr.arpa. 3600 IN PTR example.com.
+```
+
+PTR records for IPv4 use the special `in-addr.arpa` namespace.
+
+For IPv6, reverse DNS uses the `ip6.arpa` namespace.
+
+Query a PTR record:
+
+```bash
+dig -x 8.8.8.8
+```
+
+Or:
+
+```bash
+host 8.8.8.8
+```
+
+PTR records are commonly used for:
+
+- Mail server configuration.
+- Network diagnostics.
+- Logging and monitoring.
+- Reverse DNS verification.
+
+Reverse DNS is not guaranteed to exist for every IP address.
+
+#### Understanding SRV Records
+
+An SRV (Service) record specifies the location of a service.
+
+It can define the hostname and port used by a service.
+
+Example:
+
+```dns
+_sip._tcp.example.com. 3600 IN SRV 10 5 5060 sipserver.example.com.
+```
+
+The record contains:
+
+```text
+Priority Weight Port Target
+```
+
+| Field | Description |
+|---|---|
+| Priority | Lower values are preferred |
+| Weight | Relative selection weight among records with the same priority |
+| Port | Service port |
+| Target | Hostname providing the service |
+
+SRV records are used by services such as:
+
+- SIP.
+- XMPP.
+- LDAP-related service discovery.
+- Microsoft Active Directory.
+- Other applications that support DNS service discovery.
+
+Query SRV records:
+
+```bash
+dig _sip._tcp.example.com SRV
+```
+
+#### Understanding CAA Records
+
+A Certification Authority Authorization (CAA) record specifies which certificate authorities are authorized to issue certificates for a domain.
+
+Example:
+
+```dns
+example.com. 3600 IN CAA 0 issue "letsencrypt.org"
+```
+
+Common CAA tags include:
+
+- `issue`: Controls authorization for ordinary certificates.
+- `issuewild`: Controls authorization for wildcard certificates.
+- `iodef`: Specifies a reporting destination for certain policy violations.
+
+Query CAA records:
+
+```bash
+dig example.com CAA
+```
+
+CAA records help domain owners communicate certificate issuance restrictions to participating certificate authorities.
+
+#### Understanding DNS Record Types
+
+The following table summarizes common DNS records:
+
+| Record | Purpose |
+|---|---|
+| A | Maps a name to an IPv4 address |
+| AAAA | Maps a name to an IPv6 address |
+| CNAME | Creates an alias |
+| MX | Identifies mail servers |
+| NS | Identifies authoritative name servers |
+| SOA | Provides zone administration information |
+| TXT | Stores text data |
+| PTR | Maps an IP address to a domain name |
+| SRV | Identifies a service endpoint |
+| CAA | Defines certificate authority authorization |
+| DNSKEY | Publishes DNSSEC public keys |
+| DS | Establishes a DNSSEC delegation relationship |
+| RRSIG | Contains a DNSSEC signature |
+| NSEC | Provides authenticated denial-of-existence information |
+| NSEC3 | Provides hashed denial-of-existence information |
+
+#### Querying Different DNS Record Types
+
+The `dig` command can retrieve specific record types.
+
+A record:
+
+```bash
+dig example.com A
+```
+
+AAAA record:
+
+```bash
+dig example.com AAAA
+```
+
+MX record:
+
+```bash
+dig example.com MX
+```
+
+NS record:
+
+```bash
+dig example.com NS
+```
+
+SOA record:
+
+```bash
+dig example.com SOA
+```
+
+TXT record:
+
+```bash
+dig example.com TXT
+```
+
+CNAME record:
+
+```bash
+dig www.example.com CNAME
+```
+
+CAA record:
+
+```bash
+dig example.com CAA
+```
+
+PTR record:
+
+```bash
+dig -x 8.8.8.8
+```
+
+SRV record:
+
+```bash
+dig _sip._tcp.example.com SRV
+```
+
+These commands are useful when configuring domains and diagnosing DNS-related problems.
+
+---
 
 ### Understanding DNS Resolution
 
+DNS resolution is the process of obtaining DNS information for a domain name.
+
+The most common example is resolving a domain name into an IP address.
+
+When an application needs to connect to:
+
+```text
+www.example.com
+```
+
+It must obtain a usable IP address before establishing the network connection.
+
+The DNS resolution process involves local configuration, resolver libraries, caching, recursive resolvers, and authoritative DNS servers.
+
+#### Understanding the DNS Resolution Process
+
+A typical DNS resolution process follows these steps:
+
+```text
+Application
+    |
+    v
+Local Name Resolution
+    |
+    v
+DNS Stub Resolver
+    |
+    v
+Recursive DNS Resolver
+    |
+    v
+Root DNS Server
+    |
+    v
+TLD DNS Server
+    |
+    v
+Authoritative DNS Server
+    |
+    v
+DNS Response
+    |
+    v
+Application Receives IP Address
+```
+
+The exact process may be shorter if an answer is already available in a cache.
+
+For example, a recursive resolver may already have a valid cached answer and return it without contacting the root or authoritative servers.
+
+#### Step 1: Application Requests Name Resolution
+
+An application needs to connect to a hostname.
+
+Example:
+
+```text
+www.example.com
+```
+
+The application requests the corresponding address through the operating system's name resolution interface.
+
+On Linux, applications commonly use functions provided by the system C library and the Name Service Switch (NSS) configuration.
+
+Not every application uses the operating system resolver. Some applications implement their own DNS resolution or use encrypted DNS services directly.
+
+#### Step 2: Checking Local Name Resolution Sources
+
+Before querying a DNS server, the operating system may check local name sources.
+
+One important source is:
+
+```text
+/etc/hosts
+```
+
+Example:
+
+```text
+127.0.0.1 localhost
+192.168.1.10 server.local server
+```
+
+If a hostname matches an entry in `/etc/hosts` and the configured resolution order uses it, the operating system can return the corresponding address without sending a DNS query.
+
+Inspect the file:
+
+```bash
+cat /etc/hosts
+```
+
+The system's name resolution order is commonly configured through:
+
+```text
+/etc/nsswitch.conf
+```
+
+Inspect the hosts database configuration:
+
+```bash
+grep '^hosts:' /etc/nsswitch.conf
+```
+
+Example:
+
+```text
+hosts: files dns
+```
+
+This indicates that local files are checked before DNS in the configured NSS lookup order.
+
+Actual configurations may include additional modules such as:
+
+- `myhostname`
+- `resolve`
+- `mdns`
+- `sss`
+- `ldap`
+
+The exact order and behavior depend on the Linux distribution and installed services.
+
+#### Step 3: Querying the Local DNS Resolver
+
+If the hostname cannot be resolved through an earlier source, the system may send a query to its configured DNS resolver.
+
+The resolver configuration can be inspected through:
+
+```bash
+cat /etc/resolv.conf
+```
+
+Example:
+
+```text
+nameserver 192.168.1.1
+nameserver 1.1.1.1
+search example.local
+```
+
+The `nameserver` entries identify DNS servers.
+
+The `search` directive defines domains that may be appended to unqualified names during resolution.
+
+For example, resolving:
+
+```text
+server
+```
+
+may also involve querying:
+
+```text
+server.example.local
+```
+
+The exact behavior depends on resolver search rules and configuration.
+
+On systems using systemd-resolved, `/etc/resolv.conf` may be a symbolic link to a generated or managed file.
+
+#### Step 4: Querying the Recursive Resolver
+
+A recursive DNS resolver is responsible for obtaining the requested answer.
+
+It may first check its cache.
+
+If a valid cached record exists, it can return the answer immediately.
+
+Otherwise, it performs the required DNS lookups.
+
+For example, it may begin by querying a root DNS server.
+
+#### Step 5: Querying a Root DNS Server
+
+The recursive resolver asks a root server where it can find information about the requested TLD.
+
+For:
+
+```text
+www.example.com
+```
+
+The resolver needs information about:
+
+```text
+.com
+```
+
+The root server responds with a referral to the appropriate `.com` TLD name servers.
+
+The root server normally does not provide the final IP address of `www.example.com`.
+
+#### Step 6: Querying a TLD DNS Server
+
+The recursive resolver contacts a `.com` TLD server.
+
+It asks for the authoritative name servers responsible for:
+
+```text
+example.com
+```
+
+The TLD server returns a referral containing the relevant NS records and, when needed, glue records.
+
+The resolver can then contact the authoritative DNS servers.
+
+#### Step 7: Querying the Authoritative DNS Server
+
+The recursive resolver contacts an authoritative server for `example.com`.
+
+It requests the relevant record, such as:
+
+```text
+www.example.com A
+```
+
+The authoritative server returns the configured answer.
+
+For example:
+
+```text
+www.example.com. 300 IN A 93.184.216.34
+```
+
+This is the authoritative DNS data for the requested name, subject to the zone configuration.
+
+#### Step 8: Returning the DNS Response
+
+The recursive resolver returns the answer to the client.
+
+The answer may be cached according to its TTL.
+
+The application receives the resolved address and can attempt to establish a connection.
+
+For example:
+
+```text
+www.example.com
+        |
+        v
+93.184.216.34
+```
+
+The application can now use the address to connect to the destination server.
+
+#### Understanding Recursive and Iterative Queries
+
+DNS supports different query behaviors.
+
+**Recursive Query**
+
+In a recursive query, the client asks a resolver to return a final answer or an error.
+
+The resolver is responsible for performing the necessary work.
+
+Example:
+
+```text
+Client
+  |
+  | Recursive Query
+  v
+Recursive Resolver
+  |
+  | Performs additional lookups
+  v
+Authoritative Servers
+```
+
+**Iterative Query**
+
+In an iterative query, a DNS server returns the best information it has, which may be a referral to another server.
+
+The querying resolver then contacts the next server itself.
+
+Example:
+
+```text
+Resolver
+   |
+   v
+Root Server
+   |
+   v
+Referral to .com
+   |
+   v
+.com Server
+   |
+   v
+Referral to example.com
+   |
+   v
+Authoritative Server
+```
+
+Recursive resolvers commonly use iterative queries when contacting root, TLD, and authoritative servers.
+
+#### Understanding DNS Query Types
+
+DNS messages can use different query types.
+
+Common DNS query types include:
+
+| Query Type | Description |
+|---|---|
+| Recursive | Requests a final answer from the server |
+| Iterative | Allows referrals and partial information |
+| Forward | Requests information through another resolver |
+| Reverse | Resolves an IP address into a name using PTR records |
+
+The query type describes the desired resolution behavior, not the DNS resource record type.
+
+For example, an A record query can be sent as either a recursive or iterative query depending on the DNS client and server interaction.
+
+#### Understanding DNS Caching During Resolution
+
+Caching improves DNS performance by avoiding repeated lookups.
+
+Suppose a resolver obtains:
+
+```text
+example.com A 93.184.216.34
+```
+
+with a TTL of 300 seconds.
+
+The resolver may retain this result for up to five minutes.
+
+During that period, subsequent clients may receive the cached answer.
+
+Caching can occur in:
+
+- Local applications.
+- Local DNS services.
+- Recursive resolvers.
+- Network infrastructure.
+
+A cached answer may have a remaining TTL lower than the original TTL.
+
+For example:
+
+```text
+Original TTL: 300
+Elapsed Time: 100
+Remaining TTL: 200
+```
+
+Once the TTL expires, the resolver must obtain fresh information before using that cached record again.
+
+#### Understanding Positive and Negative Caching
+
+DNS resolvers cache both successful and unsuccessful results.
+
+**Positive Caching**
+
+A positive response contains the requested record.
+
+Example:
+
+```text
+example.com A 93.184.216.34
+```
+
+**Negative Caching**
+
+A negative response indicates that requested DNS information does not exist or cannot be provided.
+
+Two important negative response types are:
+
+- NXDOMAIN: The queried domain name does not exist.
+- NODATA: The name exists, but the requested record type is not available.
+
+Negative caching helps reduce repeated queries for nonexistent names or record types.
+
+Negative-cache duration is generally derived from the SOA information in the authoritative response, according to DNS caching rules.
+
+#### Understanding NXDOMAIN and SERVFAIL
+
+DNS responses contain response codes that help identify the result of a query.
+
+Common response codes include:
+
+| Code | Name | Description |
+|---:|---|---|
+| 0 | NOERROR | Query completed without a DNS error |
+| 1 | FORMERR | Query format error |
+| 2 | SERVFAIL | Server failure |
+| 3 | NXDOMAIN | Domain name does not exist |
+| 4 | NOTIMP | Operation not implemented |
+| 5 | REFUSED | Server refused the query |
+
+A NOERROR response does not necessarily mean that the requested record exists.
+
+For example, a response may return NOERROR with no answer records, indicating that the name exists but does not have the requested record type.
+
+#### Understanding Forward and Reverse DNS Resolution
+
+**Forward DNS Resolution**
+
+Forward DNS maps a domain name to an IP address.
+
+Example:
+
+```text
+www.example.com
+        |
+        v
+93.184.216.34
+```
+
+Common record types:
+
+- A
+- AAAA
+
+**Reverse DNS Resolution**
+
+Reverse DNS maps an IP address to a domain name.
+
+Example:
+
+```text
+8.8.8.8
+   |
+   v
+dns.google
+```
+
+Reverse resolution uses PTR records.
+
+For IPv4, the reverse lookup namespace is:
+
+```text
+in-addr.arpa
+```
+
+For IPv6, it is:
+
+```text
+ip6.arpa
+```
+
+Reverse DNS is configured separately from forward DNS.
+
+Having an A or AAAA record does not automatically create a matching PTR record.
+
+#### Understanding Split-Horizon DNS
+
+Split-horizon DNS, also called split DNS, provides different DNS answers depending on the source network or resolver context.
+
+For example:
+
+Internal users may receive:
+
+```text
+server.example.com
+192.168.1.10
+```
+
+External users may receive:
+
+```text
+server.example.com
+203.0.113.10
+```
+
+This allows an organization to use different internal and external addresses for the same domain name.
+
+Split DNS is commonly used in:
+
+- Enterprise networks.
+- VPN environments.
+- Internal applications.
+- Private infrastructure.
+- Hybrid cloud networks.
+
+It requires careful configuration to avoid exposing internal information or creating inconsistent resolution behavior.
+
+#### Understanding DNS Propagation
+
+DNS propagation is a common term used to describe the time required for DNS changes to become visible through different resolvers.
+
+For example, an administrator changes:
+
+```text
+example.com A 192.0.2.10
+```
+
+to:
+
+```text
+example.com A 192.0.2.20
+```
+
+Some resolvers may continue returning the old address because they have cached it.
+
+The new value becomes visible as cached records expire and resolvers obtain updated information.
+
+DNS does not have a single global propagation process that pushes every update to every resolver immediately.
+
+The visibility of changes depends on:
+
+- Previous record TTL values.
+- Negative caching.
+- Resolver caching behavior.
+- Authoritative DNS synchronization.
+- Zone transfer timing.
+- DNS delegation changes.
+
+#### Understanding DNS Resolution with dig
+
+The `dig` command is one of the most useful tools for investigating DNS resolution.
+
+Basic query:
+
+```bash
+dig example.com
+```
+
+Query a specific record:
+
+```bash
+dig example.com A
+```
+
+Query using a specific DNS server:
+
+```bash
+dig @1.1.1.1 example.com A
+```
+
+Query using Google Public DNS:
+
+```bash
+dig @8.8.8.8 example.com A
+```
+
+Display a short answer:
+
+```bash
+dig +short example.com
+```
+
+Display the complete response:
+
+```bash
+dig +noall +answer example.com
+```
+
+Trace the resolution process:
+
+```bash
+dig +trace example.com
+```
+
+The `+trace` option performs an iterative trace starting from the DNS root, where network access and server configuration permit it.
+
+#### Understanding DNS Resolution with nslookup
+
+`nslookup` is a command-line tool for querying DNS servers.
+
+Basic query:
+
+```bash
+nslookup example.com
+```
+
+Query a specific DNS server:
+
+```bash
+nslookup example.com 1.1.1.1
+```
+
+Query an MX record:
+
+```bash
+nslookup -type=MX example.com
+```
+
+Query an NS record:
+
+```bash
+nslookup -type=NS example.com
+```
+
+Although `nslookup` is widely available, `dig` generally provides more detailed control and output for advanced DNS troubleshooting.
+
+#### Understanding DNS Resolution with host
+
+The `host` command provides a simple interface for DNS lookups.
+
+Resolve a domain:
+
+```bash
+host example.com
+```
+
+Query an IPv4 record:
+
+```bash
+host -t A example.com
+```
+
+Query an IPv6 record:
+
+```bash
+host -t AAAA example.com
+```
+
+Query MX records:
+
+```bash
+host -t MX example.com
+```
+
+Perform a reverse lookup:
+
+```bash
+host 8.8.8.8
+```
+
+The `host` command is useful for quick DNS checks.
+
+#### Understanding DNS Resolution with getent
+
+The `getent` command queries databases configured through the Name Service Switch.
+
+Resolve a hostname using the system's configured name resolution process:
+
+```bash
+getent hosts example.com
+```
+
+Query IPv4 addresses:
+
+```bash
+getent ahostsv4 example.com
+```
+
+Query IPv6 addresses:
+
+```bash
+getent ahostsv6 example.com
+```
+
+Unlike a direct `dig` query, `getent` follows the system's NSS configuration.
+
+This makes it particularly useful for checking how applications using the standard system name resolution interface may resolve a hostname.
+
+---
+
 ### Configuring DNS on Linux
 
+Linux systems require DNS configuration to resolve domain names into IP addresses.
+
+DNS configuration determines which resolver services or DNS servers are used when applications request name resolution.
+
+Depending on the Linux distribution and network configuration, DNS may be managed by:
+
+- `/etc/resolv.conf`
+- systemd-resolved
+- NetworkManager
+- systemd-networkd
+- Netplan
+- DHCP clients
+- Manually configured resolver services
+
+Understanding which component manages DNS is important because directly editing a generated configuration file may not produce persistent results.
+
+#### Understanding /etc/resolv.conf
+
+The `/etc/resolv.conf` file is a traditional resolver configuration file.
+
+It commonly contains DNS server addresses and search domains.
+
+Inspect the file:
+
+```bash
+cat /etc/resolv.conf
+```
+
+Example:
+
+```text
+nameserver 192.168.1.1
+nameserver 1.1.1.1
+search example.local
+```
+
+Important directives include:
+
+| Directive | Description |
+|---|---|
+| `nameserver` | Specifies a DNS server |
+| `search` | Defines search domains |
+| `domain` | Defines a default domain |
+| `options` | Configures resolver behavior |
+
+A resolver may use up to three `nameserver` entries in the traditional glibc resolver configuration.
+
+The exact behavior can vary depending on the resolver implementation and additional local services.
+
+#### Configuring DNS Manually Through resolv.conf
+
+On a system where `/etc/resolv.conf` is manually managed, it can be edited directly.
+
+Open the file:
+
+```bash
+sudo nano /etc/resolv.conf
+```
+
+Example configuration:
+
+```text
+nameserver 1.1.1.1
+nameserver 8.8.8.8
+search example.local
+```
+
+Save the file and test resolution:
+
+```bash
+getent hosts example.com
+```
+
+Or:
+
+```bash
+dig example.com
+```
+
+Important considerations:
+
+- The file may be generated automatically.
+- NetworkManager or systemd-resolved may overwrite it.
+- Manual changes may not survive a reboot.
+- Some resolver implementations support only a limited number of nameserver entries.
+
+Direct editing is appropriate only when the file is actually managed manually.
+
+#### Understanding systemd-resolved
+
+`systemd-resolved` is a system service that provides DNS resolution and caching functionality.
+
+It can manage:
+
+- DNS server configuration.
+- Per-interface DNS settings.
+- DNS search domains.
+- DNS caching.
+- DNSSEC validation, depending on configuration.
+- DNS-over-TLS, depending on configuration.
+
+Check whether the service is running:
+
+```bash
+systemctl status systemd-resolved
+```
+
+Check its version:
+
+```bash
+systemd-resolve --version
+```
+
+On many modern distributions, the preferred command is:
+
+```bash
+resolvectl --version
+```
+
+The older `systemd-resolve` command may not be available on newer systems.
+
+#### Inspecting DNS Configuration with resolvectl
+
+Display global DNS configuration:
+
+```bash
+resolvectl status
+```
+
+This command displays:
+
+- Global DNS servers.
+- DNS servers assigned to interfaces.
+- Search domains.
+- Default-route DNS information.
+- DNSSEC configuration.
+- DNS-over-TLS configuration.
+
+Inspect DNS information for a specific interface:
+
+```bash
+resolvectl status eth0
+```
+
+The actual interface name may be different.
+
+#### Querying DNS with resolvectl
+
+Resolve a domain through systemd-resolved:
+
+```bash
+resolvectl query example.com
+```
+
+Query a specific record type:
+
+```bash
+resolvectl query --type=AAAA example.com
+```
+
+Inspect DNS information for a hostname:
+
+```bash
+resolvectl query www.example.com
+```
+
+This is useful when checking whether systemd-resolved can successfully resolve a name.
+
+#### Configuring DNS Servers with resolvectl
+
+A DNS server can be assigned to a specific interface at runtime.
+
+Example:
+
+```bash
+sudo resolvectl dns eth0 1.1.1.1 8.8.8.8
+```
+
+Assign a search domain:
+
+```bash
+sudo resolvectl domain eth0 example.local
+```
+
+Configure a DNS server for global use:
+
+```bash
+sudo resolvectl dns 1.1.1.1
+```
+
+These commands modify the runtime configuration of systemd-resolved.
+
+The settings may be replaced when network configuration changes or the service restarts.
+
+For persistent configuration, use the network manager responsible for the interface.
+
+#### Flushing the systemd-resolved Cache
+
+Clear the local DNS cache:
+
+```bash
+sudo resolvectl flush-caches
+```
+
+Display cache statistics:
+
+```bash
+resolvectl statistics
+```
+
+Cache flushing is useful when investigating stale local DNS responses.
+
+However, it does not clear caches maintained by upstream recursive resolvers or remote DNS servers.
+
+#### Configuring DNS with NetworkManager
+
+NetworkManager manages network connections and can configure DNS servers for each connection.
+
+Display available connections:
+
+```bash
+nmcli connection show
+```
+
+Inspect a connection:
+
+```bash
+nmcli connection show "Wired connection 1"
+```
+
+Display active network devices:
+
+```bash
+nmcli device status
+```
+
+Configure DNS servers:
+
+```bash
+sudo nmcli connection modify "Wired connection 1" \
+  ipv4.dns "1.1.1.1 8.8.8.8"
+```
+
+Configure a search domain:
+
+```bash
+sudo nmcli connection modify "Wired connection 1" \
+  ipv4.dns-search "example.local"
+```
+
+Reactivate the connection:
+
+```bash
+sudo nmcli connection up "Wired connection 1"
+```
+
+Inspect the resulting DNS configuration:
+
+```bash
+nmcli device show eth0
+```
+
+The connection name and device name must match the actual system configuration.
+
+#### Configuring IPv6 DNS with NetworkManager
+
+NetworkManager also supports IPv6 DNS configuration.
+
+Example:
+
+```bash
+sudo nmcli connection modify "Wired connection 1" \
+  ipv6.dns "2606:4700:4700::1111 2001:4860:4860::8888"
+```
+
+Configure an IPv6 DNS search domain:
+
+```bash
+sudo nmcli connection modify "Wired connection 1" \
+  ipv6.dns-search "example.local"
+```
+
+Reactivate the connection:
+
+```bash
+sudo nmcli connection up "Wired connection 1"
+```
+
+Inspect the configuration:
+
+```bash
+nmcli device show eth0
+```
+
+#### Understanding DNS and DHCP
+
+DNS settings are often provided automatically through DHCP.
+
+A DHCP server can provide DNS server addresses using DHCP option 6.
+
+For example, a client may receive:
+
+```text
+IP Address:      192.168.1.10
+Subnet Mask:     255.255.255.0
+Default Gateway: 192.168.1.1
+DNS Server:      192.168.1.1
+```
+
+The client can then use the DNS server provided by the DHCP server.
+
+Inspect NetworkManager's active DNS configuration:
+
+```bash
+nmcli device show
+```
+
+Inspect the DHCP lease information using the tools and lease-file locations available on the distribution.
+
+If a connection uses DHCP but administrators want to provide additional DNS servers, NetworkManager can be configured to ignore automatically supplied DNS information.
+
+Example:
+
+```bash
+sudo nmcli connection modify "Wired connection 1" \
+  ipv4.ignore-auto-dns yes
+```
+
+Then configure explicit DNS servers:
+
+```bash
+sudo nmcli connection modify "Wired connection 1" \
+  ipv4.dns "1.1.1.1 8.8.8.8"
+```
+
+Reactivate the connection:
+
+```bash
+sudo nmcli connection up "Wired connection 1"
+```
+
+Use this configuration carefully because ignoring DHCP-provided DNS may break access to internal domain names.
+
+#### Configuring DNS with systemd-networkd
+
+Systems using systemd-networkd can configure DNS servers through `.network` files.
+
+Example:
+
+```ini
+[Match]
+Name=eth0
+
+[Network]
+DHCP=ipv4
+DNS=1.1.1.1
+DNS=8.8.8.8
+Domains=example.local
+```
+
+Save the configuration under:
+
+```text
+/etc/systemd/network/
+```
+
+Restart the service:
+
+```bash
+sudo systemctl restart systemd-networkd
+```
+
+If systemd-resolved is responsible for DNS resolution, inspect the resulting configuration:
+
+```bash
+resolvectl status
+```
+
+The exact configuration depends on whether systemd-resolved is integrated into the network setup.
+
+#### Configuring DNS with Netplan
+
+Netplan allows DNS configuration through YAML files.
+
+Example:
+
+```yaml
+network:
+  version: 2
+  ethernets:
+    eth0:
+      dhcp4: true
+      nameservers:
+        addresses:
+          - 1.1.1.1
+          - 8.8.8.8
+        search:
+          - example.local
+```
+
+Validate the configuration:
+
+```bash
+sudo netplan generate
+```
+
+Apply it:
+
+```bash
+sudo netplan apply
+```
+
+For remote systems, `netplan try` can be safer because it provides an opportunity to confirm the configuration.
+
+The DNS settings are applied through the configured backend, such as NetworkManager or systemd-networkd.
+
+#### Understanding DNS Configuration Priority
+
+DNS configuration may come from several sources.
+
+For example:
+
+```text
+Static Network Configuration
+          |
+          v
+NetworkManager / systemd-networkd
+          |
+          v
+systemd-resolved
+          |
+          v
+/etc/resolv.conf
+          |
+          v
+Applications
+```
+
+This is a simplified representation; actual integration varies by distribution.
+
+Important points:
+
+- `/etc/resolv.conf` may be a symbolic link.
+- NetworkManager may manage DNS settings.
+- systemd-resolved may provide a local stub resolver.
+- DHCP may supply DNS servers.
+- VPN software may install DNS settings and search domains.
+- Applications may use custom DNS resolvers.
+
+Inspect the file type:
+
+```bash
+ls -l /etc/resolv.conf
+```
+
+Check its contents:
+
+```bash
+cat /etc/resolv.conf
+```
+
+Inspect the system resolver configuration:
+
+```bash
+resolvectl status
+```
+
+Identify the active network management service:
+
+```bash
+systemctl status NetworkManager
+systemctl status systemd-networkd
+systemctl status systemd-resolved
+```
+
+Not every Linux system uses all three services.
+
+#### Understanding the Local DNS Stub Resolver
+
+A stub resolver is a local component that forwards DNS queries to an upstream resolver.
+
+On many systems using systemd-resolved, the local stub listener uses:
+
+```text
+127.0.0.53
+```
+
+The `/etc/resolv.conf` file may contain:
+
+```text
+nameserver 127.0.0.53
+```
+
+This means applications send DNS queries to the local resolver service rather than directly to an external DNS server.
+
+The local service then forwards queries according to its configured DNS servers and routing domains.
+
+Check whether the local DNS listener is available:
+
+```bash
+resolvectl status
+```
+
+Inspect the listening socket:
+
+```bash
+sudo ss -luntp | grep ':53'
+```
+
+The exact listening addresses depend on the resolver configuration.
+
+#### Configuring DNS Manually on a Server
+
+A server may require static DNS configuration rather than automatically obtaining DNS settings through DHCP.
+
+For a system using NetworkManager, an example configuration is:
+
+```bash
+sudo nmcli connection modify "Wired connection 1" \
+  ipv4.method manual \
+  ipv4.addresses "192.168.1.10/24" \
+  ipv4.gateway "192.168.1.1" \
+  ipv4.dns "1.1.1.1 8.8.8.8"
+```
+
+Reactivate the connection:
+
+```bash
+sudo nmcli connection up "Wired connection 1"
+```
+
+Verify the result:
+
+```bash
+ip addr show
+ip route show
+resolvectl status
+```
+
+This example assumes that the connection should use a static IPv4 address.
+
+For production servers, DNS servers should be selected according to network architecture and security requirements.
+
+Internal servers may need internal DNS resolvers to access private domain names.
+
+#### Understanding DNS Search Domains
+
+A DNS search domain allows applications to resolve short hostnames using configured domain suffixes.
+
+Example:
+
+```text
+search example.local
+```
+
+An application requesting:
+
+```text
+server01
+```
+
+may also attempt to resolve:
+
+```text
+server01.example.local
+```
+
+Search domains are useful in private networks and enterprise environments.
+
+However, multiple search domains can increase the number of DNS queries generated for short names.
+
+The `ndots` resolver option also affects when search domains are attempted.
+
+For example:
+
+```text
+options ndots:2
+```
+
+This changes the number of dots required before a name is initially treated as fully qualified.
+
+Search behavior should be configured carefully, especially when resolving names across VPNs or multiple internal domains.
+
+#### Understanding DNS and VPN Connections
+
+VPN software may install DNS servers and search domains when a tunnel becomes active.
+
+For example:
+
+```text
+VPN DNS Server: 10.10.10.53
+Search Domain:  internal.example.com
+```
+
+This allows VPN users to resolve private internal names.
+
+Split DNS configuration may route queries for specific domains to the VPN DNS server while sending other queries to the normal resolver.
+
+Inspect the result:
+
+```bash
+resolvectl status
+```
+
+When troubleshooting VPN DNS problems, check:
+
+- Whether the VPN DNS server is reachable.
+- Whether the expected search domain is configured.
+- Whether DNS queries are routed through the correct interface.
+- Whether VPN routing and firewall rules permit DNS traffic.
+
+---
+
 ### Troubleshooting DNS Issues
+
+DNS problems can prevent applications from accessing websites, servers, APIs, email services, and other network resources.
+
+A system may have working network connectivity but still be unable to resolve domain names.
+
+Effective DNS troubleshooting requires separating DNS problems from routing, firewall, application, and server availability problems.
+
+Linux provides several tools for investigating DNS configuration, testing DNS servers, inspecting DNS records, and monitoring DNS traffic.
+
+#### Understanding Common DNS Problems
+
+Common DNS issues include:
+
+- Incorrect DNS server addresses.
+- Unreachable DNS servers.
+- Incorrect DNS records.
+- Expired or stale cached responses.
+- DNS server timeouts.
+- Incorrect search domains.
+- Misconfigured `/etc/resolv.conf`.
+- Problems with systemd-resolved.
+- NetworkManager configuration errors.
+- Firewall rules blocking DNS traffic.
+- Incorrect DNS delegation.
+- Missing reverse DNS records.
+- DNSSEC validation failures.
+- VPN-related DNS configuration problems.
+
+Identifying the source of the problem is more important than immediately changing DNS server addresses.
+
+#### Step 1: Check Network Connectivity
+
+Before investigating DNS, verify that the system has a working network connection.
+
+Check network interfaces:
+
+```bash
+ip link show
+```
+
+Check assigned IP addresses:
+
+```bash
+ip addr show
+```
+
+Inspect the routing table:
+
+```bash
+ip route show
+```
+
+Test connectivity to the default gateway:
+
+```bash
+ping -c 4 192.168.1.1
+```
+
+Test connectivity to an external IP address:
+
+```bash
+ping -c 4 1.1.1.1
+```
+
+If the system cannot reach external IP addresses, the problem may involve routing, connectivity, firewall rules, or the upstream network rather than DNS.
+
+Remember that ICMP traffic can be blocked even when other network services are available.
+
+#### Step 2: Check DNS Configuration
+
+Inspect the resolver configuration:
+
+```bash
+cat /etc/resolv.conf
+```
+
+Inspect systemd-resolved configuration:
+
+```bash
+resolvectl status
+```
+
+Inspect NetworkManager DNS information:
+
+```bash
+nmcli device show
+```
+
+Look for:
+
+- Incorrect DNS server addresses.
+- Missing nameserver entries.
+- Unexpected search domains.
+- Incorrect interface-specific DNS settings.
+- Local stub resolver addresses without a functioning resolver service.
+
+Also inspect the NSS configuration:
+
+```bash
+grep '^hosts:' /etc/nsswitch.conf
+```
+
+This helps determine whether local files, DNS, or other name services are involved.
+
+#### Step 3: Test DNS Resolution
+
+Use `getent` to test system name resolution:
+
+```bash
+getent hosts example.com
+```
+
+Use `dig` to query DNS:
+
+```bash
+dig example.com
+```
+
+Use `nslookup`:
+
+```bash
+nslookup example.com
+```
+
+Use `host`:
+
+```bash
+host example.com
+```
+
+If `dig` succeeds but `getent` fails, investigate the system's NSS configuration, local resolver integration, or application resolution path.
+
+If all tools fail, the DNS server or network configuration may be incorrect.
+
+#### Step 4: Test a Specific DNS Server
+
+A system may be configured with an unreachable or malfunctioning DNS server.
+
+Query a known public resolver directly:
+
+```bash
+dig @1.1.1.1 example.com
+```
+
+Test Google Public DNS:
+
+```bash
+dig @8.8.8.8 example.com
+```
+
+Compare the results with the system's default resolver:
+
+```bash
+dig example.com
+```
+
+Interpretation:
+
+- If direct queries succeed but the default query fails, investigate the configured resolver.
+- If both fail, investigate connectivity, firewall rules, upstream restrictions, or the target domain.
+- If one resolver works and another fails, compare their responses and reachability.
+
+Public resolvers are examples, not universal recommendations.
+
+Private networks may require internal DNS servers for local domain resolution.
+
+#### Step 5: Check DNS Server Reachability
+
+Traditional DNS normally uses UDP port 53 and may also use TCP port 53.
+
+Check whether a DNS server is reachable over UDP:
+
+```bash
+nc -vzu 1.1.1.1 53
+```
+
+Test TCP port 53:
+
+```bash
+nc -vz 1.1.1.1 53
+```
+
+A successful UDP check does not always prove that DNS queries are functioning correctly.
+
+A DNS query using `dig` provides a more meaningful test:
+
+```bash
+dig @1.1.1.1 example.com
+```
+
+Some networks restrict external DNS traffic and require clients to use a designated internal resolver.
+
+#### Step 6: Inspect DNS Query Details with dig
+
+The `dig` command provides detailed information about DNS responses.
+
+Example:
+
+```bash
+dig example.com
+```
+
+Important output sections include:
+
+**HEADER**
+
+Contains the query status and response flags.
+
+**QUESTION SECTION**
+
+Shows the requested domain and record type.
+
+**ANSWER SECTION**
+
+Contains returned DNS records.
+
+**AUTHORITY SECTION**
+
+May contain authoritative information or referrals.
+
+**ADDITIONAL SECTION**
+
+May contain additional useful records.
+
+**Query Time**
+
+Shows how long the query took.
+
+**SERVER**
+
+Identifies the DNS server that responded.
+
+**WHEN**
+
+Displays the query timestamp.
+
+**MSG SIZE**
+
+Shows the DNS message size.
+
+For a shorter output:
+
+```bash
+dig +noall +answer example.com
+```
+
+For additional debugging information:
+
+```bash
+dig +stats example.com
+```
+
+#### Step 7: Understand Common DNS Response Codes
+
+DNS response codes help identify the type of failure.
+
+Example:
+
+```bash
+dig nonexistent-domain.example A
+```
+
+Common responses include:
+
+**NOERROR**
+
+The query completed without a DNS error.
+
+However, the requested record may still be absent.
+
+**NXDOMAIN**
+
+The queried domain name does not exist according to the responding DNS server.
+
+Possible causes:
+
+- Incorrect domain spelling.
+- Missing DNS zone.
+- Incorrect delegation.
+- A genuinely nonexistent domain.
+
+**SERVFAIL**
+
+The server failed to complete the query.
+
+Possible causes:
+
+- DNSSEC validation failure.
+- Upstream DNS problems.
+- Authoritative server failures.
+- Resolver configuration problems.
+- DNS server software errors.
+
+**REFUSED**
+
+The DNS server refused to answer the request.
+
+Possible causes:
+
+- Access restrictions.
+- Query policy.
+- Recursion disabled for the client.
+- Firewall or DNS server security configuration.
+
+**FORMERR**
+
+The DNS server could not process the query because its format was invalid or unsupported.
+
+Always investigate the response code before changing resolver configuration.
+
+#### Step 8: Troubleshoot DNS Timeouts
+
+A DNS timeout occurs when a client does not receive a response within the expected time.
+
+Possible causes include:
+
+- DNS server unavailable.
+- Network packet loss.
+- Firewall filtering.
+- Incorrect routes.
+- UDP port 53 blocked.
+- TCP fallback blocked.
+- Overloaded resolver.
+- Incorrect DNS server address.
+
+Test the server:
+
+```bash
+dig @1.1.1.1 example.com
+```
+
+Set a query timeout:
+
+```bash
+dig +time=3 +tries=2 @1.1.1.1 example.com
+```
+
+The options control how long `dig` waits and how many attempts it makes.
+
+Inspect network connectivity:
+
+```bash
+ip route get 1.1.1.1
+```
+
+Check DNS traffic:
+
+```bash
+sudo tcpdump -ni any port 53
+```
+
+This helps identify whether queries leave the system and whether responses return.
+
+#### Step 9: Troubleshoot Incorrect DNS Records
+
+A domain may resolve successfully but return an incorrect address.
+
+Query its A record:
+
+```bash
+dig example.com A
+```
+
+Query its AAAA record:
+
+```bash
+dig example.com AAAA
+```
+
+Query its MX records:
+
+```bash
+dig example.com MX
+```
+
+Query its authoritative name servers:
+
+```bash
+dig example.com NS
+```
+
+Query the SOA record:
+
+```bash
+dig example.com SOA
+```
+
+Compare responses from different resolvers:
+
+```bash
+dig @1.1.1.1 example.com A
+dig @8.8.8.8 example.com A
+```
+
+If the answers differ, possible explanations include:
+
+- Different cache states.
+- DNS changes not yet reflected in all resolvers.
+- Split-horizon DNS.
+- Different authoritative data.
+- DNS load balancing.
+- Geo-aware DNS responses.
+
+Different answers are not necessarily evidence of a DNS failure.
+
+#### Step 10: Check DNS Delegation
+
+Incorrect DNS delegation can prevent resolvers from locating authoritative servers.
+
+Inspect NS records:
+
+```bash
+dig example.com NS
+```
+
+Trace the DNS hierarchy:
+
+```bash
+dig +trace example.com
+```
+
+Check the SOA record:
+
+```bash
+dig example.com SOA
+```
+
+Look for:
+
+- Incorrect name server entries.
+- Missing authoritative servers.
+- Delegation mismatches.
+- Unreachable authoritative servers.
+- Missing glue records where required.
+- Incorrect zone configuration.
+
+A zone may be correctly configured on its authoritative server but still be unreachable if the parent zone delegates to the wrong servers.
+
+#### Step 11: Check DNSSEC Problems
+
+DNSSEC validation failures can cause resolvers to return SERVFAIL even when ordinary DNS records appear to be configured correctly.
+
+Query DNSKEY records:
+
+```bash
+dig example.com DNSKEY
+```
+
+Query DS records:
+
+```bash
+dig example.com DS
+```
+
+Check DNSSEC validation status using:
+
+```bash
+dig +dnssec example.com
+```
+
+The `+dnssec` option requests DNSSEC-related data.
+
+It does not by itself guarantee that the answer has been validated.
+
+If the system uses systemd-resolved, inspect its DNSSEC configuration:
+
+```bash
+resolvectl status
+```
+
+A DNSSEC validation failure may be caused by:
+
+- Incorrect DS records.
+- Invalid signatures.
+- Expired signatures.
+- Incorrect DNSKEY records.
+- Incorrect system time.
+- Broken DNS delegation.
+
+Disabling DNSSEC validation is not a good first troubleshooting step.
+
+Investigate the DNSSEC chain and authoritative records instead.
+
+#### Step 12: Troubleshoot systemd-resolved
+
+Check the service status:
+
+```bash
+systemctl status systemd-resolved
+```
+
+Check recent logs:
+
+```bash
+journalctl -u systemd-resolved -n 50
+```
+
+Follow logs in real time:
+
+```bash
+journalctl -u systemd-resolved -f
+```
+
+Inspect DNS configuration:
+
+```bash
+resolvectl status
+```
+
+Query a domain:
+
+```bash
+resolvectl query example.com
+```
+
+Flush the local DNS cache:
+
+```bash
+sudo resolvectl flush-caches
+```
+
+Restart the service if necessary:
+
+```bash
+sudo systemctl restart systemd-resolved
+```
+
+Restarting the service can temporarily affect DNS resolution.
+
+Do not restart it blindly on production systems without understanding how DNS is managed.
+
+#### Step 13: Troubleshoot NetworkManager DNS
+
+Inspect NetworkManager:
+
+```bash
+systemctl status NetworkManager
+```
+
+List connections:
+
+```bash
+nmcli connection show
+```
+
+Inspect active devices:
+
+```bash
+nmcli device status
+```
+
+Display DNS information:
+
+```bash
+nmcli device show
+```
+
+Inspect a specific connection:
+
+```bash
+nmcli connection show "Wired connection 1"
+```
+
+Check DNS-related connection properties:
+
+```bash
+nmcli -f ipv4.dns,ipv4.dns-search,ipv4.ignore-auto-dns \
+  connection show "Wired connection 1"
+```
+
+If the configuration is incorrect, modify the connection profile rather than editing a generated `/etc/resolv.conf` file.
+
+#### Step 14: Flush DNS Caches
+
+DNS caching can cause an old address to continue appearing after a DNS change.
+
+The appropriate cache-clearing method depends on the system.
+
+For systemd-resolved:
+
+```bash
+sudo resolvectl flush-caches
+```
+
+For an `nscd` service:
+
+```bash
+sudo systemctl restart nscd
+```
+
+For dnsmasq:
+
+```bash
+sudo systemctl restart dnsmasq
+```
+
+Not every Linux system runs a local DNS cache.
+
+Applications and upstream resolvers may also maintain their own caches.
+
+Flushing a local cache does not clear remote resolver caches.
+
+#### Step 15: Inspect DNS Traffic with tcpdump
+
+`tcpdump` can capture DNS traffic for detailed analysis.
+
+Capture traditional DNS traffic:
+
+```bash
+sudo tcpdump -ni any port 53
+```
+
+Capture only UDP DNS:
+
+```bash
+sudo tcpdump -ni any udp port 53
+```
+
+Capture only TCP DNS:
+
+```bash
+sudo tcpdump -ni any tcp port 53
+```
+
+Capture traffic involving a specific DNS server:
+
+```bash
+sudo tcpdump -ni any host 1.1.1.1 and port 53
+```
+
+Capture and save packets to a file:
+
+```bash
+sudo tcpdump -ni any port 53 -w dns-traffic.pcap
+```
+
+Read the captured file:
+
+```bash
+tcpdump -r dns-traffic.pcap
+```
+
+Packet captures can reveal:
+
+- Whether queries are being transmitted.
+- Which DNS server receives them.
+- Whether responses return.
+- DNS response codes.
+- Query timing.
+- Retransmissions.
+- Unexpected DNS traffic.
+
+Traditional port 53 filters do not capture all encrypted DNS traffic.
+
+DoH, DoT, and DoQ require different identification and inspection methods.
+
+#### Step 16: Troubleshoot DNS Search Domain Problems
+
+A hostname may resolve correctly when fully qualified but fail when using a short name.
+
+For example:
+
+```bash
+getent hosts server01.example.local
+```
+
+may succeed while:
+
+```bash
+getent hosts server01
+```
+
+fails.
+
+Inspect search domains:
+
+```bash
+cat /etc/resolv.conf
+```
+
+If systemd-resolved is used:
+
+```bash
+resolvectl status
+```
+
+If NetworkManager is used:
+
+```bash
+nmcli device show
+```
+
+Check whether the correct search domain is configured.
+
+Also inspect:
+
+```bash
+grep '^hosts:' /etc/nsswitch.conf
+```
+
+A missing search domain or incorrect NSS configuration may explain the difference.
+
+#### Step 17: Troubleshoot Reverse DNS
+
+If an IP address does not resolve to a hostname, check its PTR record.
+
+Example:
+
+```bash
+dig -x 8.8.8.8
+```
+
+Or:
+
+```bash
+host 8.8.8.8
+```
+
+If no PTR record exists, reverse resolution may fail even when forward resolution works.
+
+Reverse DNS records are usually managed by the organization or provider responsible for the relevant IP address range.
+
+For example, a cloud provider may require administrators to configure reverse DNS through its control panel.
+
+#### Step 18: Use a Structured DNS Troubleshooting Workflow
+
+A consistent workflow helps identify DNS problems more efficiently.
+
+**1. Verify Network Configuration**
+
+```bash
+ip addr show
+ip route show
+```
+
+**2. Verify DNS Configuration**
+
+```bash
+cat /etc/resolv.conf
+resolvectl status
+```
+
+**3. Test System Name Resolution**
+
+```bash
+getent hosts example.com
+```
+
+**4. Test DNS Directly**
+
+```bash
+dig example.com
+```
+
+**5. Test an Alternative Resolver**
+
+```bash
+dig @1.1.1.1 example.com
+```
+
+**6. Inspect Specific DNS Records**
+
+```bash
+dig example.com A
+dig example.com AAAA
+dig example.com MX
+dig example.com NS
+```
+
+**7. Trace the DNS Hierarchy**
+
+```bash
+dig +trace example.com
+```
+
+**8. Inspect DNS Logs**
+
+```bash
+journalctl -u systemd-resolved -n 50
+```
+
+**9. Capture DNS Traffic if Necessary**
+
+```bash
+sudo tcpdump -ni any port 53
+```
+
+**10. Correct the Actual Problem**
+
+Depending on the findings, fix:
+
+- Resolver configuration.
+- DNS server availability.
+- Network connectivity.
+- Firewall rules.
+- DNS records.
+- DNS delegation.
+- DNSSEC configuration.
+- Local resolver services.
+
+After making changes, test resolution again.
+
+#### DNS Troubleshooting Command Reference
+
+| Command | Purpose |
+|---|---|
+| `cat /etc/resolv.conf` | Inspect resolver configuration |
+| `getent hosts example.com` | Test system name resolution |
+| `dig example.com` | Perform DNS lookup |
+| `dig +trace example.com` | Trace DNS delegation |
+| `dig @1.1.1.1 example.com` | Query a specific resolver |
+| `nslookup example.com` | Perform DNS lookup |
+| `host example.com` | Perform a simple DNS query |
+| `resolvectl status` | Inspect systemd-resolved configuration |
+| `resolvectl query example.com` | Query through systemd-resolved |
+| `resolvectl flush-caches` | Clear systemd-resolved cache |
+| `nmcli device show` | Inspect NetworkManager DNS information |
+| `journalctl -u systemd-resolved` | Inspect resolver logs |
+| `tcpdump -ni any port 53` | Capture traditional DNS traffic |
+| `ss -luntp` | Inspect listening sockets |
+
+#### Best Practices for DNS Administration
+
+- Use reliable DNS resolvers.
+- Configure redundant DNS servers where appropriate.
+- Keep DNS records accurate and consistent.
+- Understand the difference between authoritative and recursive DNS.
+- Use appropriate TTL values.
+- Configure internal and external DNS separately when necessary.
+- Protect DNS infrastructure against unauthorized changes.
+- Use DNSSEC where appropriate.
+- Consider encrypted DNS when the network design requires it.
+- Monitor DNS server availability and response times.
+- Avoid changing `/etc/resolv.conf` when another service manages it.
+- Verify both forward and reverse DNS when operating servers.
+- Keep internal DNS dependencies documented.
+- Test DNS configuration after network changes.
+- Investigate the actual failure before changing resolvers.
+
+#### Additional Resources
+
+- [RFC 1034 — Domain Names: Concepts and Facilities](https://www.rfc-editor.org/rfc/rfc1034)
+- [RFC 1035 — Domain Names: Implementation and Specification](https://www.rfc-editor.org/rfc/rfc1035)
+- [RFC 2308 — Negative Caching of DNS Queries](https://www.rfc-editor.org/rfc/rfc2308)
+- [RFC 4033 — DNS Security Introduction and Requirements](https://www.rfc-editor.org/rfc/rfc4033)
+- [RFC 7858 — DNS over TLS](https://www.rfc-editor.org/rfc/rfc7858)
+- [RFC 8484 — DNS Queries over HTTPS](https://www.rfc-editor.org/rfc/rfc8484)
+- [RFC 9250 — DNS over Dedicated QUIC Connections](https://www.rfc-editor.org/rfc/rfc9250)
+- [BIND Documentation](https://bind9.readthedocs.io/)
+- [systemd-resolved Documentation](https://www.freedesktop.org/software/systemd/man/latest/systemd-resolved.service.html)
+- [Linux resolv.conf Manual](https://man7.org/linux/man-pages/man5/resolv.conf.5.html)
+- [Linux NSSwitch Configuration Manual](https://man7.org/linux/man-pages/man5/nsswitch.conf.5.html)
+- [DNS-OARC](https://www.dns-oarc.net/)
 
 ---
 
