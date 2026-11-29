@@ -460,10 +460,70 @@
       - [Additional Resources](#additional-resources-6)
   - [Netfilter and Firewall Management](#netfilter-and-firewall-management)
     - [Understanding Netfilter](#understanding-netfilter)
+      - [Main Netfilter Capabilities](#main-netfilter-capabilities)
+      - [Understanding Netfilter Hooks](#understanding-netfilter-hooks)
+      - [Understanding Packet Flow](#understanding-packet-flow)
+      - [Understanding Netfilter Tables](#understanding-netfilter-tables)
+      - [Understanding Connection Tracking](#understanding-connection-tracking-1)
+      - [Understanding Stateful and Stateless Firewalls](#understanding-stateful-and-stateless-firewalls)
     - [Understanding iptables](#understanding-iptables)
+      - [Understanding iptables Structure](#understanding-iptables-structure)
+      - [Understanding Built-in Chains](#understanding-built-in-chains)
+      - [Understanding iptables Commands](#understanding-iptables-commands)
+      - [Listing Existing Rules](#listing-existing-rules)
+      - [Understanding Default Policies](#understanding-default-policies)
+      - [Creating Basic iptables Rules](#creating-basic-iptables-rules)
+      - [Understanding Connection-State Rules](#understanding-connection-state-rules)
+      - [Deleting and Modifying Rules](#deleting-and-modifying-rules)
+      - [Understanding NAT with iptables](#understanding-nat-with-iptables)
+      - [Saving and Restoring iptables Rules](#saving-and-restoring-iptables-rules)
     - [Understanding nftables](#understanding-nftables)
+      - [Understanding nftables Architecture](#understanding-nftables-architecture)
+      - [Understanding nftables Families](#understanding-nftables-families)
+      - [Understanding nftables Chains](#understanding-nftables-chains)
+      - [Inspecting nftables Rules](#inspecting-nftables-rules)
+      - [Creating an nftables Table and Chain](#creating-an-nftables-table-and-chain)
+      - [Adding nftables Rules](#adding-nftables-rules)
+      - [Understanding nftables Rule Ordering](#understanding-nftables-rule-ordering)
+      - [Managing nftables Rules](#managing-nftables-rules)
+      - [Creating a Basic nftables Firewall](#creating-a-basic-nftables-firewall)
+      - [Understanding nftables Sets](#understanding-nftables-sets)
+      - [Understanding nftables NAT](#understanding-nftables-nat)
+      - [Saving and Restoring nftables Rules](#saving-and-restoring-nftables-rules)
     - [Managing Firewall Rules](#managing-firewall-rules)
+      - [Understanding Firewall Rule Components](#understanding-firewall-rule-components)
+      - [Understanding ACCEPT, DROP, and REJECT](#understanding-accept-drop-and-reject)
+      - [Understanding Inbound, Outbound, and Forwarded Traffic](#understanding-inbound-outbound-and-forwarded-traffic)
+      - [Allowing Access to Specific Services](#allowing-access-to-specific-services)
+      - [Restricting Access by Source Network](#restricting-access-by-source-network)
+      - [Managing Port Ranges and Protocols](#managing-port-ranges-and-protocols)
+      - [Understanding IPv6 Firewall Rules](#understanding-ipv6-firewall-rules)
+      - [Understanding Logging and Monitoring](#understanding-logging-and-monitoring)
+      - [Understanding Firewall Persistence](#understanding-firewall-persistence)
     - [Understanding UFW and firewalld](#understanding-ufw-and-firewalld)
+      - [Understanding UFW](#understanding-ufw)
+      - [Installing UFW](#installing-ufw)
+      - [Checking UFW Status](#checking-ufw-status)
+      - [Enabling and Disabling UFW](#enabling-and-disabling-ufw)
+      - [Configuring Default Policies](#configuring-default-policies)
+      - [Allowing and Denying Services](#allowing-and-denying-services)
+      - [Restricting Access by IP Address](#restricting-access-by-ip-address)
+      - [Managing UFW Rules](#managing-ufw-rules)
+      - [Configuring UFW Application Profiles](#configuring-ufw-application-profiles)
+      - [Understanding firewalld](#understanding-firewalld)
+      - [Understanding firewalld Zones](#understanding-firewalld-zones)
+      - [Checking firewalld Status](#checking-firewalld-status)
+      - [Inspecting Zone Configuration](#inspecting-zone-configuration)
+      - [Understanding Runtime and Permanent Rules](#understanding-runtime-and-permanent-rules)
+      - [Allowing and Removing Services](#allowing-and-removing-services)
+      - [Managing Ports with firewalld](#managing-ports-with-firewalld)
+      - [Assigning Interfaces to Zones](#assigning-interfaces-to-zones)
+      - [Managing Sources and Rich Rules](#managing-sources-and-rich-rules)
+      - [Understanding NAT with firewalld](#understanding-nat-with-firewalld)
+      - [Comparing UFW and firewalld](#comparing-ufw-and-firewalld)
+      - [Firewall Management Best Practices](#firewall-management-best-practices)
+      - [Summary](#summary)
+      - [Additional Resources](#additional-resources-7)
   - [SSH and Remote Access](#ssh-and-remote-access)
     - [Understanding SSH](#understanding-ssh)
     - [Connecting to Remote Systems](#connecting-to-remote-systems)
@@ -14764,17 +14824,1724 @@ After making changes, test resolution again.
 
 ---
 
+
 ## Netfilter and Firewall Management
+
+A firewall is a fundamental component of Linux network security. It controls incoming, outgoing, and forwarded network traffic based on predefined rules. By filtering packets, a firewall helps protect systems from unauthorized access, limits network exposure, and enforces security policies.
+
+Linux provides a powerful packet-filtering framework called **Netfilter**. Several tools interact with this framework, including `iptables`, `nftables`, `UFW`, and `firewalld`.
+
+Understanding how these components work is essential for configuring network security, controlling access to services, and troubleshooting connectivity problems.
 
 ### Understanding Netfilter
 
+**Netfilter** is a framework built into the Linux kernel that provides packet filtering, network address translation (NAT), packet mangling, and connection tracking capabilities.
+
+It allows the Linux kernel to inspect and process network packets as they enter, pass through, or leave the system.
+
+Unlike a traditional standalone firewall application, Netfilter operates inside the kernel. User-space tools such as `iptables` and `nftables` communicate with it to configure packet-processing rules.
+
+#### Main Netfilter Capabilities
+
+Netfilter provides several important networking capabilities:
+
+| Capability | Description |
+|---|---|
+| Packet Filtering | Allows or blocks packets based on configured rules. |
+| Connection Tracking | Tracks the state of network connections. |
+| Network Address Translation (NAT) | Translates source or destination IP addresses and ports. |
+| Packet Mangling | Modifies selected packet fields. |
+| Port Forwarding | Redirects incoming traffic to another address or port. |
+| Packet Redirection | Changes how packets are delivered locally. |
+
+#### Understanding Netfilter Hooks
+
+Netfilter uses specific points, called **hooks**, in the Linux networking stack to inspect and process packets.
+
+The main IPv4 and IPv6 hooks are:
+
+| Hook | Description |
+|---|---|
+| `PREROUTING` | Processes incoming packets before the routing decision. |
+| `INPUT` | Processes packets destined for the local system. |
+| `FORWARD` | Processes packets routed through the system. |
+| `OUTPUT` | Processes packets generated by the local system. |
+| `POSTROUTING` | Processes packets after the routing decision, before they leave the system. |
+
+These hooks allow Netfilter to apply different rules depending on where a packet is traveling.
+
+For example:
+
+- Incoming SSH traffic destined for the local machine passes through `INPUT`.
+- Traffic forwarded from one network interface to another passes through `FORWARD`.
+- A locally generated DNS request passes through `OUTPUT`.
+- Incoming packets may be modified or translated at `PREROUTING`.
+- Outgoing packets may undergo source NAT at `POSTROUTING`.
+
+#### Understanding Packet Flow
+
+The following simplified diagrams show how packets move through the Netfilter hooks.
+
+**Incoming traffic:**
+
+```text
+Network
+   |
+   v
+PREROUTING
+   |
+   v
+Routing Decision
+   |
+   +----------------------+
+   |                      |
+   v                      v
+Local Destination     Forwarded Traffic
+   |                      |
+   v                      v
+INPUT                  FORWARD
+   |                      |
+   v                      v
+Local Process         POSTROUTING
+                          |
+                          v
+                       Network
+```
+
+**Outgoing traffic:**
+
+```text
+Local Process
+   |
+   v
+OUTPUT
+   |
+   v
+Routing Decision
+   |
+   v
+POSTROUTING
+   |
+   v
+Network
+```
+
+These diagrams represent the general packet-processing paths. NAT, connection tracking, and other kernel operations can influence the exact processing sequence.
+
+#### Understanding Netfilter Tables
+
+Netfilter rules are organized into tables according to their purpose.
+
+Traditional `iptables` uses several tables:
+
+| Table | Purpose |
+|---|---|
+| `filter` | Controls whether packets are accepted or dropped. |
+| `nat` | Performs network address translation. |
+| `mangle` | Modifies packet headers and related packet information. |
+| `raw` | Configures exceptions to connection tracking and handles raw packet processing. |
+| `security` | Supports security-related packet processing, including integration with Linux Security Modules. |
+
+The `filter` table is commonly used for firewall rules.
+
+The `nat` table is typically used for address translation and port forwarding.
+
+The `mangle` table can modify packet fields such as Type of Service (ToS) or packet marks.
+
+The `raw` table is processed before connection tracking and can be used to exclude selected traffic from connection tracking.
+
+#### Understanding Connection Tracking
+
+**Connection tracking**, commonly called `conntrack`, allows Linux to keep track of network connections.
+
+Instead of examining every packet independently, the kernel maintains information about connections and their states.
+
+Common connection states include:
+
+| State | Description |
+|---|---|
+| `NEW` | A packet is starting a new connection or is the first packet seen for a connection. |
+| `ESTABLISHED` | The packet belongs to a connection that has already exchanged traffic. |
+| `RELATED` | The packet belongs to a new connection associated with an existing connection. |
+| `INVALID` | The packet does not match a valid tracked connection. |
+| `UNTRACKED` | The packet has been explicitly excluded from connection tracking. |
+
+For example, when a client establishes a TCP connection to a web server, Netfilter tracks the connection. Subsequent packets can be recognized as part of the established connection.
+
+You can inspect connection-tracking entries with:
+
+```bash
+sudo conntrack -L
+```
+
+To display connection-tracking statistics:
+
+```bash
+sudo conntrack -S
+```
+
+To monitor connection events in real time:
+
+```bash
+sudo conntrack -E
+```
+
+The `conntrack` utility may need to be installed separately.
+
+#### Understanding Stateful and Stateless Firewalls
+
+A **stateless firewall** evaluates each packet independently using its configured rules.
+
+A **stateful firewall** tracks connections and uses connection state information when making filtering decisions.
+
+For example, a stateful firewall can allow incoming response traffic belonging to an established outgoing connection without requiring a separate rule for every possible response packet.
+
+Connection tracking makes stateful filtering possible in Linux.
+
+**Key distinction:**
+
+- Stateless filtering evaluates packet attributes without maintaining connection state.
+- Stateful filtering considers the relationship between packets belonging to a connection.
+
 ### Understanding iptables
+
+`iptables` is a user-space command-line utility used to configure packet-filtering and NAT rules through the Netfilter framework.
+
+It allows administrators to define policies for incoming, outgoing, and forwarded network traffic.
+
+Although `nftables` is the modern Linux packet-filtering framework, `iptables` remains widely encountered in existing systems, scripts, documentation, and compatibility environments.
+
+#### Understanding iptables Structure
+
+The traditional `iptables` rule hierarchy consists of:
+
+1. **Tables:** Organize rules according to their purpose.
+2. **Chains:** Define packet-processing locations.
+3. **Rules:** Specify conditions and actions.
+4. **Targets:** Define what happens when a rule matches.
+
+For example:
+
+```bash
+sudo iptables -t filter -A INPUT -p tcp --dport 22 -j ACCEPT
+```
+
+This command:
+
+- Uses the `filter` table.
+- Appends a rule to the `INPUT` chain.
+- Matches TCP packets.
+- Checks whether the destination port is `22`.
+- Accepts matching packets.
+
+#### Understanding Built-in Chains
+
+The `filter` table contains three primary built-in chains:
+
+| Chain | Description |
+|---|---|
+| `INPUT` | Filters packets destined for the local system. |
+| `OUTPUT` | Filters packets generated by the local system. |
+| `FORWARD` | Filters packets routed through the system. |
+
+Other tables contain additional chains.
+
+For example, the `nat` table commonly uses:
+
+- `PREROUTING`
+- `INPUT`
+- `OUTPUT`
+- `POSTROUTING`
+
+The available chains depend on the table and the packet-processing path.
+
+#### Understanding iptables Commands
+
+The general command structure is:
+
+```bash
+sudo iptables [options] chain [rule specification] -j target
+```
+
+Common command options include:
+
+| Option | Description |
+|---|---|
+| `-t` | Selects a table. |
+| `-A` | Appends a rule to a chain. |
+| `-I` | Inserts a rule at a specified position. |
+| `-D` | Deletes a rule. |
+| `-R` | Replaces an existing rule. |
+| `-L` | Lists rules. |
+| `-F` | Flushes rules from a chain or table. |
+| `-P` | Sets the default policy of a built-in chain. |
+| `-N` | Creates a custom chain. |
+| `-X` | Deletes an empty custom chain. |
+| `-C` | Checks whether a rule exists. |
+| `-v` | Displays detailed information. |
+| `-n` | Displays numeric addresses and ports. |
+| `--line-numbers` | Displays rule numbers. |
+
+#### Listing Existing Rules
+
+To display rules in the `filter` table:
+
+```bash
+sudo iptables -L
+```
+
+To display rules with numeric addresses and additional details:
+
+```bash
+sudo iptables -L -n -v
+```
+
+To display rules from a specific chain:
+
+```bash
+sudo iptables -L INPUT -n -v
+```
+
+To display rule numbers:
+
+```bash
+sudo iptables -L INPUT --line-numbers
+```
+
+To inspect the complete rule configuration in command format:
+
+```bash
+sudo iptables -S
+```
+
+To inspect NAT rules:
+
+```bash
+sudo iptables -t nat -L -n -v
+```
+
+#### Understanding Default Policies
+
+Each built-in chain can have a default policy.
+
+Common policies include:
+
+- `ACCEPT`: Allows packets that do not match another rule.
+- `DROP`: Silently discards packets.
+- `REJECT`: Rejects packets and may send an error response.
+
+To inspect current policies:
+
+```bash
+sudo iptables -L
+```
+
+To set the default policy of the `INPUT` chain to `DROP`:
+
+```bash
+sudo iptables -P INPUT DROP
+```
+
+To allow outgoing traffic by default:
+
+```bash
+sudo iptables -P OUTPUT ACCEPT
+```
+
+To allow forwarded traffic by default:
+
+```bash
+sudo iptables -P FORWARD DROP
+```
+
+**Important:** Setting the `INPUT` policy to `DROP` without first allowing required traffic can disconnect remote administrators, including SSH users.
+
+Before changing a default policy, create and test the necessary allow rules. Keep an existing administrative session open and have an alternative recovery method available.
+
+#### Creating Basic iptables Rules
+
+**Allowing SSH connections:**
+
+```bash
+sudo iptables -A INPUT -p tcp --dport 22 -j ACCEPT
+```
+
+**Allowing HTTP traffic:**
+
+```bash
+sudo iptables -A INPUT -p tcp --dport 80 -j ACCEPT
+```
+
+**Allowing HTTPS traffic:**
+
+```bash
+sudo iptables -A INPUT -p tcp --dport 443 -j ACCEPT
+```
+
+**Allowing traffic on a specific interface:**
+
+```bash
+sudo iptables -A INPUT -i eth0 -p tcp --dport 22 -j ACCEPT
+```
+
+**Allowing traffic from a specific IP address:**
+
+```bash
+sudo iptables -A INPUT -s 192.168.1.100 -j ACCEPT
+```
+
+**Blocking traffic from a specific IP address:**
+
+```bash
+sudo iptables -A INPUT -s 192.168.1.200 -j DROP
+```
+
+**Allowing loopback traffic:**
+
+```bash
+sudo iptables -A INPUT -i lo -j ACCEPT
+```
+
+#### Understanding Connection-State Rules
+
+A common firewall configuration allows established connections and permits new connections only to selected services.
+
+For example:
+
+```bash
+sudo iptables -A INPUT -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT
+```
+
+This rule allows packets associated with established or related connections.
+
+To allow new SSH connections:
+
+```bash
+sudo iptables -A INPUT -p tcp --dport 22 -m conntrack --ctstate NEW -j ACCEPT
+```
+
+To allow new HTTP and HTTPS connections:
+
+```bash
+sudo iptables -A INPUT -p tcp -m multiport --dports 80,443 -m conntrack --ctstate NEW -j ACCEPT
+```
+
+A basic IPv4 filtering configuration could look like this:
+
+```bash
+# Allow loopback traffic
+sudo iptables -A INPUT -i lo -j ACCEPT
+
+# Allow established and related connections
+sudo iptables -A INPUT -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT
+
+# Allow SSH
+sudo iptables -A INPUT -p tcp --dport 22 -m conntrack --ctstate NEW -j ACCEPT
+
+# Allow HTTP and HTTPS
+sudo iptables -A INPUT -p tcp -m multiport --dports 80,443 -m conntrack --ctstate NEW -j ACCEPT
+
+# Set default policies
+sudo iptables -P INPUT DROP
+sudo iptables -P FORWARD DROP
+sudo iptables -P OUTPUT ACCEPT
+```
+
+The rules should be added before changing the default `INPUT` policy.
+
+This is only a basic example. Production systems may also need ICMP rules, IPv6 rules, service-specific access, monitoring, and additional security policies.
+
+#### Deleting and Modifying Rules
+
+To delete a specific rule by its exact specification:
+
+```bash
+sudo iptables -D INPUT -p tcp --dport 80 -j ACCEPT
+```
+
+To delete a rule using its line number:
+
+```bash
+sudo iptables -D INPUT 2
+```
+
+To remove all rules from the `INPUT` chain:
+
+```bash
+sudo iptables -F INPUT
+```
+
+To flush all rules from the default `filter` table:
+
+```bash
+sudo iptables -F
+```
+
+To delete all user-defined chains:
+
+```bash
+sudo iptables -X
+```
+
+**Warning:** Flushing rules can remove important security protections. It does not automatically change the default policies.
+
+Always inspect the configuration before removing rules.
+
+#### Understanding NAT with iptables
+
+Network Address Translation changes packet addresses or ports as traffic passes through the system.
+
+The `nat` table is commonly used for source NAT, destination NAT, and port forwarding.
+
+**Source NAT (SNAT):**
+
+SNAT changes the source IP address of outgoing packets to a specified address.
+
+```bash
+sudo iptables -t nat -A POSTROUTING -o eth0 -j SNAT --to-source 203.0.113.10
+```
+
+**Masquerading:**
+
+Masquerading is a form of source NAT that automatically uses the outgoing interface's address.
+
+```bash
+sudo iptables -t nat -A POSTROUTING -o eth0 -j MASQUERADE
+```
+
+It is commonly used when the external IP address is dynamic.
+
+**Destination NAT (DNAT):**
+
+DNAT changes the destination address of incoming packets.
+
+For example, redirect incoming TCP traffic on port `8080` to an internal server:
+
+```bash
+sudo iptables -t nat -A PREROUTING -p tcp --dport 8080 -j DNAT --to-destination 192.168.1.10:80
+```
+
+To allow the forwarded traffic:
+
+```bash
+sudo iptables -A FORWARD -p tcp -d 192.168.1.10 --dport 80 -m conntrack --ctstate NEW,ESTABLISHED,RELATED -j ACCEPT
+```
+
+The return traffic must also be permitted. A suitable established-connection rule is commonly used:
+
+```bash
+sudo iptables -A FORWARD -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT
+```
+
+The system must also have IP forwarding enabled.
+
+#### Saving and Restoring iptables Rules
+
+Traditional `iptables` rules are generally stored in kernel memory and may disappear after a reboot.
+
+To save the current IPv4 rules to a file:
+
+```bash
+sudo iptables-save > /etc/iptables/rules.v4
+```
+
+To restore rules from a file:
+
+```bash
+sudo iptables-restore < /etc/iptables/rules.v4
+```
+
+The exact persistence method depends on the distribution.
+
+On Debian-based systems, the `iptables-persistent` package can help load saved rules automatically:
+
+```bash
+sudo apt install iptables-persistent
+```
+
+On other distributions, administrators may use systemd services or distribution-specific firewall management tools.
+
+IPv6 rules are managed separately using `ip6tables` in traditional environments.
+
+**Note:** Modern `iptables` installations may use the `iptables-nft` compatibility backend. The commands can look like traditional iptables commands while the rules are implemented through the nftables infrastructure.
 
 ### Understanding nftables
 
+`nftables` is the modern Linux packet-filtering framework designed to replace the traditional iptables, ip6tables, arptables, and ebtables rule-management interfaces.
+
+It provides a unified framework for managing IPv4, IPv6, and other supported protocol families.
+
+The primary command-line utility is:
+
+```bash
+nft
+```
+
+Unlike traditional iptables, nftables provides a more flexible rule language, improved rule management, and a unified approach to packet filtering.
+
+#### Understanding nftables Architecture
+
+The nftables architecture consists of several components:
+
+1. **Tables:** Organize firewall rules.
+2. **Chains:** Define where packets are processed.
+3. **Rules:** Contain packet-matching conditions and actions.
+4. **Sets:** Store collections of values that can be matched efficiently.
+5. **Maps:** Associate keys with values.
+6. **Expressions:** Define conditions and operations performed on packets.
+
+A table can contain multiple chains, and each chain can contain multiple rules.
+
+#### Understanding nftables Families
+
+Nftables supports several address families:
+
+| Family | Description |
+|---|---|
+| `ip` | IPv4 packet filtering. |
+| `ip6` | IPv6 packet filtering. |
+| `inet` | Combined IPv4 and IPv6 filtering. |
+| `arp` | ARP packet filtering. |
+| `bridge` | Ethernet bridge packet filtering. |
+| `netdev` | Filtering at the network device ingress or egress path. |
+
+The `inet` family is particularly useful because it allows IPv4 and IPv6 rules to be managed together.
+
+#### Understanding nftables Chains
+
+Nftables supports different chain types.
+
+Common base chain types include:
+
+| Chain Type | Description |
+|---|---|
+| `filter` | Filters packets. |
+| `nat` | Performs network address translation. |
+| `route` | Allows routing-related processing for locally generated packets. |
+
+Base chains are attached to Netfilter hooks.
+
+For example:
+
+```bash
+table inet filter {
+    chain input {
+        type filter hook input priority 0;
+        policy drop;
+    }
+}
+```
+
+This creates an `inet` table with an input chain attached to the `INPUT` hook.
+
+The chain uses a default policy of `drop`.
+
+#### Inspecting nftables Rules
+
+To display the complete ruleset:
+
+```bash
+sudo nft list ruleset
+```
+
+To list all tables:
+
+```bash
+sudo nft list tables
+```
+
+To list chains in a table:
+
+```bash
+sudo nft list chains
+```
+
+To display a specific table:
+
+```bash
+sudo nft list table inet filter
+```
+
+To inspect rules with handles:
+
+```bash
+sudo nft -a list ruleset
+```
+
+Handles are identifiers that can be used when deleting specific rules.
+
+#### Creating an nftables Table and Chain
+
+Create an IPv4 and IPv6 table:
+
+```bash
+sudo nft add table inet filter
+```
+
+Create an input chain:
+
+```bash
+sudo nft add chain inet filter input '{ type filter hook input priority 0; policy drop; }'
+```
+
+Create an output chain:
+
+```bash
+sudo nft add chain inet filter output '{ type filter hook output priority 0; policy accept; }'
+```
+
+Create a forwarding chain:
+
+```bash
+sudo nft add chain inet filter forward '{ type filter hook forward priority 0; policy drop; }'
+```
+
+These commands create the basic firewall structure.
+
+A chain created without a hook is a regular chain. It can be reached from another chain through a jump or goto statement, but it does not independently process packets at a Netfilter hook.
+
+#### Adding nftables Rules
+
+**Allowing loopback traffic:**
+
+```bash
+sudo nft add rule inet filter input iifname "lo" accept
+```
+
+**Allowing established and related connections:**
+
+```bash
+sudo nft add rule inet filter input ct state established,related accept
+```
+
+**Allowing SSH connections:**
+
+```bash
+sudo nft add rule inet filter input tcp dport 22 ct state new accept
+```
+
+**Allowing HTTP and HTTPS:**
+
+```bash
+sudo nft add rule inet filter input tcp dport '{ 80, 443 }' accept
+```
+
+**Allowing ICMP traffic:**
+
+```bash
+sudo nft add rule inet filter input ip protocol icmp accept
+```
+
+**Allowing IPv6 ICMP traffic:**
+
+```bash
+sudo nft add rule inet filter input meta l4proto ipv6-icmp accept
+```
+
+IPv6 ICMP is important for functions such as Neighbor Discovery and Path MTU Discovery. Avoid blocking it indiscriminately.
+
+**Blocking traffic from a specific IPv4 address:**
+
+```bash
+sudo nft add rule inet filter input ip saddr 192.168.1.200 drop
+```
+
+**Allowing traffic on a specific interface:**
+
+```bash
+sudo nft add rule inet filter input iifname "eth0" tcp dport 22 accept
+```
+
+#### Understanding nftables Rule Ordering
+
+Nftables evaluates rules in order.
+
+When a rule matches and contains a verdict such as `accept` or `drop`, packet processing is affected according to that verdict.
+
+For example:
+
+```bash
+sudo nft add rule inet filter input ip saddr 192.168.1.200 drop
+sudo nft add rule inet filter input tcp dport 22 accept
+```
+
+The first rule drops packets from the specified address before they can reach the SSH acceptance rule.
+
+This is why rule order is important when designing firewall policies.
+
+#### Managing nftables Rules
+
+To insert a rule at the beginning of a chain:
+
+```bash
+sudo nft insert rule inet filter input tcp dport 443 accept
+```
+
+To delete a rule using its handle:
+
+```bash
+sudo nft -a list chain inet filter input
+```
+
+Then:
+
+```bash
+sudo nft delete rule inet filter input handle 5
+```
+
+Replace `5` with the actual handle displayed on your system.
+
+To flush all rules from a chain:
+
+```bash
+sudo nft flush chain inet filter input
+```
+
+To delete a chain:
+
+```bash
+sudo nft delete chain inet filter input
+```
+
+To delete a table:
+
+```bash
+sudo nft delete table inet filter
+```
+
+Deleting a table removes its chains, sets, maps, and rules.
+
+#### Creating a Basic nftables Firewall
+
+The following is an example of a basic firewall configuration for a system that accepts SSH, HTTP, and HTTPS connections.
+
+```nft
+#!/usr/sbin/nft -f
+
+flush ruleset
+
+table inet filter {
+
+    chain input {
+        type filter hook input priority 0;
+        policy drop;
+
+        # Allow loopback traffic
+        iifname "lo" accept
+
+        # Allow established and related connections
+        ct state established,related accept
+
+        # Drop invalid packets
+        ct state invalid drop
+
+        # Allow SSH
+        tcp dport 22 ct state new accept
+
+        # Allow HTTP and HTTPS
+        tcp dport { 80, 443 } accept
+
+        # Allow essential ICMP and ICMPv6 traffic
+        ip protocol icmp accept
+        meta l4proto ipv6-icmp accept
+    }
+
+    chain forward {
+        type filter hook forward priority 0;
+        policy drop;
+    }
+
+    chain output {
+        type filter hook output priority 0;
+        policy accept;
+    }
+}
+```
+
+Save the configuration as:
+
+```text
+/etc/nftables.conf
+```
+
+Check the syntax before applying it:
+
+```bash
+sudo nft -c -f /etc/nftables.conf
+```
+
+Load the configuration:
+
+```bash
+sudo nft -f /etc/nftables.conf
+```
+
+Enable the nftables service if provided by your distribution:
+
+```bash
+sudo systemctl enable --now nftables
+```
+
+Service names and configuration paths can vary between distributions.
+
+**Important:** The example uses `flush ruleset`, which removes the existing nftables ruleset before loading the new configuration. Do not apply it blindly on a production system or a remote machine. Review existing rules and prepare a recovery plan first.
+
+#### Understanding nftables Sets
+
+Sets allow multiple values to be grouped together and referenced by firewall rules.
+
+For example, create a set of trusted IPv4 addresses:
+
+```bash
+sudo nft add set inet filter trusted_hosts '{ type ipv4_addr; }'
+```
+
+Add addresses to the set:
+
+```bash
+sudo nft add element inet filter trusted_hosts '{ 192.168.1.10, 192.168.1.20 }'
+```
+
+Allow traffic from addresses in the set:
+
+```bash
+sudo nft add rule inet filter input ip saddr @trusted_hosts accept
+```
+
+Sets are useful when managing large numbers of addresses or ports.
+
+#### Understanding nftables NAT
+
+Nftables supports source NAT and destination NAT.
+
+A basic NAT table can be created as follows:
+
+```bash
+sudo nft add table ip nat
+```
+
+Create a postrouting chain:
+
+```bash
+sudo nft add chain ip nat postrouting '{ type nat hook postrouting priority 100; policy accept; }'
+```
+
+Configure masquerading on an external interface:
+
+```bash
+sudo nft add rule ip nat postrouting oifname "eth0" masquerade
+```
+
+For destination NAT, create a prerouting chain:
+
+```bash
+sudo nft add chain ip nat prerouting '{ type nat hook prerouting priority -100; policy accept; }'
+```
+
+Redirect incoming TCP traffic on port `8080` to an internal server:
+
+```bash
+sudo nft add rule ip nat prerouting tcp dport 8080 dnat to 192.168.1.10:80
+```
+
+Forwarding rules and IP forwarding must also be configured when traffic is routed to another machine.
+
+#### Saving and Restoring nftables Rules
+
+Nftables configurations can be stored in text files.
+
+To save the current ruleset:
+
+```bash
+sudo nft list ruleset > /etc/nftables.conf
+```
+
+To restore the rules:
+
+```bash
+sudo nft -f /etc/nftables.conf
+```
+
+To validate a configuration without applying it:
+
+```bash
+sudo nft -c -f /etc/nftables.conf
+```
+
+Using a configuration file makes firewall rules easier to review, version-control, and maintain.
+
 ### Managing Firewall Rules
 
+Firewall rules define which network packets are accepted, rejected, dropped, or modified.
+
+A well-designed firewall should follow the principle of **least privilege**: allow only the network traffic required for the system to operate.
+
+#### Understanding Firewall Rule Components
+
+A firewall rule commonly contains several components:
+
+| Component | Description |
+|---|---|
+| Source Address | Identifies where the packet originates. |
+| Destination Address | Identifies the intended destination. |
+| Protocol | Specifies TCP, UDP, ICMP, or another protocol. |
+| Source Port | Identifies the source transport port. |
+| Destination Port | Identifies the destination service port. |
+| Interface | Specifies the network interface. |
+| Connection State | Matches connection-tracking states. |
+| Action | Defines how matching traffic is handled. |
+
+For example, a rule allowing SSH from a trusted network might specify:
+
+- Source network: `192.168.1.0/24`
+- Protocol: TCP
+- Destination port: `22`
+- Action: ACCEPT
+
+#### Understanding ACCEPT, DROP, and REJECT
+
+Firewall rules commonly use three actions:
+
+| Action | Description |
+|---|---|
+| ACCEPT | Allows the matching packet to continue through processing. |
+| DROP | Silently discards the matching packet. |
+| REJECT | Discards the packet and returns an error response when supported. |
+
+Use `DROP` when packets should be silently discarded.
+
+Use `REJECT` when an explicit response is useful for clients or troubleshooting.
+
+The exact behavior of a reject response depends on the protocol and the configured reject type.
+
+#### Understanding Inbound, Outbound, and Forwarded Traffic
+
+Firewall policies generally control three traffic directions.
+
+**Inbound traffic:**
+
+Traffic entering the local system and destined for one of its services.
+
+Examples:
+
+- SSH connections.
+- HTTP requests.
+- HTTPS requests.
+- DNS queries to a local DNS server.
+
+**Outbound traffic:**
+
+Traffic generated by local applications and sent to other systems.
+
+Examples:
+
+- Web browsing.
+- Package downloads.
+- DNS queries.
+- Remote API requests.
+
+**Forwarded traffic:**
+
+Traffic passing through the Linux machine from one network to another.
+
+Examples:
+
+- A Linux router connecting two networks.
+- A gateway providing Internet access to an internal network.
+- A machine forwarding traffic to an internal web server.
+
+These traffic categories are associated with the Netfilter `INPUT`, `OUTPUT`, and `FORWARD` hooks.
+
+#### Allowing Access to Specific Services
+
+A firewall should expose only the services that are required.
+
+For example, a web server might need:
+
+| Service | Protocol | Port |
+|---|---|---|
+| SSH | TCP | 22 |
+| HTTP | TCP | 80 |
+| HTTPS | TCP | 443 |
+
+A database server should generally restrict access to its database port rather than exposing it to every network.
+
+For example, MySQL commonly uses TCP port `3306`.
+
+A rule allowing access only from a trusted subnet is safer than allowing access from every source.
+
+#### Restricting Access by Source Network
+
+Source-based filtering limits which systems can connect to a service.
+
+For example, allow SSH only from a trusted network:
+
+```bash
+sudo iptables -A INPUT -p tcp -s 192.168.1.0/24 --dport 22 -j ACCEPT
+```
+
+The equivalent nftables rule is:
+
+```bash
+sudo nft add rule inet filter input ip saddr 192.168.1.0/24 tcp dport 22 accept
+```
+
+This approach reduces the number of systems that can attempt to access administrative services.
+
+#### Managing Port Ranges and Protocols
+
+Firewall rules can match individual ports or ranges.
+
+For example, with iptables:
+
+```bash
+sudo iptables -A INPUT -p tcp --dport 10000:10100 -j ACCEPT
+```
+
+With nftables:
+
+```bash
+sudo nft add rule inet filter input tcp dport 10000-10100 accept
+```
+
+TCP and UDP use separate port namespaces.
+
+If an application requires both protocols, create rules for both where appropriate.
+
+For example:
+
+```bash
+sudo iptables -A INPUT -p udp --dport 53 -j ACCEPT
+sudo iptables -A INPUT -p tcp --dport 53 -j ACCEPT
+```
+
+DNS commonly uses UDP, but TCP is also required in several situations.
+
+#### Understanding IPv6 Firewall Rules
+
+IPv6 requires its own firewall consideration.
+
+Blocking IPv4 traffic does not automatically protect IPv6 traffic.
+
+A firewall must account for both protocol families.
+
+The `ip6tables` utility manages traditional IPv6 firewall rules:
+
+```bash
+sudo ip6tables -L -n -v
+```
+
+Nftables can manage IPv4 and IPv6 together through the `inet` family:
+
+```bash
+sudo nft list table inet filter
+```
+
+Do not block essential ICMPv6 traffic indiscriminately. IPv6 relies on ICMPv6 for Neighbor Discovery, Router Advertisements, and Path MTU Discovery.
+
+#### Understanding Logging and Monitoring
+
+Logging helps administrators understand which packets are being dropped or rejected.
+
+With iptables, a logging rule can be added before a drop rule:
+
+```bash
+sudo iptables -A INPUT -p tcp --dport 23 -j LOG --log-prefix "BLOCKED-TELNET: "
+sudo iptables -A INPUT -p tcp --dport 23 -j DROP
+```
+
+With nftables:
+
+```bash
+sudo nft add rule inet filter input tcp dport 23 log prefix "BLOCKED-TELNET: " drop
+```
+
+Firewall messages may appear in the kernel journal or system logs, depending on the logging configuration.
+
+Inspect kernel messages:
+
+```bash
+sudo journalctl -k
+```
+
+Follow kernel messages in real time:
+
+```bash
+sudo journalctl -kf
+```
+
+Avoid excessive logging because high-volume firewall logs can consume disk space and affect system performance.
+
+#### Understanding Firewall Persistence
+
+Firewall rules should survive system reboots when persistent protection is required.
+
+The persistence method depends on the firewall tool and distribution.
+
+Common approaches include:
+
+- Saving and restoring iptables rules.
+- Using the `nftables` configuration file and service.
+- Managing rules through UFW.
+- Managing zones and services through firewalld.
+
+Avoid managing the same firewall rules independently through multiple tools.
+
+For example, manually changing nftables rules while a firewall manager is also controlling the ruleset can create unexpected behavior.
+
 ### Understanding UFW and firewalld
+
+`UFW` and `firewalld` are firewall management tools that simplify firewall configuration.
+
+Instead of requiring administrators to write every low-level Netfilter rule manually, they provide higher-level interfaces for managing access policies.
+
+Both tools ultimately configure Linux packet-filtering functionality, but they use different management models.
+
+#### Understanding UFW
+
+**Uncomplicated Firewall (UFW)** is a user-friendly firewall management utility commonly used on Ubuntu and other Debian-based systems.
+
+It provides a simple command-line interface for managing firewall policies.
+
+UFW is designed to make common firewall operations easier without requiring administrators to work directly with complex iptables or nftables rules.
+
+#### Installing UFW
+
+On Debian-based distributions:
+
+```bash
+sudo apt update
+sudo apt install ufw
+```
+
+On distributions that provide UFW through other package managers, installation commands may differ.
+
+Check the installed version:
+
+```bash
+sudo ufw version
+```
+
+#### Checking UFW Status
+
+To display the current firewall status:
+
+```bash
+sudo ufw status
+```
+
+To display detailed information:
+
+```bash
+sudo ufw status verbose
+```
+
+To display numbered rules:
+
+```bash
+sudo ufw status numbered
+```
+
+#### Enabling and Disabling UFW
+
+Enable UFW:
+
+```bash
+sudo ufw enable
+```
+
+Disable UFW:
+
+```bash
+sudo ufw disable
+```
+
+Check whether UFW is active:
+
+```bash
+sudo ufw status
+```
+
+**Important:** Before enabling UFW on a remote server, allow SSH access using the correct port and source restrictions. Otherwise, you may lose remote access.
+
+#### Configuring Default Policies
+
+UFW allows administrators to define default policies for incoming, outgoing, and routed traffic.
+
+To deny incoming connections by default:
+
+```bash
+sudo ufw default deny incoming
+```
+
+To allow outgoing connections:
+
+```bash
+sudo ufw default allow outgoing
+```
+
+To deny forwarded traffic by default:
+
+```bash
+sudo ufw default deny routed
+```
+
+These policies provide a baseline firewall configuration.
+
+#### Allowing and Denying Services
+
+Allow SSH:
+
+```bash
+sudo ufw allow ssh
+```
+
+Allow HTTP:
+
+```bash
+sudo ufw allow http
+```
+
+Allow HTTPS:
+
+```bash
+sudo ufw allow https
+```
+
+Allow a specific port:
+
+```bash
+sudo ufw allow 8080/tcp
+```
+
+Allow UDP traffic on port `1194`:
+
+```bash
+sudo ufw allow 1194/udp
+```
+
+Deny traffic on port `23`:
+
+```bash
+sudo ufw deny 23/tcp
+```
+
+UFW can use service names defined in its application profiles.
+
+To list available application profiles:
+
+```bash
+sudo ufw app list
+```
+
+To inspect a profile:
+
+```bash
+sudo ufw app info OpenSSH
+```
+
+#### Restricting Access by IP Address
+
+Allow SSH connections only from a specific address:
+
+```bash
+sudo ufw allow from 192.168.1.100 to any port 22 proto tcp
+```
+
+Allow access from an entire subnet:
+
+```bash
+sudo ufw allow from 192.168.1.0/24 to any port 22 proto tcp
+```
+
+Deny traffic from a specific address:
+
+```bash
+sudo ufw deny from 192.168.1.200
+```
+
+These rules are useful for restricting administrative access to trusted systems.
+
+#### Managing UFW Rules
+
+Delete a rule using its exact specification:
+
+```bash
+sudo ufw delete allow 8080/tcp
+```
+
+Alternatively, list numbered rules:
+
+```bash
+sudo ufw status numbered
+```
+
+Delete a rule by its displayed number:
+
+```bash
+sudo ufw delete 2
+```
+
+Replace `2` with the actual rule number.
+
+Reset UFW to its default state:
+
+```bash
+sudo ufw reset
+```
+
+**Warning:** Resetting UFW removes its configured rules and returns it to an inactive default configuration. Review the consequences before using this command on a production system.
+
+#### Configuring UFW Application Profiles
+
+UFW application profiles describe commonly used services and their required ports.
+
+Profiles are commonly stored under:
+
+```text
+/etc/ufw/applications.d/
+```
+
+An example profile might look like:
+
+```ini
+[RootBound-Web]
+title=RootBound Web Server
+description=Web application access
+ports=80,443/tcp
+```
+
+After creating or modifying a profile, refresh the application definitions:
+
+```bash
+sudo ufw app update RootBound-Web
+```
+
+Then allow the application:
+
+```bash
+sudo ufw allow RootBound-Web
+```
+
+The profile name must match the section name in the configuration file.
+
+#### Understanding firewalld
+
+**firewalld** is a dynamic firewall management service commonly used on Fedora, Red Hat Enterprise Linux, Rocky Linux, AlmaLinux, and related distributions.
+
+It provides a higher-level way to manage firewall policies using zones, services, ports, and runtime or permanent configurations.
+
+Unlike a simple list of independent firewall rules, firewalld organizes network interfaces and source addresses into security zones.
+
+#### Understanding firewalld Zones
+
+A **zone** represents a predefined level of trust for network connections.
+
+Each zone contains rules that determine which network traffic is permitted.
+
+Common firewalld zones include:
+
+| Zone | Description |
+|---|---|
+| `drop` | Drops incoming packets without sending a response. |
+| `block` | Rejects incoming connections with an appropriate error response. |
+| `public` | Intended for untrusted public networks. |
+| `external` | Intended for external networks, commonly with NAT. |
+| `dmz` | Intended for systems located in a demilitarized zone. |
+| `work` | Intended for work networks. |
+| `home` | Intended for trusted home networks. |
+| `internal` | Intended for internal networks. |
+| `trusted` | Allows all network connections. |
+
+The `trusted` zone should be used carefully because it permits all traffic.
+
+#### Checking firewalld Status
+
+Check whether firewalld is running:
+
+```bash
+sudo systemctl status firewalld
+```
+
+Display the firewall state:
+
+```bash
+sudo firewall-cmd --state
+```
+
+List available zones:
+
+```bash
+sudo firewall-cmd --get-zones
+```
+
+Display the active zones:
+
+```bash
+sudo firewall-cmd --get-active-zones
+```
+
+Display the default zone:
+
+```bash
+sudo firewall-cmd --get-default-zone
+```
+
+#### Inspecting Zone Configuration
+
+Display the configuration of the public zone:
+
+```bash
+sudo firewall-cmd --zone=public --list-all
+```
+
+List all configured services in the public zone:
+
+```bash
+sudo firewall-cmd --zone=public --list-services
+```
+
+List allowed ports:
+
+```bash
+sudo firewall-cmd --zone=public --list-ports
+```
+
+List all zone configurations:
+
+```bash
+sudo firewall-cmd --list-all-zones
+```
+
+#### Understanding Runtime and Permanent Rules
+
+Firewalld supports two main configuration modes.
+
+**Runtime configuration:**
+
+Changes are applied immediately but are not necessarily preserved after a reload or reboot.
+
+**Permanent configuration:**
+
+Changes are stored in the permanent configuration and remain available after a reload or restart.
+
+For example, add HTTP to the public zone at runtime:
+
+```bash
+sudo firewall-cmd --zone=public --add-service=http
+```
+
+Add HTTP permanently:
+
+```bash
+sudo firewall-cmd --zone=public --add-service=http --permanent
+```
+
+Apply permanent changes by reloading firewalld:
+
+```bash
+sudo firewall-cmd --reload
+```
+
+A reload replaces the runtime configuration with the permanent configuration. Runtime-only changes that were not saved permanently may be lost.
+
+#### Allowing and Removing Services
+
+Allow SSH permanently:
+
+```bash
+sudo firewall-cmd --zone=public --add-service=ssh --permanent
+```
+
+Allow HTTPS permanently:
+
+```bash
+sudo firewall-cmd --zone=public --add-service=https --permanent
+```
+
+Remove HTTP from the public zone:
+
+```bash
+sudo firewall-cmd --zone=public --remove-service=http --permanent
+```
+
+Reload the configuration:
+
+```bash
+sudo firewall-cmd --reload
+```
+
+#### Managing Ports with firewalld
+
+Allow TCP port `8080` permanently:
+
+```bash
+sudo firewall-cmd --zone=public --add-port=8080/tcp --permanent
+```
+
+Allow UDP port `1194`:
+
+```bash
+sudo firewall-cmd --zone=public --add-port=1194/udp --permanent
+```
+
+Remove TCP port `8080`:
+
+```bash
+sudo firewall-cmd --zone=public --remove-port=8080/tcp --permanent
+```
+
+Reload firewalld after changing permanent rules:
+
+```bash
+sudo firewall-cmd --reload
+```
+
+#### Assigning Interfaces to Zones
+
+A network interface can be associated with a specific zone.
+
+Display the zone assigned to an interface:
+
+```bash
+sudo firewall-cmd --get-zone-of-interface=eth0
+```
+
+Assign an interface to the public zone at runtime:
+
+```bash
+sudo firewall-cmd --zone=public --change-interface=eth0
+```
+
+Assign it permanently:
+
+```bash
+sudo firewall-cmd --zone=public --change-interface=eth0 --permanent
+```
+
+The exact interface and zone names must match the system configuration.
+
+Be careful when changing zones on an interface used for remote administration.
+
+#### Managing Sources and Rich Rules
+
+Firewalld can assign traffic from specific source addresses or networks to zones.
+
+For example:
+
+```bash
+sudo firewall-cmd --zone=trusted --add-source=192.168.1.0/24 --permanent
+```
+
+This assigns traffic from the specified subnet to the trusted zone.
+
+Firewalld also supports **rich rules**, which provide more detailed filtering conditions.
+
+For example, allow SSH only from a specific source address:
+
+```bash
+sudo firewall-cmd --zone=public \
+  --add-rich-rule='rule family="ipv4" source address="192.168.1.100" service name="ssh" accept' \
+  --permanent
+```
+
+Reload the configuration:
+
+```bash
+sudo firewall-cmd --reload
+```
+
+Rich rules can specify source addresses, destinations, services, ports, protocols, logging, and actions.
+
+#### Understanding NAT with firewalld
+
+Firewalld supports masquerading and other NAT-related configurations.
+
+Enable masquerading in the external zone:
+
+```bash
+sudo firewall-cmd --zone=external --add-masquerade --permanent
+```
+
+Reload the configuration:
+
+```bash
+sudo firewall-cmd --reload
+```
+
+Check whether masquerading is enabled:
+
+```bash
+sudo firewall-cmd --zone=external --query-masquerade
+```
+
+Masquerading is commonly used when a Linux machine acts as a gateway for an internal network.
+
+IP forwarding and appropriate forwarding policies must also be configured.
+
+#### Comparing UFW and firewalld
+
+Both UFW and firewalld simplify firewall management, but they have different approaches.
+
+| Feature | UFW | firewalld |
+|---|---|---|
+| Primary Design | Simple firewall management | Dynamic zone-based management |
+| Common Distributions | Ubuntu and Debian-based systems | Fedora and RHEL-based systems |
+| Configuration Model | Allow and deny rules | Zones, services, ports, and rich rules |
+| Runtime Changes | Applied immediately | Applied immediately |
+| Permanent Configuration | Managed through UFW configuration | Explicit permanent configuration |
+| Interface Management | Less focused on zones | Supports zone-based interface assignment |
+| Advanced Rules | Supports application profiles and rule files | Supports rich rules and policies |
+| Main Command | `ufw` | `firewall-cmd` |
+
+Choose the tool that fits the distribution and administrative environment.
+
+Avoid using multiple firewall managers to control the same ruleset simultaneously unless their interaction is explicitly understood.
+
+#### Firewall Management Best Practices
+
+Following these practices helps maintain a secure and reliable Linux firewall:
+
+1. Apply the principle of least privilege.
+2. Allow only the ports and services required by the system.
+3. Restrict administrative services such as SSH to trusted networks whenever possible.
+4. Configure both IPv4 and IPv6 firewall policies.
+5. Allow established and related traffic when using stateful filtering.
+6. Keep firewall rules organized and documented.
+7. Review existing rules before making changes.
+8. Save and test persistent configurations.
+9. Monitor firewall logs without generating excessive log traffic.
+10. Avoid changing firewall policies remotely without a recovery plan.
+11. Test new rules in a controlled environment before deploying them.
+12. Avoid managing the same rules independently through multiple firewall tools.
+
+#### Summary
+
+| Tool or Concept | Purpose |
+|---|---|
+| Netfilter | Linux kernel framework for packet filtering and network processing. |
+| iptables | Traditional command-line interface for Netfilter rules. |
+| nftables | Modern unified Linux packet-filtering framework. |
+| UFW | Simplified firewall management utility. |
+| firewalld | Dynamic firewall manager based on zones and services. |
+| `INPUT` | Processes traffic destined for the local system. |
+| `OUTPUT` | Processes traffic generated by the local system. |
+| `FORWARD` | Processes traffic routed through the system. |
+| `ACCEPT` | Allows matching packets. |
+| `DROP` | Silently discards matching packets. |
+| `REJECT` | Discards packets and returns an error response when supported. |
+| NAT | Translates source or destination addresses and ports. |
+| Connection Tracking | Maintains information about network connections. |
+
+#### Additional Resources
+
+- [Netfilter Project](https://www.netfilter.org/)
+- [nftables Documentation](https://wiki.nftables.org/)
+- [nftables Manual](https://manpages.debian.org/nftables/nft.8.en.html)
+- [iptables Manual](https://man7.org/linux/man-pages/man8/iptables.8.html)
+- [UFW Documentation](https://manpages.ubuntu.com/manpages/latest/en/man8/ufw.8.html)
+- [firewalld Documentation](https://firewalld.org/documentation/)
+- [Linux Kernel Networking Documentation](https://docs.kernel.org/networking/)
 
 ---
 
