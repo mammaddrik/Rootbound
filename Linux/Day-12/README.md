@@ -526,10 +526,68 @@
       - [Additional Resources](#additional-resources-7)
   - [SSH and Remote Access](#ssh-and-remote-access)
     - [Understanding SSH](#understanding-ssh)
+      - [Understanding SSH Architecture](#understanding-ssh-architecture)
+      - [Understanding SSH Versions](#understanding-ssh-versions)
+      - [Understanding OpenSSH Components](#understanding-openssh-components)
+      - [Understanding the SSH Connection Process](#understanding-the-ssh-connection-process)
+      - [Understanding SSH Encryption](#understanding-ssh-encryption)
+      - [Understanding the SSH Default Port](#understanding-the-ssh-default-port)
+      - [Installing OpenSSH](#installing-openssh)
+      - [Understanding SSH Host Keys](#understanding-ssh-host-keys)
     - [Connecting to Remote Systems](#connecting-to-remote-systems)
+      - [Understanding the SSH Command Syntax](#understanding-the-ssh-command-syntax)
+      - [Connecting to a Remote Server](#connecting-to-a-remote-server)
+      - [Connecting to a Different SSH Port](#connecting-to-a-different-ssh-port)
+      - [Connecting with a Specific Private Key](#connecting-with-a-specific-private-key)
+      - [Executing Commands on Remote Systems](#executing-commands-on-remote-systems)
+      - [Understanding SSH Configuration Options](#understanding-ssh-configuration-options)
+      - [Using SSH Verbose Mode](#using-ssh-verbose-mode)
+      - [Using SSH Configuration Files](#using-ssh-configuration-files)
+      - [Using Multiple SSH Host Configurations](#using-multiple-ssh-host-configurations)
+      - [Connecting Through a Jump Host](#connecting-through-a-jump-host)
+      - [Understanding SSH Port Forwarding](#understanding-ssh-port-forwarding)
+      - [Keeping SSH Sessions Alive](#keeping-ssh-sessions-alive)
     - [Managing SSH Keys](#managing-ssh-keys)
+      - [Understanding Public-Key Authentication](#understanding-public-key-authentication)
+      - [Understanding SSH Key Algorithms](#understanding-ssh-key-algorithms)
+      - [Generating an SSH Key Pair](#generating-an-ssh-key-pair)
+      - [Generating an RSA Key Pair](#generating-an-rsa-key-pair)
+      - [Understanding SSH Key Files](#understanding-ssh-key-files)
+      - [Understanding SSH File Permissions](#understanding-ssh-file-permissions)
+      - [Installing a Public Key on a Remote Server](#installing-a-public-key-on-a-remote-server)
+      - [Testing Public-Key Authentication](#testing-public-key-authentication)
+      - [Understanding ssh-agent](#understanding-ssh-agent)
+      - [Understanding SSH Host Key Verification](#understanding-ssh-host-key-verification)
     - [Configuring the SSH Server](#configuring-the-ssh-server)
+      - [Understanding the SSH Server Service](#understanding-the-ssh-server-service)
+      - [Understanding the SSH Server Configuration File](#understanding-the-ssh-server-configuration-file)
+      - [Changing the SSH Listening Port](#changing-the-ssh-listening-port)
+      - [Configuring the SSH Listening Address](#configuring-the-ssh-listening-address)
+      - [Configuring Public-Key Authentication](#configuring-public-key-authentication)
+      - [Configuring Password Authentication](#configuring-password-authentication)
+      - [Configuring Root Login](#configuring-root-login)
+      - [Limiting Authentication Attempts](#limiting-authentication-attempts)
+      - [Configuring Maximum Sessions](#configuring-maximum-sessions)
+      - [Configuring Idle Session Timeouts](#configuring-idle-session-timeouts)
+      - [Restricting SSH Access to Specific Users](#restricting-ssh-access-to-specific-users)
+      - [Validating SSH Server Configuration](#validating-ssh-server-configuration)
+      - [Applying SSH Server Configuration Changes](#applying-ssh-server-configuration-changes)
+      - [Understanding SSH Server Logs](#understanding-ssh-server-logs)
     - [Securing SSH Connections](#securing-ssh-connections)
+      - [Using Strong Authentication Methods](#using-strong-authentication-methods)
+      - [Disabling Password Authentication](#disabling-password-authentication)
+      - [Disabling Direct Root Login](#disabling-direct-root-login)
+      - [Restricting SSH Access](#restricting-ssh-access)
+      - [Protecting Private Keys](#protecting-private-keys)
+      - [Managing Authorized Keys](#managing-authorized-keys)
+      - [Understanding Brute-Force Attacks](#understanding-brute-force-attacks)
+      - [Using Fail2ban](#using-fail2ban)
+      - [Monitoring SSH Authentication Activity](#monitoring-ssh-authentication-activity)
+      - [Disabling Unnecessary SSH Features](#disabling-unnecessary-ssh-features)
+      - [Keeping OpenSSH Updated](#keeping-openssh-updated)
+      - [Understanding SSH Security Best Practices](#understanding-ssh-security-best-practices)
+      - [Summary](#summary-1)
+      - [Additional Resources](#additional-resources-8)
   - [Network File Transfer](#network-file-transfer)
     - [Transferring Files with SCP](#transferring-files-with-scp)
     - [Transferring Files with SFTP](#transferring-files-with-sftp)
@@ -16545,17 +16603,1685 @@ Following these practices helps maintain a secure and reliable Linux firewall:
 
 ---
 
+
 ## SSH and Remote Access
+
+Secure Shell (SSH) is one of the most important protocols used for remote administration and secure communication in Linux environments.
+
+It allows users and administrators to connect to remote systems, execute commands, transfer files, and manage servers through an encrypted connection.
+
+SSH is widely used in system administration, cloud infrastructure, DevOps, and network management because it provides secure remote access without transmitting sensitive information in plain text.
 
 ### Understanding SSH
 
+**Secure Shell (SSH)** is a cryptographic network protocol designed to provide secure communication between two systems over an insecure network.
+
+It is commonly used to access remote Linux servers through a command-line interface.
+
+SSH encrypts communication between the client and server, protecting transmitted information against eavesdropping and unauthorized modification.
+
+Unlike older protocols such as Telnet, SSH does not transmit authentication credentials and session data in plain text.
+
+#### Understanding SSH Architecture
+
+SSH uses a client-server architecture.
+
+The two main components are:
+
+| Component | Description |
+|---|---|
+| SSH Client | Initiates a secure connection to a remote system. |
+| SSH Server | Accepts SSH connections and provides remote access. |
+
+The SSH client runs on the local machine, while the SSH server runs on the remote machine.
+
+For example:
+
+```text
+Local Machine                         Remote Linux Server
++----------------+                    +------------------+
+|                |                    |                  |
+|   SSH Client   | -----------------> |    SSH Server    |
+|                |   Encrypted        |                  |
+|                |   Connection      |                  |
++----------------+                    +------------------+
+```
+
+The client establishes a connection to the server, authenticates the user, and creates an encrypted session.
+
+#### Understanding SSH Versions
+
+There are two major versions of the SSH protocol:
+
+| Version | Description |
+|---|---|
+| SSH-1 | Original version with known security weaknesses. |
+| SSH-2 | Modern version with stronger security and improved functionality. |
+
+SSH-1 is obsolete and should not be used.
+
+Modern SSH implementations use SSH-2.
+
+The most widely used implementation on Linux is **OpenSSH**, which provides client and server applications along with utilities for key management and secure file transfer.
+
+#### Understanding OpenSSH Components
+
+OpenSSH includes several important commands and services:
+
+| Component | Description |
+|---|---|
+| `ssh` | Connects to remote systems. |
+| `sshd` | SSH server daemon. |
+| `ssh-keygen` | Generates and manages SSH keys. |
+| `ssh-agent` | Stores private keys temporarily for authentication. |
+| `ssh-add` | Adds private keys to the SSH agent. |
+| `ssh-keyscan` | Collects public host keys from remote servers. |
+| `ssh-copy-id` | Installs a public key on a remote account. |
+| `scp` | Transfers files securely over SSH. |
+| `sftp` | Provides interactive file transfer over SSH. |
+| `sftp-server` | Provides the server-side SFTP subsystem. |
+
+Some distributions package these components separately.
+
+#### Understanding the SSH Connection Process
+
+When an SSH client connects to a server, several operations take place.
+
+The general process includes:
+
+1. The client establishes a TCP connection to the SSH server.
+2. The client and server exchange protocol version information.
+3. Both sides negotiate supported cryptographic algorithms.
+4. They perform a key exchange to establish shared session keys.
+5. The client verifies the server's host identity.
+6. The user authenticates using an allowed authentication method.
+7. An encrypted SSH session is established.
+
+SSH uses cryptographic algorithms to protect confidentiality, integrity, and authentication.
+
+#### Understanding SSH Encryption
+
+SSH uses several cryptographic mechanisms:
+
+**1. Key Exchange**
+
+Key exchange establishes shared session keys between the client and server.
+
+Common modern key exchange algorithms include:
+
+- Curve25519-based key exchange.
+- Elliptic Curve Diffie-Hellman (ECDH).
+- Diffie-Hellman groups.
+
+The shared session keys are used to protect the connection.
+
+**2. Encryption**
+
+Encryption protects the confidentiality of transmitted data.
+
+Common modern encryption algorithms include:
+
+- AES-GCM.
+- ChaCha20-Poly1305.
+- AES-CTR in configurations where it is appropriately paired with an integrity mechanism.
+
+**3. Message Authentication and Integrity**
+
+SSH protects data against unauthorized modification.
+
+Modern authenticated encryption algorithms provide integrity protection as part of the encryption process. Other cipher configurations may use separate message authentication codes (MACs).
+
+**4. Digital Signatures**
+
+Digital signatures are used in server authentication and public-key authentication.
+
+Common SSH public-key signature algorithms include:
+
+- Ed25519.
+- ECDSA.
+- RSA with modern signature schemes such as RSA-SHA2.
+
+The algorithms available depend on the OpenSSH version and system configuration.
+
+#### Understanding the SSH Default Port
+
+SSH normally uses TCP port `22`.
+
+To check whether an SSH server is listening:
+
+```bash
+sudo ss -tlnp | grep ':22'
+```
+
+To check whether a remote server accepts SSH connections:
+
+```bash
+nc -zv 192.168.1.100 22
+```
+
+Replace the address with the actual server IP.
+
+The SSH port can be changed through the server configuration, but changing it is not a substitute for strong authentication and firewall protection.
+
+#### Installing OpenSSH
+
+On Debian and Ubuntu:
+
+Install the SSH client:
+
+```bash
+sudo apt install openssh-client
+```
+
+Install the SSH server:
+
+```bash
+sudo apt install openssh-server
+```
+
+On Fedora and RHEL-based distributions:
+
+```bash
+sudo dnf install openssh-clients openssh-server
+```
+
+On Arch Linux:
+
+```bash
+sudo pacman -S openssh
+```
+
+Check the installed client version:
+
+```bash
+ssh -V
+```
+
+Check whether the server service exists:
+
+```bash
+systemctl status ssh
+```
+
+On some distributions, the service is named `sshd` instead:
+
+```bash
+systemctl status sshd
+```
+
+#### Understanding SSH Host Keys
+
+An SSH server uses host keys to prove its identity to connecting clients.
+
+Host keys are different from user authentication keys.
+
+| Key Type | Purpose |
+|---|---|
+| Host Key | Identifies the SSH server to clients. |
+| User Public Key | Used by the server to authenticate a user. |
+| User Private Key | Kept by the user and used to prove possession of the corresponding public key. |
+
+Host keys are commonly stored under:
+
+```text
+/etc/ssh/
+```
+
+Examples include:
+
+```text
+/etc/ssh/ssh_host_ed25519_key
+/etc/ssh/ssh_host_ed25519_key.pub
+/etc/ssh/ssh_host_rsa_key
+/etc/ssh/ssh_host_rsa_key.pub
+```
+
+Private host keys must be protected from unauthorized access.
+
+A client usually stores previously trusted server host keys in:
+
+```text
+~/.ssh/known_hosts
+```
+
+This file helps detect unexpected changes to a server's identity.
+
 ### Connecting to Remote Systems
+
+The `ssh` command provides a simple way to establish secure connections to remote systems.
+
+It allows users to log in, execute remote commands, create tunnels, and manage remote machines.
+
+#### Understanding the SSH Command Syntax
+
+The general syntax is:
+
+```bash
+ssh [options] [user@]hostname
+```
+
+Where:
+
+- `ssh` starts the SSH client.
+- `user` specifies the remote account.
+- `hostname` specifies the remote hostname or IP address.
+- `options` modify connection behavior.
+
+#### Connecting to a Remote Server
+
+To connect using a username and IP address:
+
+```bash
+ssh username@192.168.1.100
+```
+
+To connect using a hostname:
+
+```bash
+ssh username@server.example.com
+```
+
+If the connection is successful, the server may request authentication.
+
+After authentication, the user receives a remote shell.
+
+#### Connecting to a Different SSH Port
+
+If the server uses a non-default port, specify it with `-p`:
+
+```bash
+ssh -p 2222 username@192.168.1.100
+```
+
+The `-p` option specifies the remote TCP port.
+
+#### Connecting with a Specific Private Key
+
+To use a particular private key:
+
+```bash
+ssh -i ~/.ssh/id_ed25519 username@192.168.1.100
+```
+
+This is useful when different servers require different authentication keys.
+
+#### Executing Commands on Remote Systems
+
+SSH can execute commands without opening an interactive shell.
+
+For example:
+
+```bash
+ssh username@192.168.1.100 "uptime"
+```
+
+Display disk usage:
+
+```bash
+ssh username@192.168.1.100 "df -h"
+```
+
+Check running services:
+
+```bash
+ssh username@192.168.1.100 "systemctl --failed"
+```
+
+Run multiple commands:
+
+```bash
+ssh username@192.168.1.100 "hostname && uptime && free -h"
+```
+
+This functionality is useful for remote administration and automation.
+
+#### Understanding SSH Configuration Options
+
+The SSH client supports many useful options.
+
+| Option | Description |
+|---|---|
+| `-p` | Specifies the remote port. |
+| `-i` | Specifies the identity file. |
+| `-v` | Enables verbose connection output. |
+| `-vv` | Enables more detailed debugging output. |
+| `-vvv` | Enables maximum client debugging output. |
+| `-L` | Creates local port forwarding. |
+| `-R` | Creates remote port forwarding. |
+| `-D` | Creates dynamic SOCKS forwarding. |
+| `-N` | Does not execute a remote command. |
+| `-T` | Disables pseudo-terminal allocation. |
+| `-t` | Forces pseudo-terminal allocation. |
+| `-X` | Enables X11 forwarding. |
+| `-J` | Connects through a jump host. |
+| `-o` | Specifies an individual configuration option. |
+
+#### Using SSH Verbose Mode
+
+Verbose mode helps diagnose connection problems.
+
+```bash
+ssh -v username@192.168.1.100
+```
+
+For more detailed output:
+
+```bash
+ssh -vvv username@192.168.1.100
+```
+
+Verbose output can reveal:
+
+- DNS resolution problems.
+- TCP connection failures.
+- Host key verification problems.
+- Authentication failures.
+- Unsupported algorithms.
+- Incorrect SSH configuration.
+
+Avoid sharing verbose logs publicly without reviewing them for usernames, hostnames, addresses, and other sensitive information.
+
+#### Using SSH Configuration Files
+
+SSH allows users to store connection settings in a configuration file.
+
+The user-level configuration file is:
+
+```text
+~/.ssh/config
+```
+
+Create the directory if it does not exist:
+
+```bash
+mkdir -p ~/.ssh
+chmod 700 ~/.ssh
+```
+
+Create or edit the configuration file:
+
+```bash
+nano ~/.ssh/config
+```
+
+Example:
+
+```sshconfig
+Host rootbound-server
+    HostName 192.168.1.100
+    User rootbound
+    Port 2222
+    IdentityFile ~/.ssh/id_ed25519
+```
+
+After saving the configuration, connect using:
+
+```bash
+ssh rootbound-server
+```
+
+SSH automatically reads the matching configuration entry.
+
+#### Using Multiple SSH Host Configurations
+
+You can define multiple servers in the same configuration file.
+
+Example:
+
+```sshconfig
+Host production
+    HostName 203.0.113.10
+    User admin
+    Port 22
+    IdentityFile ~/.ssh/production_key
+
+Host development
+    HostName 192.168.1.50
+    User developer
+    Port 2222
+    IdentityFile ~/.ssh/development_key
+
+Host database
+    HostName db.example.internal
+    User dbadmin
+    IdentityFile ~/.ssh/database_key
+```
+
+Connect to each system using its alias:
+
+```bash
+ssh production
+```
+
+```bash
+ssh development
+```
+
+```bash
+ssh database
+```
+
+This makes managing multiple remote systems easier.
+
+#### Connecting Through a Jump Host
+
+A jump host, also called a bastion host, provides an intermediate connection point to systems that are not directly accessible.
+
+For example:
+
+```text
+Local Machine
+     |
+     v
+Jump Server
+     |
+     v
+Internal Linux Server
+```
+
+Use `-J` to connect through a jump host:
+
+```bash
+ssh -J jumpuser@203.0.113.20 admin@192.168.1.100
+```
+
+You can also configure a jump host in `~/.ssh/config`:
+
+```sshconfig
+Host internal-server
+    HostName 192.168.1.100
+    User admin
+    ProxyJump jumpuser@203.0.113.20
+```
+
+Then connect normally:
+
+```bash
+ssh internal-server
+```
+
+The jump host must be able to reach the internal destination.
+
+#### Understanding SSH Port Forwarding
+
+SSH supports encrypted tunnels that forward network connections between systems.
+
+There are three common forwarding types.
+
+**1. Local Port Forwarding**
+
+Local forwarding makes a remote service available through a port on the local machine.
+
+Example:
+
+```bash
+ssh -L 8080:localhost:80 username@192.168.1.100
+```
+
+This forwards connections to local port `8080` through the SSH connection to port `80` on the remote server.
+
+Open the following address locally:
+
+```text
+http://localhost:8080
+```
+
+The request is forwarded to the remote server's port `80`.
+
+**2. Remote Port Forwarding**
+
+Remote forwarding exposes a local service through a port on the remote machine.
+
+Example:
+
+```bash
+ssh -R 9000:localhost:3000 username@192.168.1.100
+```
+
+This forwards connections to port `9000` on the remote server back to port `3000` on the local machine.
+
+Remote forwarding is useful when a remote system needs access to a service running locally.
+
+By default, remote forwarding commonly listens only on the remote loopback interface. Exposing it on other interfaces requires additional server configuration and should be considered carefully.
+
+**3. Dynamic Port Forwarding**
+
+Dynamic forwarding creates a local SOCKS proxy.
+
+Example:
+
+```bash
+ssh -D 1080 username@192.168.1.100
+```
+
+Applications configured to use the local SOCKS proxy can send traffic through the SSH connection.
+
+A SOCKS5 proxy can be configured using:
+
+```text
+127.0.0.1:1080
+```
+
+#### Keeping SSH Sessions Alive
+
+Long-running SSH sessions can disconnect because of network interruptions or idle timeouts.
+
+The client supports keepalive settings.
+
+For example:
+
+```bash
+ssh -o ServerAliveInterval=60 -o ServerAliveCountMax=3 username@192.168.1.100
+```
+
+These options send periodic messages through the connection and help detect an unresponsive server.
+
+They do not guarantee that every network interruption can be prevented.
+
+For long-running remote tasks, tools such as `tmux` or `screen` can help preserve terminal sessions after disconnection.
 
 ### Managing SSH Keys
 
+SSH supports public-key authentication, which allows users to authenticate without repeatedly entering their account password.
+
+This method uses a cryptographic key pair consisting of:
+
+- A private key.
+- A public key.
+
+The private key remains on the client machine, while the corresponding public key is installed on the remote server.
+
+Public-key authentication is widely used because it supports strong authentication and automation.
+
+#### Understanding Public-Key Authentication
+
+An SSH key pair consists of two mathematically related keys.
+
+| Key | Description |
+|---|---|
+| Private Key | Secret key stored securely on the client. |
+| Public Key | Key shared with the server for authentication. |
+
+During authentication, the client proves that it possesses the private key corresponding to an authorized public key.
+
+The private key is not sent to the server.
+
+The server verifies the client's proof using the public key.
+
+This process allows authentication without transmitting the private key over the network.
+
+#### Understanding SSH Key Algorithms
+
+OpenSSH supports several key algorithms.
+
+| Algorithm | Description |
+|---|---|
+| Ed25519 | Modern elliptic-curve signature algorithm, commonly recommended. |
+| ECDSA | Elliptic-curve digital signature algorithm. |
+| RSA | Widely supported algorithm that can be used with modern signature schemes. |
+| DSA | Obsolete and disabled in modern OpenSSH configurations. |
+
+For most modern systems, Ed25519 is a good default choice.
+
+RSA may be useful when compatibility with older systems is required, but use an adequate key size and modern signature algorithms.
+
+#### Generating an SSH Key Pair
+
+Use `ssh-keygen` to generate a key pair.
+
+Generate an Ed25519 key:
+
+```bash
+ssh-keygen -t ed25519 -C "rootbound@example.com"
+```
+
+The command asks for:
+
+1. The location where the key should be saved.
+2. An optional passphrase to protect the private key.
+
+The default key location is usually:
+
+```text
+~/.ssh/id_ed25519
+```
+
+The corresponding public key is:
+
+```text
+~/.ssh/id_ed25519.pub
+```
+
+A passphrase adds protection if someone obtains access to the private key file.
+
+#### Generating an RSA Key Pair
+
+For systems that require RSA compatibility:
+
+```bash
+ssh-keygen -t rsa -b 4096 -C "rootbound@example.com"
+```
+
+This creates an RSA key pair with a 4096-bit key size.
+
+Modern OpenSSH supports RSA keys with SHA-2 signatures. Avoid relying on the obsolete `ssh-rsa` SHA-1 signature algorithm.
+
+#### Understanding SSH Key Files
+
+After generating a key pair, the `.ssh` directory may contain:
+
+```text
+~/.ssh/
+├── id_ed25519
+├── id_ed25519.pub
+├── known_hosts
+└── config
+```
+
+Their purposes are:
+
+| File | Purpose |
+|---|---|
+| `id_ed25519` | Private SSH key. |
+| `id_ed25519.pub` | Public SSH key. |
+| `known_hosts` | Previously trusted server host keys. |
+| `config` | User-specific SSH client configuration. |
+| `authorized_keys` | Public keys allowed to authenticate to an account; stored on the server. |
+
+Never share or upload a private key.
+
+Public keys are designed to be shared, but private keys must remain confidential.
+
+#### Understanding SSH File Permissions
+
+SSH checks file permissions to prevent unauthorized access to private keys and authentication files.
+
+Common permissions include:
+
+```bash
+chmod 700 ~/.ssh
+chmod 600 ~/.ssh/id_ed25519
+chmod 644 ~/.ssh/id_ed25519.pub
+chmod 600 ~/.ssh/config
+```
+
+On the remote server, the `.ssh` directory and `authorized_keys` file should also have appropriate ownership and permissions.
+
+For example:
+
+```bash
+chmod 700 ~/.ssh
+chmod 600 ~/.ssh/authorized_keys
+```
+
+The files should be owned by the account that uses them.
+
+Incorrect permissions or ownership can cause public-key authentication to fail.
+
+#### Installing a Public Key on a Remote Server
+
+The `ssh-copy-id` utility simplifies the process of installing a public key.
+
+Example:
+
+```bash
+ssh-copy-id username@192.168.1.100
+```
+
+To specify a particular public key:
+
+```bash
+ssh-copy-id -i ~/.ssh/id_ed25519.pub username@192.168.1.100
+```
+
+The command connects to the remote account and adds the public key to:
+
+```text
+~/.ssh/authorized_keys
+```
+
+The server must allow the initial authentication method required by `ssh-copy-id`.
+
+If `ssh-copy-id` is unavailable, the public key can be installed manually.
+
+Display the public key:
+
+```bash
+cat ~/.ssh/id_ed25519.pub
+```
+
+On the remote server, create the required directory:
+
+```bash
+mkdir -p ~/.ssh
+chmod 700 ~/.ssh
+```
+
+Add the public key to:
+
+```bash
+nano ~/.ssh/authorized_keys
+```
+
+Then apply the correct permissions:
+
+```bash
+chmod 600 ~/.ssh/authorized_keys
+```
+
+Each public key should occupy its own line.
+
+#### Testing Public-Key Authentication
+
+After installing the public key, test the connection:
+
+```bash
+ssh username@192.168.1.100
+```
+
+To explicitly select the private key:
+
+```bash
+ssh -i ~/.ssh/id_ed25519 username@192.168.1.100
+```
+
+To display authentication debugging information:
+
+```bash
+ssh -v username@192.168.1.100
+```
+
+A successful public-key authentication should allow access without requesting the remote account password.
+
+If the private key has a passphrase, the client may still request that passphrase unless an SSH agent is being used.
+
+#### Understanding ssh-agent
+
+`ssh-agent` is a background process that holds decrypted private keys in memory and makes them available to SSH clients.
+
+It reduces the need to enter a private key passphrase repeatedly.
+
+Start an agent in a shell when needed:
+
+```bash
+eval "$(ssh-agent -s)"
+```
+
+Add a private key:
+
+```bash
+ssh-add ~/.ssh/id_ed25519
+```
+
+List keys currently loaded into the agent:
+
+```bash
+ssh-add -l
+```
+
+Remove a specific key:
+
+```bash
+ssh-add -d ~/.ssh/id_ed25519
+```
+
+Remove all loaded keys:
+
+```bash
+ssh-add -D
+```
+
+The lifetime of keys in an agent can also be limited.
+
+For example:
+
+```bash
+ssh-add -t 1h ~/.ssh/id_ed25519
+```
+
+This adds the key with a one-hour lifetime.
+
+An SSH agent does not make a compromised private key safe. Protect access to the agent and the local user account.
+
+#### Understanding SSH Host Key Verification
+
+When connecting to a server for the first time, SSH usually displays a message asking whether the server's host key should be trusted.
+
+Example:
+
+```text
+The authenticity of host '192.168.1.100' can't be established.
+ED25519 key fingerprint is SHA256:...
+Are you sure you want to continue connecting (yes/no/[fingerprint])?
+```
+
+The fingerprint identifies the server's host key.
+
+Before accepting a new host key, verify its fingerprint through a trusted channel, especially in production environments.
+
+After acceptance, the key is normally stored in:
+
+```text
+~/.ssh/known_hosts
+```
+
+On subsequent connections, SSH compares the presented host key with the stored key.
+
+If the key unexpectedly changes, SSH displays a warning.
+
+This may happen because:
+
+- The server's host keys were regenerated.
+- The server was reinstalled.
+- The hostname or IP address now points to another machine.
+- A possible man-in-the-middle attack is occurring.
+
+Do not ignore host key warnings without verifying the reason.
+
+To inspect a known host entry:
+
+```bash
+ssh-keygen -F 192.168.1.100
+```
+
+To remove a known host entry after verifying a legitimate key change:
+
+```bash
+ssh-keygen -R 192.168.1.100
+```
+
+The new host key should still be verified before accepting it.
+
 ### Configuring the SSH Server
 
+The SSH server allows remote users to connect to a Linux machine.
+
+OpenSSH provides the server daemon called `sshd`, which listens for incoming SSH connections and handles authentication and session management.
+
+Administrators can control server behavior through configuration files.
+
+#### Understanding the SSH Server Service
+
+The SSH server daemon is commonly managed by systemd.
+
+On Debian and Ubuntu, the service is usually named:
+
+```bash
+sudo systemctl status ssh
+```
+
+On many other distributions, it is named:
+
+```bash
+sudo systemctl status sshd
+```
+
+Start the service:
+
+```bash
+sudo systemctl start ssh
+```
+
+Or:
+
+```bash
+sudo systemctl start sshd
+```
+
+Enable it at boot:
+
+```bash
+sudo systemctl enable ssh
+```
+
+Or:
+
+```bash
+sudo systemctl enable sshd
+```
+
+Restart the service:
+
+```bash
+sudo systemctl restart ssh
+```
+
+Or:
+
+```bash
+sudo systemctl restart sshd
+```
+
+Use the service name available on your distribution.
+
+#### Understanding the SSH Server Configuration File
+
+The main OpenSSH server configuration file is:
+
+```text
+/etc/ssh/sshd_config
+```
+
+This file controls settings such as:
+
+- Listening ports.
+- Listening addresses.
+- Authentication methods.
+- Password authentication.
+- Public-key authentication.
+- Root login permissions.
+- Maximum authentication attempts.
+- Idle session behavior.
+- Access restrictions.
+- Forwarding capabilities.
+
+Before editing the file, create a backup:
+
+```bash
+sudo cp /etc/ssh/sshd_config /etc/ssh/sshd_config.backup
+```
+
+Edit the configuration:
+
+```bash
+sudo nano /etc/ssh/sshd_config
+```
+
+Some distributions also use additional configuration files under:
+
+```text
+/etc/ssh/sshd_config.d/
+```
+
+The effective configuration depends on the main file, included files, and OpenSSH configuration parsing rules.
+
+#### Changing the SSH Listening Port
+
+The default SSH port is `22`.
+
+To use a different port, locate:
+
+```text
+#Port 22
+```
+
+For example, configure:
+
+```text
+Port 2222
+```
+
+After changing the port, ensure the new port is allowed through the firewall.
+
+For UFW:
+
+```bash
+sudo ufw allow 2222/tcp
+```
+
+For firewalld:
+
+```bash
+sudo firewall-cmd --permanent --add-port=2222/tcp
+sudo firewall-cmd --reload
+```
+
+Also consider SELinux port labeling on SELinux-enabled distributions. A non-default SSH port may need to be assigned the appropriate SSH port type.
+
+Validate the configuration and restart the SSH service only after ensuring that the new port is accessible.
+
+Changing the port can reduce some automated background scanning, but it does not replace strong authentication or proper firewall rules.
+
+#### Configuring the SSH Listening Address
+
+By default, sshd commonly listens on all suitable local network addresses.
+
+The `ListenAddress` directive controls the addresses on which the server accepts connections.
+
+For example:
+
+```text
+ListenAddress 192.168.1.100
+```
+
+This restricts listening to the specified local address.
+
+Multiple listening addresses can be configured:
+
+```text
+ListenAddress 192.168.1.100
+ListenAddress 10.0.0.10
+```
+
+The configured addresses must exist on the system when sshd starts.
+
+#### Configuring Public-Key Authentication
+
+To enable public-key authentication:
+
+```text
+PubkeyAuthentication yes
+```
+
+The default authorized keys file is commonly:
+
+```text
+.ssh/authorized_keys
+```
+
+This path is relative to the user's home directory unless configured otherwise.
+
+To specify an alternative location:
+
+```text
+AuthorizedKeysFile .ssh/authorized_keys
+```
+
+Public-key authentication should be tested successfully before disabling password authentication.
+
+#### Configuring Password Authentication
+
+Password authentication can be controlled using:
+
+```text
+PasswordAuthentication yes
+```
+
+To disable password authentication:
+
+```text
+PasswordAuthentication no
+```
+
+When password authentication is disabled, users generally need another permitted authentication method, such as public-key authentication.
+
+Do not disable password authentication until you have verified that key-based login works for all required administrative accounts.
+
+Also remember that other authentication methods, such as keyboard-interactive authentication, are configured separately.
+
+#### Configuring Root Login
+
+Remote root login can be controlled with:
+
+```text
+PermitRootLogin no
+```
+
+This prevents direct SSH login as root.
+
+A safer administrative approach is to connect using a regular account and use `sudo` when elevated privileges are needed.
+
+Other possible values include:
+
+| Value | Description |
+|---|---|
+| `yes` | Allows root login using permitted authentication methods. |
+| `no` | Disables root login through SSH. |
+| `prohibit-password` | Disables password and keyboard-interactive authentication for root while allowing permitted non-password methods. |
+| `forced-commands-only` | Allows root public-key authentication only for forced commands. |
+
+The exact behavior depends on the OpenSSH version and other configured authentication options.
+
+#### Limiting Authentication Attempts
+
+The `MaxAuthTries` directive limits the number of authentication attempts allowed per connection.
+
+Example:
+
+```text
+MaxAuthTries 3
+```
+
+This limits repeated authentication attempts within a single SSH connection.
+
+It is not a complete brute-force protection mechanism by itself.
+
+Additional protections may include rate limiting, firewall controls, monitoring, and tools such as Fail2ban.
+
+#### Configuring Maximum Sessions
+
+The `MaxSessions` directive controls the maximum number of shell, login, or subsystem sessions allowed per network connection.
+
+Example:
+
+```text
+MaxSessions 5
+```
+
+This can help control session usage.
+
+It is different from `MaxStartups`, which controls the handling of unauthenticated connections.
+
+#### Configuring Idle Session Timeouts
+
+The following directives can help terminate inactive SSH sessions:
+
+```text
+ClientAliveInterval 300
+ClientAliveCountMax 2
+```
+
+The server sends a client-alive message after an interval of 300 seconds.
+
+If the client does not respond within the configured number of attempts, the connection may be terminated.
+
+These settings can help manage abandoned sessions, but they should be selected carefully because network interruptions may cause legitimate sessions to close.
+
+#### Restricting SSH Access to Specific Users
+
+The `AllowUsers` directive specifies which users are allowed to connect.
+
+Example:
+
+```text
+AllowUsers admin rootbound
+```
+
+To restrict users to specific source addresses:
+
+```text
+AllowUsers admin@192.168.1.100 rootbound@192.168.1.0/24
+```
+
+The `AllowGroups` directive can restrict access to members of specified groups:
+
+```text
+AllowGroups sshusers
+```
+
+Other access-control directives include:
+
+```text
+DenyUsers guest
+DenyGroups blockedusers
+```
+
+Be careful when configuring allow and deny directives. An incorrect access rule can prevent administrators from connecting.
+
+#### Validating SSH Server Configuration
+
+Before restarting the SSH service, validate the configuration syntax:
+
+```bash
+sudo sshd -t
+```
+
+If the command produces no output and exits successfully, the configuration syntax is valid.
+
+To inspect the effective configuration:
+
+```bash
+sudo sshd -T
+```
+
+To inspect the effective configuration for a specific connection context, use:
+
+```bash
+sudo sshd -T -C user=rootbound,host=server.example.com,addr=192.168.1.100
+```
+
+This can help identify the effect of conditional configuration blocks such as `Match`.
+
+#### Applying SSH Server Configuration Changes
+
+After editing the configuration, validate it:
+
+```bash
+sudo sshd -t
+```
+
+Then reload the service when supported:
+
+```bash
+sudo systemctl reload ssh
+```
+
+Or:
+
+```bash
+sudo systemctl reload sshd
+```
+
+If the service does not support reload, a restart may be necessary:
+
+```bash
+sudo systemctl restart ssh
+```
+
+Keep the existing administrative SSH session open while testing a new connection.
+
+Open a second terminal and verify that the new settings work before closing the original session.
+
+#### Understanding SSH Server Logs
+
+SSH server logs are useful for diagnosing authentication failures and connection problems.
+
+On systems using systemd:
+
+```bash
+sudo journalctl -u ssh
+```
+
+Or:
+
+```bash
+sudo journalctl -u sshd
+```
+
+Follow logs in real time:
+
+```bash
+sudo journalctl -u sshd -f
+```
+
+On Debian and Ubuntu, authentication events may also be stored in:
+
+```text
+/var/log/auth.log
+```
+
+On many RHEL-based distributions, they may be stored in:
+
+```text
+/var/log/secure
+```
+
+Search for failed authentication attempts:
+
+```bash
+sudo grep -i "failed password" /var/log/auth.log
+```
+
+The log file and service name depend on the distribution and logging configuration.
+
 ### Securing SSH Connections
+
+SSH provides encrypted remote access, but its security still depends on correct configuration and good administrative practices.
+
+An improperly configured SSH server may expose the system to password attacks, unauthorized access, credential theft, and other security risks.
+
+Securing SSH involves strengthening authentication, limiting access, protecting private keys, monitoring activity, and keeping software updated.
+
+#### Using Strong Authentication Methods
+
+Public-key authentication is generally preferable to password-only authentication for administrative access.
+
+A strong SSH authentication strategy should include:
+
+- Using modern cryptographic keys.
+- Protecting private keys with passphrases.
+- Restricting access to authorized public keys.
+- Disabling unnecessary authentication methods.
+- Protecting administrative accounts.
+- Removing obsolete or unused keys.
+
+For example, an Ed25519 key can be generated with:
+
+```bash
+ssh-keygen -t ed25519
+```
+
+Protect the private key with an appropriate passphrase.
+
+#### Disabling Password Authentication
+
+After confirming that public-key authentication works, password authentication can be disabled.
+
+In `/etc/ssh/sshd_config`:
+
+```text
+PubkeyAuthentication yes
+PasswordAuthentication no
+```
+
+Depending on the distribution and configuration, also review keyboard-interactive authentication:
+
+```text
+KbdInteractiveAuthentication no
+```
+
+Validate the configuration:
+
+```bash
+sudo sshd -t
+```
+
+Then reload or restart the SSH service.
+
+**Important:** Do not disable password or keyboard-interactive authentication until you have tested key-based access in a separate session and confirmed that you have a recovery method.
+
+#### Disabling Direct Root Login
+
+Direct root login increases the risk of exposing the most privileged account to remote attacks.
+
+A common security setting is:
+
+```text
+PermitRootLogin no
+```
+
+Instead, use a regular administrative account:
+
+```bash
+ssh admin@192.168.1.100
+```
+
+Then execute administrative commands through `sudo`:
+
+```bash
+sudo systemctl restart nginx
+```
+
+This approach improves accountability and limits direct root access.
+
+#### Restricting SSH Access
+
+Limit SSH access to trusted users or groups.
+
+For example:
+
+```text
+AllowUsers admin rootbound
+```
+
+Or:
+
+```text
+AllowGroups sshusers
+```
+
+Firewall rules can also restrict the sources allowed to connect to the SSH port.
+
+For example, with UFW:
+
+```bash
+sudo ufw allow from 192.168.1.0/24 to any port 22 proto tcp
+```
+
+Combining authentication controls with network restrictions provides multiple layers of protection.
+
+#### Protecting Private Keys
+
+A private SSH key grants access to systems that trust its corresponding public key.
+
+If an attacker obtains the private key and can use it, the attacker may be able to authenticate as its owner.
+
+Follow these practices:
+
+1. Never share private keys.
+2. Use a strong passphrase.
+3. Apply restrictive file permissions.
+4. Store keys in a protected location.
+5. Remove compromised or unused keys from authorized accounts.
+6. Avoid placing private keys in public repositories.
+7. Use separate keys for different environments when appropriate.
+8. Rotate keys when compromise is suspected.
+
+Example permissions:
+
+```bash
+chmod 700 ~/.ssh
+chmod 600 ~/.ssh/id_ed25519
+chmod 644 ~/.ssh/id_ed25519.pub
+```
+
+#### Managing Authorized Keys
+
+The server stores authorized public keys in:
+
+```text
+~/.ssh/authorized_keys
+```
+
+Administrators should review this file regularly.
+
+Display authorized keys:
+
+```bash
+cat ~/.ssh/authorized_keys
+```
+
+Remove an obsolete public key by editing the file:
+
+```bash
+nano ~/.ssh/authorized_keys
+```
+
+Each key is stored on a separate line.
+
+Removing a public key prevents that key from being used for future public-key authentication to that account, provided no other authorization mechanism grants access.
+
+#### Understanding Brute-Force Attacks
+
+A brute-force attack attempts many possible passwords or credentials to gain unauthorized access.
+
+SSH servers exposed to the Internet may receive automated login attempts from bots and scanners.
+
+Common defensive measures include:
+
+- Disabling password authentication when practical.
+- Restricting SSH access by source address.
+- Using strong public-key authentication.
+- Applying connection rate limits.
+- Monitoring authentication logs.
+- Removing unused accounts.
+- Keeping OpenSSH updated.
+
+Changing the default SSH port may reduce background scanning noise, but it is not a substitute for real authentication and access controls.
+
+#### Using Fail2ban
+
+**Fail2ban** is a security tool that monitors log files and can temporarily block IP addresses that repeatedly generate suspicious activity.
+
+It is commonly used to reduce repeated brute-force login attempts.
+
+Install it on Debian-based systems:
+
+```bash
+sudo apt install fail2ban
+```
+
+On Fedora or RHEL-based systems, package availability and installation instructions depend on the distribution and enabled repositories.
+
+Check its service status:
+
+```bash
+sudo systemctl status fail2ban
+```
+
+Enable it at boot:
+
+```bash
+sudo systemctl enable --now fail2ban
+```
+
+Fail2ban configurations are commonly stored under:
+
+```text
+/etc/fail2ban/
+```
+
+Create or edit a local configuration file:
+
+```bash
+sudo nano /etc/fail2ban/jail.local
+```
+
+A basic SSH jail example:
+
+```ini
+[sshd]
+enabled = true
+port = ssh
+logpath = %(sshd_log)s
+maxretry = 5
+findtime = 10m
+bantime = 1h
+```
+
+This configuration enables the SSH jail and defines:
+
+- `maxretry`: Maximum failed attempts before a ban.
+- `findtime`: Time window used to count failures.
+- `bantime`: Duration of the temporary ban.
+
+The actual log backend and paths depend on the distribution and Fail2ban configuration.
+
+Restart Fail2ban after modifying its configuration:
+
+```bash
+sudo systemctl restart fail2ban
+```
+
+Check the SSH jail status:
+
+```bash
+sudo fail2ban-client status sshd
+```
+
+Fail2ban is an additional security layer, not a replacement for strong authentication and firewall configuration.
+
+#### Monitoring SSH Authentication Activity
+
+Regularly reviewing SSH logs helps detect suspicious activity.
+
+Inspect authentication logs:
+
+```bash
+sudo journalctl -u sshd
+```
+
+Follow events in real time:
+
+```bash
+sudo journalctl -u sshd -f
+```
+
+Search for failed login attempts:
+
+```bash
+sudo journalctl -u sshd | grep -i "failed"
+```
+
+On systems that store authentication logs in files:
+
+```bash
+sudo grep -i "failed password" /var/log/auth.log
+```
+
+Review successful login information:
+
+```bash
+last
+```
+
+Inspect failed login records where supported:
+
+```bash
+sudo lastb
+```
+
+The availability of `lastb` depends on the system's login accounting configuration and permissions.
+
+#### Disabling Unnecessary SSH Features
+
+OpenSSH supports several features that may not be required on every server.
+
+For example, if TCP forwarding is unnecessary:
+
+```text
+AllowTcpForwarding no
+```
+
+To disable X11 forwarding:
+
+```text
+X11Forwarding no
+```
+
+To disable agent forwarding:
+
+```text
+AllowAgentForwarding no
+```
+
+These options can reduce the capabilities available through SSH sessions.
+
+However, disable features only after checking application and administrative requirements.
+
+#### Keeping OpenSSH Updated
+
+Security vulnerabilities may be discovered in SSH implementations over time.
+
+Keep the OpenSSH client and server updated through the distribution's package manager.
+
+On Debian and Ubuntu:
+
+```bash
+sudo apt update
+sudo apt upgrade openssh-client openssh-server
+```
+
+On Fedora and RHEL-based systems:
+
+```bash
+sudo dnf upgrade openssh
+```
+
+On Arch Linux:
+
+```bash
+sudo pacman -Syu openssh
+```
+
+Review distribution security advisories and apply security updates regularly.
+
+#### Understanding SSH Security Best Practices
+
+A secure SSH deployment should follow these principles:
+
+1. Use SSH protocol version 2.
+2. Prefer modern key-based authentication.
+3. Use strong passphrases to protect private keys.
+4. Disable direct root login when possible.
+5. Disable password authentication after verifying key-based access.
+6. Restrict access to trusted users and networks.
+7. Protect SSH private keys with appropriate permissions.
+8. Verify server host keys before trusting them.
+9. Monitor authentication logs for suspicious activity.
+10. Keep OpenSSH updated.
+11. Disable unnecessary forwarding and authentication features.
+12. Maintain an alternative recovery method before changing remote access settings.
+
+#### Summary
+
+| Command or File | Purpose |
+|---|---|
+| `ssh` | Connects to remote systems. |
+| `sshd` | SSH server daemon. |
+| `ssh-keygen` | Generates SSH key pairs. |
+| `ssh-copy-id` | Installs a public key on a remote account. |
+| `ssh-agent` | Holds decrypted private keys temporarily. |
+| `ssh-add` | Adds or removes keys from an SSH agent. |
+| `ssh-keyscan` | Collects public host keys from servers. |
+| `~/.ssh/config` | Stores user-specific SSH client settings. |
+| `~/.ssh/known_hosts` | Stores previously trusted server host keys. |
+| `~/.ssh/authorized_keys` | Stores public keys authorized for an account. |
+| `/etc/ssh/sshd_config` | Main SSH server configuration file. |
+| `sshd -t` | Validates SSH server configuration syntax. |
+| `sshd -T` | Displays effective SSH server configuration. |
+| `journalctl -u sshd` | Displays SSH server logs on systemd systems. |
+| `Fail2ban` | Helps block repeated suspicious authentication attempts. |
+
+#### Additional Resources
+
+- [OpenSSH Official Website](https://www.openssh.com/)
+- [OpenSSH Manual Pages](https://man.openbsd.org/ssh)
+- [OpenSSH Server Configuration Manual](https://man.openbsd.org/sshd_config)
+- [OpenSSH Client Configuration Manual](https://man.openbsd.org/ssh_config)
+- [OpenSSH Key Generation Manual](https://man.openbsd.org/ssh-keygen)
+- [Ubuntu OpenSSH Server Documentation](https://documentation.ubuntu.com/server/how-to/security/openssh-server/)
+- [Fail2ban Documentation](https://www.fail2ban.org/)
 
 ---
 
