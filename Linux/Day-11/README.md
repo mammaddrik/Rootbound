@@ -48,6 +48,20 @@
   - [Summary](#summary)
   - [Best Practices](#best-practices)
   - [Additional Resources](#additional-resources)
+  - [Booting Linux](#booting-linux)
+    - [Understanding the Linux Boot Process](#understanding-the-linux-boot-process)
+    - [Understanding Boot Loaders](#understanding-boot-loaders)
+    - [Working with GRUB](#working-with-grub)
+    - [Understanding Kernel Boot Parameters](#understanding-kernel-boot-parameters)
+    - [Managing Boot Targets and Runlevels](#managing-boot-targets-and-runlevels)
+    - [Troubleshooting Boot Problems](#troubleshooting-boot-problems)
+  - [System Logs](#system-logs)
+    - [Understanding Linux System Logs](#understanding-linux-system-logs)
+    - [Working with systemd Journal](#working-with-systemd-journal)
+    - [Viewing and Filtering System Logs](#viewing-and-filtering-system-logs)
+    - [Monitoring Logs in Real Time](#monitoring-logs-in-real-time)
+    - [Understanding Log Rotation](#understanding-log-rotation)
+    - [Analyzing Logs for Troubleshooting](#analyzing-logs-for-troubleshooting)
   - [Practical Exercises](#practical-exercises)
     - [Exercise 1 — Inspecting Disks and Block Devices](#exercise-1--inspecting-disks-and-block-devices)
     - [Exercise 2 — Working with Block Devices](#exercise-2--working-with-block-devices)
@@ -2591,6 +2605,34 @@ The exact unit name depends on the swap file or device path.
 - [Red Hat Documentation — Managing Storage Devices](https://docs.redhat.com/)
 - [GNU Parted Documentation](https://www.gnu.org/software/parted/manual/)
 - [LVM2 Documentation](https://sourceware.org/lvm2/)
+
+## Booting Linux
+
+### Understanding the Linux Boot Process
+
+### Understanding Boot Loaders
+
+### Working with GRUB
+
+### Understanding Kernel Boot Parameters
+
+### Managing Boot Targets and Runlevels
+
+### Troubleshooting Boot Problems
+
+## System Logs
+
+### Understanding Linux System Logs
+
+### Working with systemd Journal
+
+### Viewing and Filtering System Logs
+
+### Monitoring Logs in Real Time
+
+### Understanding Log Rotation
+
+### Analyzing Logs for Troubleshooting
 
 
 ## Practical Exercises
