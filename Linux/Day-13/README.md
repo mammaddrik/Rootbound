@@ -4789,11 +4789,519 @@ Following scripting best practices, including proper quoting, input validation, 
 
 ---
 
+
 ## Practical Exercises
+
+The following exercises are designed to reinforce the shell scripting concepts covered in this section. Complete them in a Linux environment using Bash. Create a dedicated working directory for your scripts and test your code with different inputs and conditions.
+
+### Exercise 1 — Understanding Shell Scripting
+
+1. Open a Linux terminal and identify your current shell:
+   ```bash
+   echo "$SHELL"
+   ```
+2. Check the available shell interpreters:
+   ```bash
+   cat /etc/shells
+   ```
+3. Display the installed Bash version:
+   ```bash
+   bash --version
+   ```
+4. Find the location of the Bash executable:
+   ```bash
+   command -v bash
+   ```
+5. Create a directory named `shell-practice`:
+   ```bash
+   mkdir -p shell-practice
+   cd shell-practice
+   ```
+6. Create a file named `hello.sh` and add the following content:
+   ```bash
+   #!/usr/bin/env bash
+
+   echo "Hello, Linux!"
+   echo "Welcome to Shell Programming."
+   ```
+7. Identify the purpose of the shebang line.
+8. Run the script using Bash:
+   ```bash
+   bash hello.sh
+   ```
+
+### Exercise 2 — Creating and Executing Shell Scripts
+
+1. Create a script named `system-info.sh`.
+2. Add a valid Bash shebang.
+3. Display the following information:
+   - Current username.
+   - Current date and time.
+   - Current working directory.
+   - Hostname.
+   - Bash version.
+4. Make the script executable:
+   ```bash
+   chmod +x system-info.sh
+   ```
+5. Execute it directly:
+   ```bash
+   ./system-info.sh
+   ```
+6. Execute it using the Bash interpreter:
+   ```bash
+   bash system-info.sh
+   ```
+7. Compare both execution methods.
+8. Remove the executable permission and try running the script directly.
+9. Check the script for syntax errors:
+   ```bash
+   bash -n system-info.sh
+   ```
+10. Explain the difference between executing a script and sourcing it:
+    ```bash
+    source system-info.sh
+    ```
+
+### Exercise 3 — Understanding Shell Variables
+
+1. Create a script named `variables.sh`.
+2. Define variables for:
+   - Your name.
+   - Your age.
+   - Your operating system.
+   - Your favorite programming language.
+3. Display their values using variable expansion.
+4. Create a variable containing a directory path and use it to create that directory.
+5. Use braces when combining variables with other text:
+   ```bash
+   name="RootBound"
+   echo "Welcome to ${name}Project"
+   ```
+6. Create an integer variable and perform arithmetic operations:
+   - Addition.
+   - Subtraction.
+   - Multiplication.
+   - Division.
+   - Modulo.
+7. Display the length of a string using parameter expansion:
+   ```bash
+   echo "${#name}"
+   ```
+8. Experiment with default values:
+   ```bash
+   username="${USER_NAME:-Guest}"
+   echo "$username"
+   ```
+9. Use `readonly` to create a variable that cannot be changed.
+10. Use `unset` to remove a variable and verify that it no longer exists.
+11. Create an indexed array and display its elements.
+12. If using Bash 4 or later, create an associative array and access its values.
+
+### Exercise 4 — Working with Environment Variables
+
+1. Display the current environment variables:
+   ```bash
+   printenv
+   ```
+2. Display individual variables:
+   ```bash
+   echo "$HOME"
+   echo "$PATH"
+   echo "$USER"
+   echo "$SHELL"
+   echo "$PWD"
+   ```
+3. Create a shell variable:
+   ```bash
+   PROJECT="RootBound"
+   ```
+4. Try accessing it from a child Bash process:
+   ```bash
+   bash -c 'echo "$PROJECT"'
+   ```
+5. Export the variable:
+   ```bash
+   export PROJECT
+   ```
+6. Repeat the previous command and observe the difference.
+7. Execute a command with a temporary environment variable:
+   ```bash
+   PROJECT="RootBound" bash -c 'echo "$PROJECT"'
+   ```
+8. Remove the exported variable:
+   ```bash
+   unset PROJECT
+   ```
+9. Create a custom environment variable in your Bash configuration file.
+10. Reload the configuration:
+    ```bash
+    source ~/.bashrc
+    ```
+11. Verify that the variable is available in a new terminal session.
+12. Explain why environment variables are inherited by child processes but changes made by child processes do not automatically affect their parent shell.
+
+### Exercise 5 — Understanding Quoting and Expansion
+
+1. Create a script named `quoting.sh`.
+2. Define a variable containing a sentence with spaces:
+   ```bash
+   message="Linux shell scripting is powerful"
+   ```
+3. Display the variable using:
+   - Double quotes.
+   - Single quotes.
+   - No quotes.
+4. Observe how variable expansion behaves in each case.
+5. Create a filename containing spaces:
+   ```bash
+   filename="my report.txt"
+   ```
+6. Create the file safely:
+   ```bash
+   touch "$filename"
+   ```
+7. Display the current date using command substitution:
+   ```bash
+   current_date=$(date)
+   echo "$current_date"
+   ```
+8. Perform arithmetic expansion:
+   ```bash
+   result=$((10 + 5 * 2))
+   echo "$result"
+   ```
+9. Experiment with brace expansion:
+   ```bash
+   echo file_{1..5}.txt
+   ```
+10. Experiment with pathname expansion:
+    ```bash
+    printf '%s\n' *.txt
+    ```
+11. Create a script that accepts multiple arguments and prints each argument safely using:
+    ```bash
+    printf '<%s>\n' "$@"
+    ```
+12. Explain why quoting variables is important when filenames or values contain spaces.
+
+### Exercise 6 — Working with User Input and Output
+
+1. Create a script named `user-input.sh`.
+2. Ask the user to enter their name using `read`.
+3. Display a personalized welcome message.
+4. Ask the user to enter their age.
+5. Validate that the entered age is a positive integer.
+6. Ask the user to enter a password without displaying the input:
+   ```bash
+   read -r -s -p "Enter password: " password
+   printf '\n'
+   ```
+7. Display the number of characters in the entered password without displaying the password itself.
+8. Use `printf` to format a report containing the entered information.
+9. Redirect standard output to `output.txt`.
+10. Redirect standard error to `errors.txt`.
+11. Use `2>&1` to combine standard error and standard output.
+12. Use a here-document to display a multiline message.
+13. Use `tee` to display output while saving it to a file.
+14. Explain the difference between standard input, standard output, and standard error.
+
+### Exercise 7 — Understanding Operators and Expressions
+
+1. Create a script named `operators.sh`.
+2. Define two integer variables.
+3. Perform arithmetic operations:
+   - Addition.
+   - Subtraction.
+   - Multiplication.
+   - Division.
+   - Modulo.
+4. Compare the variables using numeric operators:
+   - `-eq`
+   - `-ne`
+   - `-gt`
+   - `-lt`
+   - `-ge`
+   - `-le`
+5. Compare two strings using:
+   - `=`
+   - `!=`
+   - `-z`
+   - `-n`
+6. Check whether a file exists using `-e`.
+7. Check whether a path is a regular file using `-f`.
+8. Check whether a directory exists using `-d`.
+9. Check whether a file is readable, writable, and executable.
+10. Use logical operators:
+    - `&&`
+    - `||`
+    - `!`
+11. Experiment with the `[[ ]]` conditional expression.
+12. Use the `=~` operator to test a string against a regular expression.
+13. Explain the difference between arithmetic expressions and string comparisons in Bash.
+
+### Exercise 8 — Working with Conditional Statements
+
+1. Create a script named `conditions.sh`.
+2. Ask the user to enter a number.
+3. Use `if`, `elif`, and `else` to determine whether the number is:
+   - Positive.
+   - Negative.
+   - Zero.
+4. Create a script that checks whether a file exists.
+5. Extend it to check whether the file is readable and writable.
+6. Ask the user to enter their age and classify the result into appropriate age groups.
+7. Create a simple login simulation that checks a username and password.
+   - Do not store real passwords in the script.
+   - Use placeholder values only.
+8. Use `case` to create a menu with the following options:
+   - Display the current date.
+   - Display the current directory.
+   - Display the current username.
+   - Exit the program.
+9. Handle invalid menu selections.
+10. Add input validation to prevent unexpected values from causing errors.
+
+### Exercise 9 — Working with Loops
+
+1. Create a script named `loops.sh`.
+2. Use a `for` loop to display numbers from 1 to 10.
+3. Use a `while` loop to display numbers from 10 down to 1.
+4. Use an `until` loop to display numbers until a condition becomes true.
+5. Create a loop that displays all elements of an array.
+6. Use a C-style `for` loop:
+   ```bash
+   for ((i = 1; i <= 10; i++)); do
+       echo "$i"
+   done
+   ```
+7. Use `break` to stop a loop when a specific value is reached.
+8. Use `continue` to skip selected iterations.
+9. Create a script that reads a text file line by line:
+   ```bash
+   while IFS= read -r line || [[ -n "$line" ]]; do
+       printf '%s\n' "$line"
+   done < input.txt
+   ```
+10. Create a script that processes all `.txt` files in the current directory.
+11. Use a loop to calculate the sum of numbers from 1 to 100.
+12. Create a simple menu that continues running until the user selects Exit.
+13. Explain why `for line in $(cat file.txt)` is not a reliable way to read files line by line.
+
+### Exercise 10 — Working with Functions
+
+1. Create a script named `functions.sh`.
+2. Define a function named `greet` that displays a welcome message.
+3. Define a function that accepts a username as an argument.
+4. Create a function that adds two numbers.
+5. Create a function that checks whether a file exists.
+6. Use local variables inside a function:
+   ```bash
+   calculate() {
+       local first="$1"
+       local second="$2"
+       echo $((first + second))
+   }
+   ```
+7. Call each function with different arguments.
+8. Create a function that returns a success or failure status.
+9. Capture a function's standard output using command substitution.
+10. Create a reusable function that checks whether a required command is installed.
+11. Organize several functions into a separate file and load them using `source`.
+12. Explain the difference between `return` and `echo` inside a function.
+
+### Exercise 11 — Working with Command-Line Arguments
+
+1. Create a script named `arguments.sh`.
+2. Display the script name using `$0`.
+3. Display the first three arguments using `$1`, `$2`, and `$3`.
+4. Display the total number of arguments using `$#`.
+5. Display all arguments using `"$@"`.
+6. Compare `"$@"` with `"$*"`.
+7. Use `shift` to process arguments one at a time.
+8. Create a script that accepts a filename as its first argument.
+9. Validate that the required argument was provided.
+10. Add a `--help` option that displays usage information.
+11. Use `getopts` to support short options such as:
+    - `-f` for a filename.
+    - `-v` for verbose output.
+    - `-h` for help.
+12. Handle invalid options and missing option arguments.
+13. Create a script that accepts multiple filenames and checks whether each one exists.
+
+### Exercise 12 — Understanding Exit Status and Error Handling
+
+1. Create a script named `error-handling.sh`.
+2. Execute a successful command and inspect its exit status:
+   ```bash
+   echo "Hello"
+   echo "$?"
+   ```
+3. Execute a command that fails and inspect its exit status.
+4. Use `exit 0` to indicate successful completion.
+5. Use a nonzero exit status to indicate failure.
+6. Create a script that checks whether a required command is installed.
+7. Display error messages on standard error:
+   ```bash
+   echo "Error: Invalid input" >&2
+   ```
+8. Use `&&` and `||` to execute commands based on success or failure.
+9. Experiment with:
+   ```bash
+   set -u
+   set -o pipefail
+   ```
+10. Enable stricter error handling:
+    ```bash
+    set -Eeuo pipefail
+    ```
+11. Test how the script behaves when a command fails.
+12. Use `trap` to execute a cleanup function when the script exits.
+13. Create a temporary file using `mktemp` and ensure it is removed during cleanup.
+14. Explain why checking command exit statuses is important in automation scripts.
+
+### Exercise 13 — Debugging and Troubleshooting Shell Scripts
+
+1. Create a script named `debugging.sh`.
+2. Introduce a syntax error and check it using:
+   ```bash
+   bash -n debugging.sh
+   ```
+3. Execute the script with debugging enabled:
+   ```bash
+   bash -x debugging.sh
+   ```
+4. Enable debugging inside the script:
+   ```bash
+   set -x
+   ```
+5. Disable debugging:
+   ```bash
+   set +x
+   ```
+6. Use `printf` statements to inspect variable values.
+7. Create a script with an undefined variable and test it with:
+   ```bash
+   set -u
+   ```
+8. Introduce an invalid command and inspect its exit status.
+9. Install and run ShellCheck if it is available for your distribution:
+   ```bash
+   shellcheck debugging.sh
+   ```
+10. Fix all reported issues.
+11. Use `type` and `command -v` to investigate command lookup problems.
+12. Practice identifying common errors involving:
+    - Missing quotes.
+    - Incorrect variable names.
+    - Invalid file paths.
+    - Missing permissions.
+    - Incorrect shebang lines.
+    - Unexpected word splitting.
+    - Incorrect exit statuses.
+
+### Exercise 14 — Understanding Shell Script Best Practices
+
+1. Review all scripts created in the previous exercises.
+2. Ensure every Bash script has an appropriate shebang.
+3. Quote variable expansions wherever necessary.
+4. Use `"$@"` when forwarding command-line arguments.
+5. Use `[[ ]]` for Bash-specific conditional expressions.
+6. Use `printf` for predictable formatted output.
+7. Validate user input and command-line arguments.
+8. Check whether required commands are available before using them.
+9. Use meaningful variable and function names.
+10. Divide complex scripts into reusable functions.
+11. Use `local` for function-specific variables.
+12. Handle errors and return meaningful exit statuses.
+13. Use `trap` to clean up temporary files.
+14. Avoid unnecessary use of `sudo`.
+15. Avoid using `eval` with untrusted input.
+16. Use ShellCheck to identify potential issues.
+17. Add comments to explain non-obvious operations.
+18. Test scripts with valid, invalid, empty, and unexpected inputs.
+19. Verify that scripts do not modify important system files unintentionally.
+20. Document the purpose, requirements, and usage of each script.
+
+### Exercise 15 — Final Challenge: Linux System Administration Toolkit
+
+Create a Bash script named `rootbound-toolkit.sh` that provides an interactive menu for performing basic Linux system administration tasks.
+
+**Requirements:**
+
+1. Display a welcome message and the current username.
+2. Display a menu with the following options:
+   - System Information
+   - Disk Usage
+   - Memory Usage
+   - Running Processes
+   - Network Information
+   - File and Directory Checker
+   - Exit
+3. Use a loop to keep the menu running until the user selects Exit.
+4. Use `case` to process menu selections.
+5. Implement each menu operation as a separate function.
+6. Use command-line arguments to support:
+   - `--help`: Display usage information.
+   - `--version`: Display the script version.
+   - `--non-interactive`: Run a basic system report without showing the menu.
+7. Validate all user input.
+8. Check whether required commands are available before executing them.
+9. Redirect error messages to standard error.
+10. Use meaningful exit statuses.
+11. Include a cleanup function and register it with `trap`.
+12. Ensure that the script does not require root privileges for its normal operations.
+13. Make the script executable and test every menu option.
+
+**Suggested system commands:**
+
+```bash
+uname
+hostname
+uptime
+df
+free
+ps
+ip
+```
+
+**Expected output:**
+
+The script should provide organized system information and allow users to navigate between menu options without restarting the program.
+
+### Exercise 16 — Shell Programming Knowledge Check
+
+Answer the following questions to evaluate your understanding of Bash scripting:
+
+1. What is a shell script?
+2. What is the purpose of a shebang line?
+3. What is the difference between Bash and a terminal?
+4. What is the difference between executing and sourcing a script?
+5. How do you make a shell script executable?
+6. What is the difference between a shell variable and an environment variable?
+7. What does the `export` command do?
+8. What is the difference between single quotes and double quotes?
+9. What is command substitution?
+10. What is the purpose of `read`?
+11. What are standard input, standard output, and standard error?
+12. What is the difference between `[ ]` and `[[ ]]`?
+13. What is the purpose of `if`, `elif`, and `else`?
+14. What is the difference between `for`, `while`, and `until` loops?
+15. What do `break` and `continue` do?
+16. How do you define and call a Bash function?
+17. What is the difference between `return` and `exit`?
+18. What do `$0`, `$1`, `$#`, and `"$@"` represent?
+19. What does an exit status of `0` indicate?
+20. What is the purpose of `set -e`, `set -u`, and `set -o pipefail`?
+21. What is the purpose of `trap`?
+22. How can you debug a Bash script?
+23. What is ShellCheck?
+24. Why should variables generally be quoted?
+25. Why should scripts validate user input and handle errors?
 
 ---
 
-**Gold:**
+**Goal:** Develop practical shell scripting skills by creating, executing, and debugging Bash scripts, managing variables and environment settings, working with user input and command-line arguments, implementing conditional statements, loops, and functions, and building reliable scripts with proper error handling and automation techniques.
 
 <p align="right">
   <a href="../Day-12/README.md">← Day 12</a>
