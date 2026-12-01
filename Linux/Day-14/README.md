@@ -329,11 +329,118 @@
       - [Packet Analysis Security and Privacy Considerations](#packet-analysis-security-and-privacy-considerations)
   - [Network Troubleshooting Scenarios](#network-troubleshooting-scenarios)
     - [Troubleshooting Connectivity Issues](#troubleshooting-connectivity-issues)
+      - [Understanding Common Connectivity Problems](#understanding-common-connectivity-problems)
+      - [Following a Systematic Connectivity Troubleshooting Methodology](#following-a-systematic-connectivity-troubleshooting-methodology)
+      - [Inspecting Network Interfaces](#inspecting-network-interfaces)
+      - [Understanding Interface States](#understanding-interface-states)
+      - [Checking IP Address Configuration](#checking-ip-address-configuration)
+      - [Checking the Routing Table](#checking-the-routing-table)
+      - [Testing Loopback Connectivity](#testing-loopback-connectivity)
+      - [Testing Local Network Connectivity](#testing-local-network-connectivity)
+      - [Testing the Default Gateway](#testing-the-default-gateway)
+      - [Testing External IP Connectivity](#testing-external-ip-connectivity)
+      - [Testing Connectivity with Different Protocols](#testing-connectivity-with-different-protocols)
+      - [Checking Network Interface Statistics](#checking-network-interface-statistics)
+      - [Inspecting Physical Link Information](#inspecting-physical-link-information)
+      - [Troubleshooting with Packet Capture](#troubleshooting-with-packet-capture)
+      - [Example: Troubleshooting a System Without Internet Access](#example-troubleshooting-a-system-without-internet-access)
     - [Troubleshooting DNS Problems](#troubleshooting-dns-problems)
+      - [Understanding Common DNS Problems](#understanding-common-dns-problems)
+      - [Understanding the Linux DNS Resolution Process](#understanding-the-linux-dns-resolution-process)
+      - [Inspecting DNS Configuration](#inspecting-dns-configuration)
+      - [Checking systemd-resolved](#checking-systemd-resolved)
+      - [Testing DNS Resolution with getent](#testing-dns-resolution-with-getent)
+      - [Working with dig](#working-with-dig)
+      - [Testing a Specific DNS Server](#testing-a-specific-dns-server)
+      - [Checking DNS Response Details](#checking-dns-response-details)
+      - [Troubleshooting DNS Timeouts](#troubleshooting-dns-timeouts)
+      - [Checking DNS over TCP](#checking-dns-over-tcp)
+      - [Understanding DNS Caching](#understanding-dns-caching)
+      - [Inspecting Local Hostname Resolution](#inspecting-local-hostname-resolution)
+      - [Checking DNS Search Domains](#checking-dns-search-domains)
+      - [Understanding DNS Troubleshooting Results](#understanding-dns-troubleshooting-results)
+      - [Example: Troubleshooting a Website That Cannot Be Resolved](#example-troubleshooting-a-website-that-cannot-be-resolved)
     - [Troubleshooting Routing Problems](#troubleshooting-routing-problems)
+      - [Understanding Common Routing Problems](#understanding-common-routing-problems)
+      - [Inspecting the Routing Table](#inspecting-the-routing-table)
+      - [Understanding Route Selection](#understanding-route-selection)
+      - [Checking the Route to a Destination](#checking-the-route-to-a-destination)
+      - [Testing Gateway Reachability](#testing-gateway-reachability)
+      - [Inspecting Network Routes with traceroute](#inspecting-network-routes-with-traceroute)
+      - [Using tracepath](#using-tracepath)
+      - [Using mtr for Continuous Route Analysis](#using-mtr-for-continuous-route-analysis)
+      - [Adding a Static Route](#adding-a-static-route)
+      - [Removing an Incorrect Route](#removing-an-incorrect-route)
+      - [Replacing a Route](#replacing-a-route)
+      - [Understanding Route Metrics](#understanding-route-metrics)
+      - [Inspecting Policy Routing Rules](#inspecting-policy-routing-rules)
+      - [Checking IP Forwarding](#checking-ip-forwarding)
+      - [Understanding Asymmetric Routing](#understanding-asymmetric-routing-1)
+      - [Understanding Common Routing Problems](#understanding-common-routing-problems-1)
+      - [Example: Troubleshooting a Remote Network That Is Unreachable](#example-troubleshooting-a-remote-network-that-is-unreachable)
     - [Troubleshooting Port and Firewall Issues](#troubleshooting-port-and-firewall-issues)
+      - [Understanding Network Ports](#understanding-network-ports)
+      - [Checking Listening Ports with ss](#checking-listening-ports-with-ss)
+      - [Checking a Specific Port](#checking-a-specific-port)
+      - [Understanding Listening Addresses](#understanding-listening-addresses-1)
+      - [Identifying the Process Using a Port](#identifying-the-process-using-a-port)
+      - [Testing TCP Port Connectivity with nc](#testing-tcp-port-connectivity-with-nc)
+      - [Understanding Connection Refused vs. Connection Timeout](#understanding-connection-refused-vs-connection-timeout)
+      - [Inspecting Firewall Configuration with nftables](#inspecting-firewall-configuration-with-nftables)
+      - [Inspecting Firewall Configuration with iptables](#inspecting-firewall-configuration-with-iptables)
+      - [Troubleshooting with UFW](#troubleshooting-with-ufw)
+      - [Troubleshooting with firewalld](#troubleshooting-with-firewalld)
+      - [Understanding Stateful Firewall Rules](#understanding-stateful-firewall-rules)
+      - [Inspecting Connection Tracking](#inspecting-connection-tracking)
+      - [Understanding NAT and Port Forwarding Problems](#understanding-nat-and-port-forwarding-problems)
+      - [Capturing Packets to Investigate Port Problems](#capturing-packets-to-investigate-port-problems)
+      - [Checking Service Status and Logs](#checking-service-status-and-logs)
+      - [Example: Troubleshooting an Unreachable SSH Server](#example-troubleshooting-an-unreachable-ssh-server)
     - [Analyzing Network Performance Problems](#analyzing-network-performance-problems)
+      - [Understanding Network Performance Metrics](#understanding-network-performance-metrics)
+      - [Understanding Latency](#understanding-latency-2)
+      - [Measuring Packet Loss](#measuring-packet-loss)
+      - [Understanding Jitter](#understanding-jitter-1)
+      - [Measuring Network Throughput with iperf3](#measuring-network-throughput-with-iperf3)
+      - [Monitoring Interface Throughput](#monitoring-interface-throughput)
+      - [Monitoring Real-Time Network Usage](#monitoring-real-time-network-usage)
+      - [Inspecting Network Interface Errors](#inspecting-network-interface-errors)
+      - [Inspecting TCP Performance](#inspecting-tcp-performance)
+      - [Understanding TCP Window Size](#understanding-tcp-window-size)
+      - [Understanding MTU and Fragmentation Problems](#understanding-mtu-and-fragmentation-problems)
+      - [Checking Network Congestion](#checking-network-congestion)
+      - [Investigating Slow DNS as a Performance Problem](#investigating-slow-dns-as-a-performance-problem)
+      - [Investigating Slow HTTP and HTTPS Connections](#investigating-slow-http-and-https-connections)
+      - [Monitoring Network Statistics Over Time](#monitoring-network-statistics-over-time)
+      - [Understanding Common Network Performance Problems](#understanding-common-network-performance-problems)
+      - [Building a Network Performance Monitoring Script](#building-a-network-performance-monitoring-script)
+      - [Establishing a Network Troubleshooting Baseline](#establishing-a-network-troubleshooting-baseline)
+      - [Best Practices for Network Troubleshooting](#best-practices-for-network-troubleshooting)
+      - [A Complete Network Troubleshooting Checklist](#a-complete-network-troubleshooting-checklist)
   - [Practical Exercises](#practical-exercises)
+    - [Exercise 1: Inspecting Network Interfaces](#exercise-1-inspecting-network-interfaces)
+    - [Exercise 2: Testing Network Connectivity with ping](#exercise-2-testing-network-connectivity-with-ping)
+    - [Exercise 3: Analyzing Packet Loss and Latency](#exercise-3-analyzing-packet-loss-and-latency)
+    - [Exercise 4: Tracing Network Routes](#exercise-4-tracing-network-routes)
+    - [Exercise 5: Inspecting Network Connections with ss](#exercise-5-inspecting-network-connections-with-ss)
+    - [Exercise 6: Working with netstat](#exercise-6-working-with-netstat)
+    - [Exercise 7: Identifying Listening Ports and Processes](#exercise-7-identifying-listening-ports-and-processes)
+    - [Exercise 8: Analyzing Network Statistics](#exercise-8-analyzing-network-statistics)
+    - [Exercise 9: Understanding ICMP Messages](#exercise-9-understanding-icmp-messages)
+    - [Exercise 10: Capturing Network Traffic with tcpdump](#exercise-10-capturing-network-traffic-with-tcpdump)
+    - [Exercise 11: Capturing and Filtering Network Traffic](#exercise-11-capturing-and-filtering-network-traffic)
+    - [Exercise 12: Saving and Reading Packet Captures](#exercise-12-saving-and-reading-packet-captures)
+    - [Exercise 13: Analyzing DNS Traffic](#exercise-13-analyzing-dns-traffic)
+    - [Exercise 14: Inspecting TCP Connections and the Three-Way Handshake](#exercise-14-inspecting-tcp-connections-and-the-three-way-handshake)
+    - [Exercise 15: Inspecting Network Traffic with Wireshark](#exercise-15-inspecting-network-traffic-with-wireshark)
+    - [Exercise 16: Working with tshark](#exercise-16-working-with-tshark)
+    - [Exercise 17: Troubleshooting DNS Problems](#exercise-17-troubleshooting-dns-problems)
+    - [Exercise 18: Troubleshooting Routing Problems](#exercise-18-troubleshooting-routing-problems)
+    - [Exercise 19: Troubleshooting Port and Firewall Issues](#exercise-19-troubleshooting-port-and-firewall-issues)
+    - [Exercise 20: Analyzing Network Performance](#exercise-20-analyzing-network-performance)
+    - [Exercise 21: Building a Network Diagnostic Report](#exercise-21-building-a-network-diagnostic-report)
+    - [Exercise 22: Comprehensive Network Troubleshooting Challenge](#exercise-22-comprehensive-network-troubleshooting-challenge)
+    - [Exercise 23: Knowledge Check](#exercise-23-knowledge-check)
 
 ---
 
@@ -9857,25 +9964,4130 @@ Remember that `umask` applies to files created by the current shell and its chil
 
 ---
 
+
 ## Network Troubleshooting Scenarios
+
+Network troubleshooting is the systematic process of identifying, analyzing, and resolving problems that affect network connectivity, communication, and performance.
+
+Linux provides many built-in tools that help administrators investigate network problems at different layers of the networking stack.
+
+Network troubleshooting requires more than simply executing commands. Administrators must understand how network interfaces, IP addressing, routing, DNS, transport protocols, and firewalls work together.
+
+A network problem can originate from several different locations:
+
+- The local network interface.
+- Incorrect IP configuration.
+- Physical connectivity problems.
+- Incorrect subnet configuration.
+- Default gateway failures.
+- Routing table problems.
+- DNS resolution failures.
+- Firewall restrictions.
+- Services that are not listening.
+- Packet loss or network congestion.
+- Application-level failures.
+
+The purpose of troubleshooting is to identify the actual source of a problem rather than applying random configuration changes.
+
+Common Linux networking tools include:
+
+| Tool | Purpose |
+|---|---|
+| `ip` | Inspect and manage network interfaces and routes. |
+| `ping` | Test network reachability and measure round-trip time. |
+| `traceroute` | Identify network hops along a route. |
+| `tracepath` | Inspect network paths and Path MTU information. |
+| `mtr` | Combine route tracing and continuous probing. |
+| `ss` | Inspect network sockets and connections. |
+| `netstat` | Display legacy network connection and statistics information. |
+| `dig` | Query DNS servers and inspect DNS responses. |
+| `nslookup` | Perform DNS queries. |
+| `getent` | Test name resolution through system name-service configuration. |
+| `resolvectl` | Inspect and manage systemd-resolved information. |
+| `curl` | Test application-level network communication. |
+| `nc` | Test TCP and UDP connectivity. |
+| `tcpdump` | Capture and inspect network packets. |
+| `ethtool` | Inspect Ethernet interface and link information. |
+| `nstat` | Inspect network protocol statistics. |
 
 ### Troubleshooting Connectivity Issues
 
+Connectivity problems occur when a system cannot establish or maintain communication with another device or network.
+
+These problems may affect:
+
+- Local network communication.
+- Communication with the default gateway.
+- Internet access.
+- Remote server connections.
+- Communication between virtual machines.
+- Container networking.
+- Communication between different subnets.
+
+The first step is to determine where connectivity fails.
+
+#### Understanding Common Connectivity Problems
+
+Common connectivity problems include:
+
+**1. Network Interface Is Down**
+
+The network interface may be disabled or administratively down.
+
+**2. Missing IP Address**
+
+The interface may not have received an IP address through DHCP or may have an incorrect static configuration.
+
+**3. Incorrect Subnet Configuration**
+
+An incorrect subnet mask or prefix length can cause a system to treat remote hosts as local or local hosts as remote.
+
+**4. Default Gateway Problems**
+
+The system may not have a valid default route or may be unable to reach its gateway.
+
+**5. Physical Connectivity Problems**
+
+Damaged cables, disconnected switches, wireless interference, or hardware failures can interrupt communication.
+
+**6. Firewall Restrictions**
+
+Firewall rules may block traffic even when the network interface and routing configuration are correct.
+
+**7. Remote Host Problems**
+
+The destination system may be offline, overloaded, or configured to reject incoming connections.
+
+**8. Packet Loss**
+
+Packets may be dropped because of congestion, hardware errors, wireless interference, or other network problems.
+
+#### Following a Systematic Connectivity Troubleshooting Methodology
+
+A useful troubleshooting methodology is to investigate connectivity from the local system outward.
+
+A typical sequence is:
+
+1. Inspect network interfaces.
+2. Verify IP configuration.
+3. Check the local routing table.
+4. Test loopback connectivity.
+5. Test the local network.
+6. Test the default gateway.
+7. Test an external IP address.
+8. Test DNS resolution.
+9. Test the required application or service.
+10. Capture packets if the problem remains unresolved.
+
+The following workflow helps narrow down the source of a connectivity problem:
+
+```text
+          Start
+            |
+            v
+   Check Network Interface
+            |
+            v
+     Check IP Address
+            |
+            v
+    Check Routing Table
+            |
+            v
+    Test Default Gateway
+            |
+            v
+     Test Remote IP
+            |
+            v
+      Test DNS Lookup
+            |
+            v
+    Test Application Port
+            |
+            v
+     Analyze Packet Traffic
+            |
+            v
+       Identify Problem
+```
+
+Not every investigation needs every step. The workflow provides a logical starting point.
+
+#### Inspecting Network Interfaces
+
+The first step is checking whether the network interface exists and is operational.
+
+Display available interfaces:
+
+```bash
+ip link show
+```
+
+Display interface information:
+
+```bash
+ip address show
+```
+
+Display a specific interface:
+
+```bash
+ip address show dev eth0
+```
+
+Example output:
+
+```text
+2: eth0: <BROADCAST,MULTICAST,UP,LOWER_UP>
+    mtu 1500
+    state UP
+    link/ether 00:11:22:33:44:55
+    inet 192.168.1.100/24
+```
+
+Important information includes:
+
+- Interface name.
+- Administrative state.
+- Operational state.
+- MAC address.
+- MTU.
+- Assigned IP addresses.
+
+The `UP` flag indicates that the interface is administratively enabled.
+
+`LOWER_UP` indicates that the lower-layer link is operational according to the interface driver.
+
+If the interface is administratively down, it may be enabled with:
+
+```bash
+sudo ip link set eth0 up
+```
+
+To disable an interface:
+
+```bash
+sudo ip link set eth0 down
+```
+
+Be careful when changing network interface states on remote systems. Disabling the interface used by your SSH session can disconnect you.
+
+#### Understanding Interface States
+
+Linux network interfaces have different operational states.
+
+Common states include:
+
+| State | Meaning |
+|---|---|
+| `UP` | Interface is administratively enabled. |
+| `DOWN` | Interface is administratively disabled or not operational. |
+| `LOWER_UP` | Lower-layer link is detected as operational. |
+| `NO-CARRIER` | The interface does not currently detect a carrier signal. |
+| `UNKNOWN` | Operational state cannot be determined reliably. |
+
+The administrative state and operational state are not identical.
+
+An interface can be administratively enabled while its physical or lower-layer connection is unavailable.
+
+For example, an Ethernet interface may be `UP` but lack `LOWER_UP` because its cable is disconnected.
+
+For wireless interfaces, additional checks may be necessary because carrier and association states do not always map directly to Ethernet behavior.
+
+#### Checking IP Address Configuration
+
+An interface must have a valid IP configuration to communicate using IP.
+
+Display assigned addresses:
+
+```bash
+ip addr show
+```
+
+Display IPv4 addresses:
+
+```bash
+ip -4 addr show
+```
+
+Display IPv6 addresses:
+
+```bash
+ip -6 addr show
+```
+
+Check a specific interface:
+
+```bash
+ip addr show dev eth0
+```
+
+Example:
+
+```text
+inet 192.168.1.100/24
+```
+
+This indicates:
+
+- IP address: `192.168.1.100`
+- Prefix length: `/24`
+- Network: `192.168.1.0/24`
+
+A missing or incorrect address may indicate:
+
+- DHCP failure.
+- Incorrect static configuration.
+- An incorrect interface configuration.
+- Network manager problems.
+- Address conflicts.
+
+Check DHCP-related configuration using the network management system available on your distribution.
+
+For NetworkManager:
+
+```bash
+nmcli device status
+```
+
+Display active connections:
+
+```bash
+nmcli connection show --active
+```
+
+Inspect a device:
+
+```bash
+nmcli device show eth0
+```
+
+#### Checking the Routing Table
+
+After verifying the IP address, inspect the routing table.
+
+```bash
+ip route show
+```
+
+Example:
+
+```text
+default via 192.168.1.1 dev eth0
+192.168.1.0/24 dev eth0 proto kernel scope link src 192.168.1.100
+```
+
+This indicates:
+
+- The default gateway is `192.168.1.1`.
+- The local network is `192.168.1.0/24`.
+- The system uses `eth0` for this network.
+
+Check which route Linux would use for a destination:
+
+```bash
+ip route get 8.8.8.8
+```
+
+This is particularly useful when a system has multiple network interfaces or several possible routes.
+
+An incorrect route may cause packets to leave through the wrong interface or gateway.
+
+#### Testing Loopback Connectivity
+
+The loopback interface is used for communication within the local system.
+
+Its common IPv4 address is:
+
+```text
+127.0.0.1
+```
+
+Its IPv6 address is:
+
+```text
+::1
+```
+
+Test IPv4 loopback:
+
+```bash
+ping -c 4 127.0.0.1
+```
+
+Test IPv6 loopback:
+
+```bash
+ping -6 -c 4 ::1
+```
+
+If loopback communication fails, investigate the local networking stack and system configuration before troubleshooting external connectivity.
+
+Loopback success does not prove that the physical network interface is working.
+
+#### Testing Local Network Connectivity
+
+Test communication with another device on the same local network.
+
+For example:
+
+```bash
+ping -c 4 192.168.1.20
+```
+
+If the target responds, basic IP communication with that address is working.
+
+If it does not respond, possible causes include:
+
+- The target is offline.
+- The target has an incorrect IP address.
+- The systems are on different VLANs.
+- A firewall blocks ICMP.
+- A local routing or subnet configuration is incorrect.
+- The target does not respond to Echo Requests.
+
+For IPv4 local-network communication, inspect ARP information:
+
+```bash
+ip neigh show
+```
+
+Inspect a specific neighbor:
+
+```bash
+ip neigh show 192.168.1.20
+```
+
+If necessary, inspect ARP traffic:
+
+```bash
+sudo tcpdump -i eth0 -nn arp
+```
+
+This helps determine whether the system is successfully resolving the destination's MAC address.
+
+For IPv6, use Neighbor Discovery information:
+
+```bash
+ip -6 neigh show
+```
+
+IPv6 Neighbor Discovery uses ICMPv6 rather than ARP.
+
+#### Testing the Default Gateway
+
+The default gateway is generally the next-hop router used to reach destinations outside the local network.
+
+Test the gateway:
+
+```bash
+ping -c 4 192.168.1.1
+```
+
+If the gateway responds, basic connectivity to the gateway is working.
+
+If it does not respond, investigate:
+
+- Gateway availability.
+- VLAN configuration.
+- Local IP configuration.
+- Subnet mask.
+- ARP resolution.
+- Firewall rules.
+- Physical or wireless connectivity.
+
+A failed ping does not always mean the gateway is unavailable. Some routers intentionally block ICMP Echo Requests.
+
+You can also inspect neighbor information:
+
+```bash
+ip neigh show 192.168.1.1
+```
+
+For IPv4 Ethernet networks, a successfully resolved MAC address is useful evidence that Layer 2 communication with the gateway is working.
+
+#### Testing External IP Connectivity
+
+If local connectivity and gateway communication appear correct, test an external IP address.
+
+```bash
+ping -c 4 1.1.1.1
+```
+
+Another example:
+
+```bash
+ping -c 4 8.8.8.8
+```
+
+If an external IP address responds but domain names do not resolve, DNS may be the problem.
+
+If the external address does not respond, investigate:
+
+- Default routing.
+- Upstream connectivity.
+- Firewall rules.
+- NAT configuration.
+- ISP connectivity.
+- Remote ICMP filtering.
+
+Some networks block ICMP Echo Requests, so a failed ping alone is not sufficient evidence of an Internet connectivity failure.
+
+Test an application-level connection as well:
+
+```bash
+curl -I --connect-timeout 5 https://example.com
+```
+
+This checks whether an HTTPS connection and HTTP response can be established.
+
+#### Testing Connectivity with Different Protocols
+
+ICMP is useful, but not every service uses ICMP.
+
+You can test TCP connectivity with `nc`:
+
+```bash
+nc -vz -w 5 example.com 443
+```
+
+Test SSH connectivity:
+
+```bash
+nc -vz -w 5 192.168.1.20 22
+```
+
+Test an HTTP endpoint:
+
+```bash
+curl -v --connect-timeout 5 http://192.168.1.20
+```
+
+These commands help distinguish basic network reachability from service-specific connectivity.
+
+#### Checking Network Interface Statistics
+
+Network interfaces maintain counters that can reveal transmission and reception problems.
+
+Display interface statistics:
+
+```bash
+ip -s link
+```
+
+Example:
+
+```text
+RX: bytes  packets  errors  dropped
+TX: bytes  packets  errors  dropped
+```
+
+Inspect:
+
+- RX errors.
+- TX errors.
+- RX drops.
+- TX drops.
+- Packet counts.
+- Byte counts.
+
+A growing error or drop counter may indicate a problem with the interface, driver, link, or system resource availability.
+
+Compare counters over time rather than relying on a single reading.
+
+#### Inspecting Physical Link Information
+
+For supported Ethernet devices, `ethtool` provides detailed link information.
+
+Install it if necessary:
+
+```bash
+sudo apt install ethtool
+```
+
+Inspect link information:
+
+```bash
+sudo ethtool eth0
+```
+
+Important fields include:
+
+- Link detected.
+- Speed.
+- Duplex.
+- Auto-negotiation.
+- Supported link modes.
+
+Example:
+
+```text
+Speed: 1000Mb/s
+Duplex: Full
+Auto-negotiation: on
+Link detected: yes
+```
+
+If the link is not detected, investigate cables, switch ports, transceivers, and physical connectivity.
+
+Wireless interfaces require wireless-specific tools and checks, such as:
+
+```bash
+iw dev
+```
+
+#### Troubleshooting with Packet Capture
+
+When basic checks do not identify the problem, capture network traffic.
+
+Capture ICMP traffic:
+
+```bash
+sudo tcpdump -i eth0 -nn icmp
+```
+
+Capture traffic involving a particular host:
+
+```bash
+sudo tcpdump -i eth0 -nn host 192.168.1.20
+```
+
+Capture all traffic involving the default gateway:
+
+```bash
+sudo tcpdump -i eth0 -nn host 192.168.1.1
+```
+
+Save traffic for later analysis:
+
+```bash
+sudo tcpdump -i eth0 -nn -w connectivity.pcap
+```
+
+Packet captures help determine whether requests leave the system and whether responses return.
+
+#### Example: Troubleshooting a System Without Internet Access
+
+Assume a Linux server cannot access the Internet.
+
+Start by checking the interface:
+
+```bash
+ip link show
+```
+
+Check the IP address:
+
+```bash
+ip addr show
+```
+
+Check the routing table:
+
+```bash
+ip route
+```
+
+Test the gateway:
+
+```bash
+ping -c 4 192.168.1.1
+```
+
+Test an external IP:
+
+```bash
+ping -c 4 1.1.1.1
+```
+
+Test DNS:
+
+```bash
+getent hosts example.com
+```
+
+Test HTTPS:
+
+```bash
+curl -I --connect-timeout 5 https://example.com
+```
+
+Possible results:
+
+| Result | Possible Problem |
+|---|---|
+| Interface is down | Interface configuration or link problem. |
+| No IP address | DHCP or static configuration problem. |
+| Gateway unreachable | Local network, VLAN, or gateway problem. |
+| Gateway reachable, external IP unreachable | Routing or upstream connectivity problem. |
+| External IP reachable, domain lookup fails | DNS problem. |
+| DNS works, HTTPS fails | Port, firewall, TLS, proxy, or application problem. |
+
+This approach narrows down the problem before making configuration changes.
+
 ### Troubleshooting DNS Problems
+
+The Domain Name System (DNS) translates domain names into IP addresses.
+
+For example:
+
+```text
+example.com
+    |
+    v
+DNS Resolution
+    |
+    v
+93.184.216.34
+```
+
+DNS is essential for most network applications.
+
+A DNS problem can prevent users from accessing services even when the underlying IP network is working correctly.
+
+DNS troubleshooting involves checking the resolver configuration, testing queries, inspecting DNS responses, and verifying communication with DNS servers.
+
+#### Understanding Common DNS Problems
+
+Common DNS issues include:
+
+**1. DNS Server Unavailable**
+
+The configured DNS server may be offline or unreachable.
+
+**2. Incorrect DNS Configuration**
+
+The system may be configured to use an incorrect or unavailable DNS server.
+
+**3. Incorrect DNS Records**
+
+A domain may have incorrect A, AAAA, CNAME, MX, or other records.
+
+**4. DNS Timeouts**
+
+Queries may not receive responses within the expected time.
+
+**5. DNS Cache Problems**
+
+Cached DNS records may be outdated or inconsistent with current DNS information.
+
+**6. DNS Firewall Restrictions**
+
+Firewall rules may block DNS traffic.
+
+**7. Search Domain Problems**
+
+The resolver may append unexpected search domains to short hostnames.
+
+**8. Encrypted DNS Configuration Problems**
+
+DNS over TLS or DNS over HTTPS may fail because of incorrect service or resolver configuration.
+
+#### Understanding the Linux DNS Resolution Process
+
+Linux name resolution can involve several components.
+
+A simplified resolution process is:
+
+```text
+Application
+     |
+     v
+Name Service Switch (NSS)
+     |
+     v
+/etc/nsswitch.conf
+     |
+     v
+System Resolver Configuration
+     |
+     v
+Local Resolver or DNS Server
+     |
+     v
+DNS Response
+```
+
+The actual process depends on the system configuration.
+
+Important files and services include:
+
+| Component | Purpose |
+|---|---|
+| `/etc/hosts` | Local static hostname mappings. |
+| `/etc/resolv.conf` | Resolver configuration, often managed by another service. |
+| `/etc/nsswitch.conf` | Controls the order of name-service sources. |
+| `systemd-resolved` | Optional local DNS resolver and cache service. |
+| NetworkManager | May manage network and DNS configuration. |
+| `dnsmasq` | Can provide local DNS forwarding and caching. |
+| `named` | DNS server software from BIND. |
+
+#### Inspecting DNS Configuration
+
+Display resolver configuration:
+
+```bash
+cat /etc/resolv.conf
+```
+
+Example:
+
+```text
+nameserver 192.168.1.1
+search example.local
+```
+
+The `nameserver` entry identifies a configured DNS server.
+
+The `search` entry specifies a search domain.
+
+Inspect the name-service configuration:
+
+```bash
+cat /etc/nsswitch.conf
+```
+
+Look for:
+
+```text
+hosts: files dns
+```
+
+This example indicates that local files are checked before DNS.
+
+Other configurations may include `resolve`, `myhostname`, or additional NSS modules.
+
+#### Checking systemd-resolved
+
+On systems using systemd-resolved, inspect resolver status:
+
+```bash
+resolvectl status
+```
+
+Display DNS servers:
+
+```bash
+resolvectl dns
+```
+
+Display domain configuration:
+
+```bash
+resolvectl domain
+```
+
+Inspect a specific interface:
+
+```bash
+resolvectl status eth0
+```
+
+Check whether the service is running:
+
+```bash
+systemctl status systemd-resolved
+```
+
+Not all Linux distributions use systemd-resolved.
+
+If it is not installed or enabled, use the resolver and network management tools configured by the distribution.
+
+#### Testing DNS Resolution with getent
+
+`getent` tests name resolution through the system's configured Name Service Switch.
+
+Resolve a hostname:
+
+```bash
+getent hosts example.com
+```
+
+Resolve a specific hostname using IPv4:
+
+```bash
+getent ahostsv4 example.com
+```
+
+Resolve a hostname using IPv6:
+
+```bash
+getent ahostsv6 example.com
+```
+
+This is particularly useful because applications commonly use the system resolver configuration rather than querying a DNS server directly.
+
+If `getent` fails but a direct DNS query succeeds, investigate NSS configuration, local hosts entries, and resolver integration.
+
+#### Working with dig
+
+`dig` is a command-line DNS lookup utility used to inspect DNS queries and responses.
+
+Install it on Debian and Ubuntu:
+
+```bash
+sudo apt install dnsutils
+```
+
+On Fedora:
+
+```bash
+sudo dnf install bind-utils
+```
+
+On Arch Linux:
+
+```bash
+sudo pacman -S bind
+```
+
+Resolve a domain:
+
+```bash
+dig example.com
+```
+
+Display a concise answer:
+
+```bash
+dig +short example.com
+```
+
+Query an A record:
+
+```bash
+dig example.com A
+```
+
+Query an AAAA record:
+
+```bash
+dig example.com AAAA
+```
+
+Query a CNAME record:
+
+```bash
+dig example.com CNAME
+```
+
+Query MX records:
+
+```bash
+dig example.com MX
+```
+
+Query NS records:
+
+```bash
+dig example.com NS
+```
+
+These queries help verify whether the expected DNS records exist.
+
+#### Testing a Specific DNS Server
+
+To determine whether a particular DNS server is responding, query it directly.
+
+Example:
+
+```bash
+dig @1.1.1.1 example.com
+```
+
+Another example:
+
+```bash
+dig @8.8.8.8 example.com
+```
+
+This allows administrators to compare the responses of different DNS servers.
+
+For example:
+
+```bash
+dig @192.168.1.1 example.com
+dig @1.1.1.1 example.com
+```
+
+If one server responds correctly while another fails, investigate the failing resolver or the network path to it.
+
+Direct queries do not necessarily use the same DNS path as ordinary applications, especially on systems using local DNS proxies or encrypted DNS services.
+
+#### Checking DNS Response Details
+
+A DNS response contains several important sections.
+
+Example:
+
+```text
+;; ->>HEADER<<- opcode: QUERY, status: NOERROR
+;; flags: qr rd ra
+;; QUESTION SECTION:
+;example.com.          IN      A
+
+;; ANSWER SECTION:
+example.com.     300   IN      A   93.184.216.34
+
+;; Query time: 25 msec
+;; SERVER: 192.168.1.1#53
+```
+
+Important fields include:
+
+| Field | Meaning |
+|---|---|
+| `status` | DNS response code. |
+| `NOERROR` | Query completed without a DNS error. |
+| `NXDOMAIN` | Requested domain name does not exist according to the responding DNS server. |
+| `SERVFAIL` | DNS server failed to complete the query. |
+| `REFUSED` | Server refused the query. |
+| `Query time` | Time taken to receive the DNS response. |
+| `SERVER` | DNS server that answered the query. |
+| `ANSWER SECTION` | Returned DNS records. |
+| `AUTHORITY SECTION` | Relevant authority information. |
+| `ADDITIONAL SECTION` | Additional records included in the response. |
+
+A `NOERROR` response does not necessarily mean that the requested record exists. The answer section must also be inspected.
+
+#### Troubleshooting DNS Timeouts
+
+A timeout occurs when a DNS query does not receive a response within the expected time.
+
+Test a query:
+
+```bash
+dig example.com
+```
+
+Inspect the query time and response status.
+
+Test a specific resolver:
+
+```bash
+dig @192.168.1.1 example.com
+```
+
+Capture DNS traffic:
+
+```bash
+sudo tcpdump -i eth0 -nn port 53
+```
+
+Look for:
+
+- DNS queries leaving the client.
+- DNS responses returning.
+- Repeated queries.
+- Requests sent to unexpected servers.
+- Missing responses.
+
+Possible causes include:
+
+- DNS server outage.
+- Firewall restrictions.
+- Incorrect routing.
+- Packet loss.
+- Resolver misconfiguration.
+- Upstream DNS failures.
+
+DNS normally uses UDP port 53, but TCP port 53 is also required for some DNS operations and larger responses.
+
+Blocking TCP port 53 indiscriminately can break DNS resolution in certain situations.
+
+#### Checking DNS over TCP
+
+DNS can use TCP as well as UDP.
+
+Test a DNS query over TCP:
+
+```bash
+dig +tcp example.com
+```
+
+Query a specific DNS server over TCP:
+
+```bash
+dig +tcp @192.168.1.1 example.com
+```
+
+This is useful when investigating UDP fragmentation, filtering, or resolver compatibility problems.
+
+#### Understanding DNS Caching
+
+DNS caching stores previously resolved records to reduce query latency and network traffic.
+
+Caches may exist in:
+
+- Applications.
+- Local resolver services.
+- Network devices.
+- Recursive DNS servers.
+
+If cached information is outdated, a system may continue using an old address until the record expires or the cache is cleared.
+
+On systems using systemd-resolved, flush its cache with:
+
+```bash
+sudo resolvectl flush-caches
+```
+
+Check cache statistics:
+
+```bash
+resolvectl statistics
+```
+
+Not every Linux system has a local DNS cache.
+
+Flushing the local cache does not clear caches held by upstream DNS servers.
+
+#### Inspecting Local Hostname Resolution
+
+The `/etc/hosts` file can override DNS results for locally configured names.
+
+Inspect it:
+
+```bash
+cat /etc/hosts
+```
+
+Example:
+
+```text
+127.0.0.1       localhost
+192.168.1.20    server01.example.local server01
+```
+
+A hostname mapped to an incorrect IP address in this file may cause unexpected resolution behavior.
+
+Test a hostname:
+
+```bash
+getent hosts server01
+```
+
+Remember that the system resolver may consult `/etc/hosts` before DNS, depending on `/etc/nsswitch.conf`.
+
+#### Checking DNS Search Domains
+
+Search domains allow short hostnames to be expanded automatically.
+
+For example:
+
+```text
+server01
+```
+
+May be resolved as:
+
+```text
+server01.example.local
+```
+
+Inspect resolver configuration:
+
+```bash
+cat /etc/resolv.conf
+```
+
+Inspect systemd-resolved domain settings:
+
+```bash
+resolvectl domain
+```
+
+Incorrect search domains can cause unexpected hostname resolution or delays when the resolver tries multiple possible names.
+
+#### Understanding DNS Troubleshooting Results
+
+| Observation | Possible Cause |
+|---|---|
+| `NXDOMAIN` | The requested name does not exist according to the responding server. |
+| `SERVFAIL` | Resolver or upstream DNS problem. |
+| `REFUSED` | Query rejected by DNS server policy. |
+| Timeout | Server unreachable, packet filtering, or no response. |
+| Direct `dig` works but `getent` fails | NSS or local resolver integration problem. |
+| One resolver works, another fails | Resolver-specific or network-path problem. |
+| Incorrect IP returned | Wrong DNS record, stale cache, or local override. |
+| DNS works over TCP but not UDP | Possible UDP filtering or transport issue. |
+
+#### Example: Troubleshooting a Website That Cannot Be Resolved
+
+Assume a Linux system can reach external IP addresses but cannot open a website by its domain name.
+
+First, test the system resolver:
+
+```bash
+getent hosts example.com
+```
+
+Query DNS:
+
+```bash
+dig example.com
+```
+
+Inspect the configured resolver:
+
+```bash
+cat /etc/resolv.conf
+```
+
+Query the configured DNS server directly:
+
+```bash
+dig @192.168.1.1 example.com
+```
+
+Test another resolver:
+
+```bash
+dig @1.1.1.1 example.com
+```
+
+Capture DNS traffic:
+
+```bash
+sudo tcpdump -i eth0 -nn port 53
+```
+
+Finally, test application communication:
+
+```bash
+curl -I --connect-timeout 5 https://example.com
+```
+
+This sequence helps determine whether the problem is related to the local resolver, DNS server, DNS transport, or application connectivity.
 
 ### Troubleshooting Routing Problems
 
+Routing determines how packets travel from a source network to a destination network.
+
+Linux uses routing tables to decide which interface and next-hop gateway should be used for outgoing packets.
+
+Routing problems can prevent communication between systems even when their network interfaces and IP addresses appear correct.
+
+#### Understanding Common Routing Problems
+
+Common routing issues include:
+
+**1. Missing Default Route**
+
+The system has no default gateway and cannot reach destinations outside its directly connected networks.
+
+**2. Incorrect Gateway**
+
+The configured gateway is unavailable or belongs to an incorrect network.
+
+**3. Incorrect Network Prefix**
+
+An incorrect subnet mask or prefix length causes the system to make incorrect local-versus-remote routing decisions.
+
+**4. Missing Static Route**
+
+A route to a remote network has not been configured.
+
+**5. Incorrect Route Metric**
+
+The system selects an unexpected route when multiple routes are available.
+
+**6. Asymmetric Routing**
+
+Traffic travels through different paths in opposite directions, which can cause problems with firewalls and stateful network devices.
+
+**7. IP Forwarding Disabled**
+
+A Linux system acting as a router does not forward packets because IP forwarding is disabled.
+
+**8. Policy Routing Problems**
+
+Routing rules direct traffic according to source addresses, packet marks, or other selectors rather than only the main routing table.
+
+#### Inspecting the Routing Table
+
+Display IPv4 routes:
+
+```bash
+ip -4 route show
+```
+
+Display IPv6 routes:
+
+```bash
+ip -6 route show
+```
+
+Display all routing tables:
+
+```bash
+ip route show table all
+```
+
+Example:
+
+```text
+default via 192.168.1.1 dev eth0
+192.168.1.0/24 dev eth0 proto kernel scope link src 192.168.1.100
+10.10.0.0/16 via 192.168.1.254 dev eth0
+```
+
+Interpretation:
+
+- `default`: Default route.
+- `via`: Next-hop gateway.
+- `dev`: Outgoing network interface.
+- `192.168.1.0/24`: Directly connected network.
+- `10.10.0.0/16`: Remote network reached through another router.
+
+A missing or incorrect route may explain why packets cannot reach their destination.
+
+#### Understanding Route Selection
+
+Linux generally selects the route with the longest matching destination prefix.
+
+This is known as Longest Prefix Match.
+
+For example:
+
+```text
+default via 192.168.1.1 dev eth0
+10.0.0.0/8 via 192.168.1.2 dev eth0
+10.10.0.0/16 via 192.168.1.3 dev eth0
+```
+
+For a destination such as `10.10.5.20`, the `/16` route is more specific than the `/8` route and will generally be selected if the routing rules and tables allow it.
+
+Route metrics can help determine preference between otherwise comparable routes.
+
+Policy routing rules and multiple routing tables can affect the final decision.
+
+#### Checking the Route to a Destination
+
+Use:
+
+```bash
+ip route get 8.8.8.8
+```
+
+Example:
+
+```text
+8.8.8.8 via 192.168.1.1 dev eth0 src 192.168.1.100
+```
+
+This reveals:
+
+- Destination address.
+- Selected gateway.
+- Outgoing interface.
+- Selected source address.
+
+For IPv6:
+
+```bash
+ip -6 route get 2001:4860:4860::8888
+```
+
+This is one of the most useful commands when investigating unexpected routing behavior.
+
+#### Testing Gateway Reachability
+
+Test the configured gateway:
+
+```bash
+ping -c 4 192.168.1.1
+```
+
+Inspect its neighbor entry:
+
+```bash
+ip neigh show 192.168.1.1
+```
+
+For an Ethernet IPv4 network, a failed neighbor resolution can indicate a local Layer 2 problem.
+
+However, a successful neighbor resolution does not guarantee that the gateway can forward traffic to remote networks.
+
+#### Inspecting Network Routes with traceroute
+
+`traceroute` displays intermediate routing hops between a source and destination.
+
+Install it if necessary:
+
+```bash
+sudo apt install traceroute
+```
+
+Run a trace:
+
+```bash
+traceroute example.com
+```
+
+Trace a specific IP address:
+
+```bash
+traceroute 8.8.8.8
+```
+
+Use ICMP probes:
+
+```bash
+traceroute -I 8.8.8.8
+```
+
+Use TCP probes:
+
+```bash
+traceroute -T -p 443 example.com
+```
+
+Different probe methods may produce different results because routers and firewalls handle probe traffic differently.
+
+Asterisks in traceroute output indicate that a probe did not receive a response within the expected time. They do not necessarily mean that the destination or network path is broken.
+
+#### Using tracepath
+
+`tracepath` is another route-diagnostic tool.
+
+Example:
+
+```bash
+tracepath example.com
+```
+
+It can help inspect:
+
+- Network hops.
+- Path MTU information.
+- Possible routing problems.
+
+Check the tool's availability:
+
+```bash
+command -v tracepath
+```
+
+Install the appropriate iputils package if it is missing.
+
+#### Using mtr for Continuous Route Analysis
+
+`mtr` combines traceroute-style path discovery with repeated probing.
+
+Install it:
+
+```bash
+sudo apt install mtr
+```
+
+Run an interactive trace:
+
+```bash
+mtr example.com
+```
+
+Display a report:
+
+```bash
+mtr -r -c 10 example.com
+```
+
+Use TCP probes:
+
+```bash
+mtr -T -P 443 example.com
+```
+
+Important output fields include:
+
+| Field | Description |
+|---|---|
+| Loss% | Percentage of probes without a response. |
+| Snt | Number of probes sent. |
+| Last | Last observed round-trip time. |
+| Avg | Average round-trip time. |
+| Best | Lowest observed round-trip time. |
+| Wrst | Highest observed round-trip time. |
+| StDev | Standard deviation of response times. |
+
+A hop that does not respond to probes may still forward traffic normally.
+
+Packet loss reported at an intermediate hop is not necessarily end-to-end packet loss. Routers may limit or deprioritize responses to diagnostic probes.
+
+Look for loss that continues through subsequent hops and affects the destination before concluding that forwarding is failing.
+
+#### Adding a Static Route
+
+A static route manually defines how to reach a specific network.
+
+Example:
+
+```bash
+sudo ip route add 10.10.0.0/16 via 192.168.1.254 dev eth0
+```
+
+This instructs Linux to reach `10.10.0.0/16` through `192.168.1.254` using `eth0`.
+
+Verify the route:
+
+```bash
+ip route show
+```
+
+Test the destination:
+
+```bash
+ip route get 10.10.5.20
+```
+
+#### Removing an Incorrect Route
+
+Remove a route:
+
+```bash
+sudo ip route del 10.10.0.0/16
+```
+
+Remove a default route:
+
+```bash
+sudo ip route del default
+```
+
+Be extremely careful when deleting the default route on a remote server.
+
+It may immediately interrupt remote connectivity.
+
+#### Replacing a Route
+
+Use `replace` to add a route or update an existing route with the same destination.
+
+```bash
+sudo ip route replace 10.10.0.0/16 via 192.168.1.253 dev eth0
+```
+
+Verify the change:
+
+```bash
+ip route get 10.10.5.20
+```
+
+#### Understanding Route Metrics
+
+When multiple routes can reach the same destination prefix, route metrics can influence which route is preferred.
+
+Example:
+
+```bash
+ip route show
+```
+
+Output:
+
+```text
+default via 192.168.1.1 dev eth0 metric 100
+default via 192.168.2.1 dev wlan0 metric 600
+```
+
+A lower metric is generally preferred among comparable routes in the same routing decision context.
+
+Inspect the selected route:
+
+```bash
+ip route get 8.8.8.8
+```
+
+Do not assume that metric alone explains route selection. Routing tables, rules, and prefix specificity also matter.
+
+#### Inspecting Policy Routing Rules
+
+Linux supports policy-based routing.
+
+Display routing rules:
+
+```bash
+ip rule show
+```
+
+Example:
+
+```text
+0:      from all lookup local
+32766:  from all lookup main
+32767:  from all lookup default
+```
+
+Display a specific routing table:
+
+```bash
+ip route show table main
+```
+
+Policy routing may use:
+
+- Source IP addresses.
+- Destination IP addresses.
+- Firewall marks.
+- Incoming interfaces.
+- Other routing selectors.
+
+When a route appears correct in the main table but packets still take an unexpected path, inspect routing rules and additional routing tables.
+
+#### Checking IP Forwarding
+
+A Linux system can forward packets between network interfaces when configured as a router.
+
+Check IPv4 forwarding:
+
+```bash
+sysctl net.ipv4.ip_forward
+```
+
+Example:
+
+```text
+net.ipv4.ip_forward = 0
+```
+
+Enable IPv4 forwarding temporarily:
+
+```bash
+sudo sysctl -w net.ipv4.ip_forward=1
+```
+
+Check IPv6 forwarding:
+
+```bash
+sysctl net.ipv6.conf.all.forwarding
+```
+
+Enable IPv6 forwarding temporarily:
+
+```bash
+sudo sysctl -w net.ipv6.conf.all.forwarding=1
+```
+
+For persistent configuration, use an appropriate file under:
+
+```text
+/etc/sysctl.d/
+```
+
+Example:
+
+```text
+net.ipv4.ip_forward = 1
+```
+
+Apply configuration:
+
+```bash
+sudo sysctl --system
+```
+
+Enabling forwarding alone does not make a Linux system a fully functioning router.
+
+Correct routes, firewall rules, return paths, and possibly NAT must also be configured.
+
+#### Understanding Asymmetric Routing
+
+Asymmetric routing occurs when packets travel through different network paths in opposite directions.
+
+For example:
+
+```text
+Client
+  |
+  v
+Router A
+  |
+  v
+Server
+
+Server
+  |
+  v
+Router B
+  |
+  v
+Client
+```
+
+This can cause problems with:
+
+- Stateful firewalls.
+- Connection tracking.
+- Network address translation.
+- Security appliances.
+- Some routing configurations.
+
+To investigate asymmetric routing:
+
+1. Capture traffic on both endpoints.
+2. Inspect routing tables.
+3. Check the selected source addresses.
+4. Inspect firewall connection tracking.
+5. Compare forward and return paths.
+
+Do not assume that different forward and return paths are automatically invalid. Asymmetric routing is supported in many network environments, but stateful devices and security policies must account for it.
+
+#### Understanding Common Routing Problems
+
+| Observation | Possible Cause |
+|---|---|
+| No default route | Missing gateway configuration. |
+| Gateway unreachable | Local link, VLAN, address, or gateway problem. |
+| Local network works, remote network fails | Missing route or upstream routing problem. |
+| Traffic exits through the wrong interface | Incorrect route, metric, or policy rule. |
+| Traceroute stops at one hop | Filtering, rate limiting, or routing issue. |
+| Router receives packets but does not forward them | Forwarding disabled or firewall restrictions. |
+| Return traffic uses another path | Asymmetric routing or routing policy. |
+
+#### Example: Troubleshooting a Remote Network That Is Unreachable
+
+Assume a Linux server can communicate with its local network but cannot reach `10.10.5.20`.
+
+Inspect the routing table:
+
+```bash
+ip route
+```
+
+Check the selected route:
+
+```bash
+ip route get 10.10.5.20
+```
+
+Trace the path:
+
+```bash
+traceroute 10.10.5.20
+```
+
+Check gateway reachability:
+
+```bash
+ping -c 4 192.168.1.1
+```
+
+Inspect network interface statistics:
+
+```bash
+ip -s link
+```
+
+Capture traffic to the destination:
+
+```bash
+sudo tcpdump -i eth0 -nn host 10.10.5.20
+```
+
+If the routing table has no route to the remote network, determine the correct gateway with the network administrator before adding a route.
+
+If the route exists but traffic does not reach the destination, investigate intermediate routers, firewall policies, and the return path.
+
 ### Troubleshooting Port and Firewall Issues
+
+A system can have working network connectivity while individual services remain unreachable.
+
+This commonly occurs because:
+
+- The application is not running.
+- The application is not listening on the expected port.
+- The service is bound to the wrong address.
+- A firewall blocks incoming or outgoing traffic.
+- A router or security device filters traffic.
+- NAT or port forwarding is configured incorrectly.
+- The client is connecting to the wrong port.
+
+Port and firewall troubleshooting requires examining both the application and the network path.
+
+#### Understanding Network Ports
+
+A port identifies a communication endpoint associated with a transport protocol.
+
+Common examples include:
+
+| Port | Protocol | Service |
+|---|---|---|
+| 22 | TCP | SSH |
+| 25 | TCP | SMTP |
+| 53 | TCP/UDP | DNS |
+| 67/68 | UDP | DHCPv4 |
+| 80 | TCP | HTTP |
+| 110 | TCP | POP3 |
+| 123 | UDP | NTP |
+| 143 | TCP | IMAP |
+| 443 | TCP | HTTPS |
+| 465 | TCP | SMTP over TLS |
+| 587 | TCP | SMTP submission |
+| 993 | TCP | IMAPS |
+| 995 | TCP | POP3S |
+
+Actual service configurations can use different ports.
+
+A port number alone does not prove which application is running.
+
+#### Checking Listening Ports with ss
+
+`ss` is the preferred modern Linux utility for inspecting sockets.
+
+Display listening TCP sockets:
+
+```bash
+ss -ltn
+```
+
+Display listening UDP sockets:
+
+```bash
+ss -lun
+```
+
+Display all listening TCP and UDP sockets:
+
+```bash
+ss -tuln
+```
+
+Display process information:
+
+```bash
+sudo ss -tulnp
+```
+
+Important options:
+
+| Option | Description |
+|---|---|
+| `-l` | Display listening or bound sockets. |
+| `-t` | TCP sockets. |
+| `-u` | UDP sockets. |
+| `-n` | Numeric addresses and ports. |
+| `-p` | Process information. |
+| `-a` | All sockets. |
+
+TCP sockets have states such as `LISTEN` and `ESTABLISHED`.
+
+UDP does not use TCP-style connection states, even when a UDP socket is displayed as bound or listening by socket-inspection tools.
+
+#### Checking a Specific Port
+
+Check whether a service is listening on port 22:
+
+```bash
+sudo ss -ltnp 'sport = :22'
+```
+
+Check port 80:
+
+```bash
+sudo ss -ltnp 'sport = :80'
+```
+
+Check port 443:
+
+```bash
+sudo ss -ltnp 'sport = :443'
+```
+
+If no matching TCP listener appears, investigate whether the service is running and configured to listen on the expected port.
+
+For UDP:
+
+```bash
+sudo ss -lunp 'sport = :53'
+```
+
+#### Understanding Listening Addresses
+
+The address to which a service binds determines which local interfaces can accept connections.
+
+Common examples:
+
+```text
+127.0.0.1:8080
+```
+
+The service listens only on IPv4 loopback.
+
+```text
+0.0.0.0:8080
+```
+
+The service listens on all local IPv4 interfaces.
+
+```text
+192.168.1.100:8080
+```
+
+The service listens on one specific IPv4 address.
+
+```text
+[::]:8080
+```
+
+The service listens on an IPv6 wildcard address.
+
+Whether an IPv6 wildcard socket also accepts IPv4 connections depends on socket configuration and system settings.
+
+A service bound only to `127.0.0.1` cannot normally be reached directly from another machine using the server's LAN IP address.
+
+#### Identifying the Process Using a Port
+
+Use `ss`:
+
+```bash
+sudo ss -ltnp
+```
+
+You can also use `lsof`:
+
+```bash
+sudo lsof -i :8080
+```
+
+Inspect TCP listeners on port 22:
+
+```bash
+sudo lsof -iTCP:22 -sTCP:LISTEN
+```
+
+Another option is `fuser`:
+
+```bash
+sudo fuser -v 8080/tcp
+```
+
+These tools help identify the process responsible for a listening socket.
+
+Be careful with commands such as `fuser -k`, which can terminate processes using a port.
+
+#### Testing TCP Port Connectivity with nc
+
+`nc` (netcat) is useful for checking whether a TCP port can be reached.
+
+Test SSH:
+
+```bash
+nc -vz -w 5 192.168.1.20 22
+```
+
+Test HTTP:
+
+```bash
+nc -vz -w 5 192.168.1.20 80
+```
+
+Test HTTPS:
+
+```bash
+nc -vz -w 5 example.com 443
+```
+
+A successful connection indicates that a TCP connection could be established.
+
+It does not prove that the application is functioning correctly.
+
+A failed connection can indicate:
+
+- No listening service.
+- Firewall restrictions.
+- Routing problems.
+- Incorrect destination address.
+- Connection refusal.
+- Network timeouts.
+
+#### Understanding Connection Refused vs. Connection Timeout
+
+These errors provide different clues.
+
+**Connection Refused**
+
+A connection attempt receives an explicit rejection, commonly through a TCP RST.
+
+Possible causes:
+
+- No application is listening on the destination port.
+- The application actively rejects the connection.
+- A firewall sends a TCP reset.
+
+**Connection Timeout**
+
+A connection attempt does not receive a response within the expected time.
+
+Possible causes:
+
+- A firewall silently drops packets.
+- The destination is unreachable.
+- Return traffic is blocked.
+- Routing is incorrect.
+- The server is unavailable.
+- The network path is experiencing packet loss.
+
+Neither error alone identifies the exact cause.
+
+#### Inspecting Firewall Configuration with nftables
+
+`nftables` is the modern Linux packet filtering framework.
+
+Display the current ruleset:
+
+```bash
+sudo nft list ruleset
+```
+
+List tables:
+
+```bash
+sudo nft list tables
+```
+
+Inspect a specific table:
+
+```bash
+sudo nft list table inet filter
+```
+
+Inspect chains:
+
+```bash
+sudo nft list chains
+```
+
+When investigating a blocked port, examine:
+
+- Input chains.
+- Output chains.
+- Forward chains.
+- Chain hook and priority.
+- Default chain policies.
+- Accept and drop rules.
+- Port and address matches.
+- Connection-tracking conditions.
+
+A packet may be blocked before it reaches the application.
+
+Do not flush the ruleset as a troubleshooting shortcut. Doing so may remove important security policies and expose the system.
+
+#### Inspecting Firewall Configuration with iptables
+
+Some systems still use `iptables`.
+
+Display IPv4 filter rules:
+
+```bash
+sudo iptables -L -n -v
+```
+
+Display NAT rules:
+
+```bash
+sudo iptables -t nat -L -n -v
+```
+
+Display rules with line numbers:
+
+```bash
+sudo iptables -L -n -v --line-numbers
+```
+
+Inspect IPv6 firewall rules:
+
+```bash
+sudo ip6tables -L -n -v
+```
+
+Check packet and byte counters to determine whether matching rules are receiving traffic.
+
+On many modern Linux distributions, the iptables command may use the nftables backend.
+
+Avoid assuming that iptables and nftables are independent firewall systems.
+
+#### Troubleshooting with UFW
+
+UFW provides a simplified firewall management interface.
+
+Check its status:
+
+```bash
+sudo ufw status
+```
+
+Display detailed status:
+
+```bash
+sudo ufw status verbose
+```
+
+Display numbered rules:
+
+```bash
+sudo ufw status numbered
+```
+
+Check whether SSH is allowed:
+
+```bash
+sudo ufw status | grep 22
+```
+
+Allow SSH:
+
+```bash
+sudo ufw allow 22/tcp
+```
+
+Allow HTTPS:
+
+```bash
+sudo ufw allow 443/tcp
+```
+
+Delete a rule:
+
+```bash
+sudo ufw delete allow 443/tcp
+```
+
+Before changing firewall rules on a remote server, ensure that you have a recovery method and that your current SSH access will remain available.
+
+#### Troubleshooting with firewalld
+
+`firewalld` is a firewall management service used by several Linux distributions.
+
+Check its status:
+
+```bash
+sudo firewall-cmd --state
+```
+
+Display active zones:
+
+```bash
+sudo firewall-cmd --get-active-zones
+```
+
+Display the default zone:
+
+```bash
+sudo firewall-cmd --get-default-zone
+```
+
+List services and ports in a zone:
+
+```bash
+sudo firewall-cmd --list-all
+```
+
+Allow HTTP temporarily:
+
+```bash
+sudo firewall-cmd --add-service=http
+```
+
+Allow HTTPS permanently:
+
+```bash
+sudo firewall-cmd --add-service=https --permanent
+```
+
+Reload firewalld:
+
+```bash
+sudo firewall-cmd --reload
+```
+
+Inspect a specific zone:
+
+```bash
+sudo firewall-cmd --zone=public --list-all
+```
+
+The active zone and interface assignment must be considered when troubleshooting a blocked service.
+
+Do not assume that a rule added to one zone affects all interfaces.
+
+#### Understanding Stateful Firewall Rules
+
+Modern Linux firewalls commonly use connection tracking.
+
+Connection tracking maintains information about network flows.
+
+Common connection states include:
+
+| State | Meaning |
+|---|---|
+| `new` | A new connection is being initiated. |
+| `established` | Packets belong to an established connection. |
+| `related` | Traffic is associated with an existing connection. |
+| `invalid` | Traffic does not match a valid tracked connection. |
+
+A firewall may allow new incoming connections only for specific ports while permitting responses belonging to established connections.
+
+This is why an outbound connection may work even when unsolicited inbound connections are blocked.
+
+#### Inspecting Connection Tracking
+
+On systems with the appropriate tools installed, inspect connection-tracking entries:
+
+```bash
+sudo conntrack -L
+```
+
+Filter by destination port:
+
+```bash
+sudo conntrack -L -p tcp --dport 443
+```
+
+Monitor connection events:
+
+```bash
+sudo conntrack -E
+```
+
+Connection tracking information can help investigate:
+
+- NAT behavior.
+- Stateful firewall decisions.
+- Unexpected connection states.
+- Connection-table exhaustion.
+
+The `conntrack` utility may require installation and kernel support.
+
+#### Understanding NAT and Port Forwarding Problems
+
+Network Address Translation (NAT) modifies network addresses or ports as packets pass through a network device.
+
+Port forwarding allows traffic arriving at a public or external address and port to be redirected to an internal system.
+
+Example:
+
+```text
+Internet Client
+      |
+      v
+Public IP: 203.0.113.10
+      |
+      v
+Router / NAT Device
+      |
+      v
+192.168.1.20:8080
+```
+
+If external users cannot access an internal service, investigate:
+
+- The external destination address.
+- The port forwarding rule.
+- The internal server address.
+- The internal service port.
+- Firewall rules on the router.
+- Firewall rules on the Linux server.
+- The return route.
+- Whether the ISP or upstream network blocks the port.
+
+A correctly configured port-forwarding rule does not automatically guarantee that the internal service is reachable.
+
+#### Capturing Packets to Investigate Port Problems
+
+Capture traffic involving port 443:
+
+```bash
+sudo tcpdump -i eth0 -nn 'tcp port 443'
+```
+
+Capture SYN packets:
+
+```bash
+sudo tcpdump -i eth0 -nn 'tcp[tcpflags] & tcp-syn != 0'
+```
+
+Capture RST packets:
+
+```bash
+sudo tcpdump -i eth0 -nn 'tcp[tcpflags] & tcp-rst != 0'
+```
+
+Capture traffic involving a particular host and port:
+
+```bash
+sudo tcpdump -i eth0 -nn 'host 192.168.1.20 and tcp port 8080'
+```
+
+Interpretation:
+
+- SYN leaves the client but no response arrives: investigate the server, firewall, and return path.
+- SYN reaches the server but no listener exists: investigate the application.
+- RST returns: investigate service availability and rejection behavior.
+- Handshake completes but application fails: investigate the application protocol and service logs.
+
+Capture traffic on both endpoints when possible to distinguish network filtering from application behavior.
+
+#### Checking Service Status and Logs
+
+A service may have a valid firewall rule but still be unavailable because the application is not running.
+
+Check service status:
+
+```bash
+systemctl status nginx
+```
+
+Check recent service logs:
+
+```bash
+journalctl -u nginx -n 50
+```
+
+Follow logs in real time:
+
+```bash
+journalctl -u nginx -f
+```
+
+Replace `nginx` with the actual service name.
+
+Check whether the service is listening:
+
+```bash
+sudo ss -ltnp
+```
+
+A complete investigation should verify both the service process and the network path.
+
+#### Example: Troubleshooting an Unreachable SSH Server
+
+Assume a client cannot connect to a Linux server using SSH.
+
+On the server, inspect the service:
+
+```bash
+systemctl status ssh
+```
+
+On some distributions, the service name is `sshd`:
+
+```bash
+systemctl status sshd
+```
+
+Check the listening socket:
+
+```bash
+sudo ss -ltnp 'sport = :22'
+```
+
+Check firewall configuration:
+
+```bash
+sudo ufw status verbose
+```
+
+Or, where applicable:
+
+```bash
+sudo firewall-cmd --list-all
+```
+
+From the client, test connectivity:
+
+```bash
+nc -vz -w 5 192.168.1.20 22
+```
+
+If necessary, capture SSH traffic on the server:
+
+```bash
+sudo tcpdump -i eth0 -nn 'tcp port 22'
+```
+
+Inspect SSH logs:
+
+```bash
+sudo journalctl -u ssh -n 50
+```
+
+Or:
+
+```bash
+sudo journalctl -u sshd -n 50
+```
+
+This helps determine whether the problem is caused by the service, firewall, routing, or authentication.
+
+**Important:** Never restart or reconfigure the SSH service or firewall on a remote production system without ensuring an alternative access path or recovery mechanism.
 
 ### Analyzing Network Performance Problems
 
+Network performance problems occur when communication is slower, less reliable, or less efficient than expected.
+
+A network can remain technically connected while experiencing poor performance.
+
+Common symptoms include:
+
+- Slow downloads.
+- Slow website loading.
+- High latency.
+- Packet loss.
+- Unstable connections.
+- Low throughput.
+- Frequent TCP retransmissions.
+- DNS delays.
+- Uneven application response times.
+
+Performance analysis requires examining several metrics and understanding how they interact.
+
+#### Understanding Network Performance Metrics
+
+Important network performance metrics include:
+
+**1. Latency**
+
+The time required for data to travel between two endpoints and for a response to return.
+
+It is commonly measured in milliseconds.
+
+**2. Packet Loss**
+
+The percentage of packets that do not reach their expected destination or are not observed as expected.
+
+**3. Throughput**
+
+The amount of data successfully transferred over a period of time.
+
+It is commonly measured in bits per second.
+
+**4. Bandwidth**
+
+The maximum theoretical or configured data-carrying capacity of a network link.
+
+**5. Jitter**
+
+Variation in packet delay over time.
+
+**6. Retransmissions**
+
+Packets sent again because the sender did not receive the expected acknowledgment.
+
+**7. Interface Errors and Drops**
+
+Packets that are received or transmitted incorrectly or discarded by network interfaces or processing components.
+
+These metrics provide different views of network performance.
+
+#### Understanding Latency
+
+Latency measures how long communication takes.
+
+Use `ping` to estimate round-trip time:
+
+```bash
+ping -c 10 8.8.8.8
+```
+
+Example:
+
+```text
+64 bytes from 8.8.8.8: icmp_seq=1 ttl=117 time=24.5 ms
+64 bytes from 8.8.8.8: icmp_seq=2 ttl=117 time=25.1 ms
+```
+
+The `time` field represents the observed round-trip time.
+
+High latency may be caused by:
+
+- Long physical distances.
+- Congested network links.
+- Wireless interference.
+- Routing inefficiencies.
+- Queueing delays.
+- Overloaded systems.
+- VPN or tunnel overhead.
+
+Compare latency to multiple destinations to identify where delays may be introduced.
+
+A high RTT to one destination does not necessarily indicate that the local network is slow.
+
+#### Measuring Packet Loss
+
+Packet loss occurs when packets fail to reach their intended destination or are not successfully observed by the receiving endpoint.
+
+Use:
+
+```bash
+ping -c 100 192.168.1.1
+```
+
+Example:
+
+```text
+100 packets transmitted, 98 received, 2% packet loss
+```
+
+This indicates that two percent of the transmitted probes did not receive replies.
+
+Possible causes include:
+
+- Network congestion.
+- Wireless interference.
+- Faulty cables.
+- Interface errors.
+- Overloaded routers.
+- Firewall policies.
+- ICMP rate limiting.
+- Problems along the network path.
+
+ICMP probe loss does not always mean that application traffic is experiencing the same loss rate.
+
+Compare multiple destinations and use application-level tests where possible.
+
+#### Understanding Jitter
+
+Jitter is the variation in packet delay.
+
+For example:
+
+```text
+Packet 1: 20 ms
+Packet 2: 22 ms
+Packet 3: 85 ms
+Packet 4: 24 ms
+Packet 5: 90 ms
+```
+
+These varying delays may cause problems for real-time applications.
+
+Jitter is particularly important for:
+
+- Voice over IP.
+- Video conferencing.
+- Online gaming.
+- Real-time media streaming.
+
+Use tools such as `mtr` and appropriate UDP performance tests to investigate delay variation.
+
+Ping output can provide basic observations, but it is not a complete standardized jitter measurement.
+
+#### Measuring Network Throughput with iperf3
+
+`iperf3` is a network performance testing tool used to measure throughput between two systems.
+
+Install it on Debian and Ubuntu:
+
+```bash
+sudo apt install iperf3
+```
+
+On Fedora:
+
+```bash
+sudo dnf install iperf3
+```
+
+On Arch Linux:
+
+```bash
+sudo pacman -S iperf3
+```
+
+Start the server:
+
+```bash
+iperf3 -s
+```
+
+Run a client test from another system:
+
+```bash
+iperf3 -c 192.168.1.20
+```
+
+The output reports transfer volume and throughput.
+
+Run a reverse-direction test:
+
+```bash
+iperf3 -c 192.168.1.20 -R
+```
+
+Use multiple parallel streams:
+
+```bash
+iperf3 -c 192.168.1.20 -P 4
+```
+
+Use UDP testing:
+
+```bash
+iperf3 -c 192.168.1.20 -u -b 10M
+```
+
+UDP testing can provide information about:
+
+- Datagram throughput.
+- Jitter estimates.
+- Datagram loss.
+
+The test rate should be selected carefully to avoid overwhelming the network.
+
+`iperf3` normally uses TCP port 5201 unless configured otherwise. Firewall rules must permit the test traffic.
+
+Use iperf3 only between systems and networks where you have authorization.
+
+#### Monitoring Interface Throughput
+
+Inspect interface counters:
+
+```bash
+ip -s link show eth0
+```
+
+The RX and TX byte counters are cumulative.
+
+To estimate throughput, take two readings separated by a known time interval.
+
+For example:
+
+```bash
+cat /sys/class/net/eth0/statistics/rx_bytes
+```
+
+Wait 5 seconds, then run it again.
+
+Calculate the approximate receive rate:
+
+```text
+Throughput (bits/s) =
+    (New Bytes - Old Bytes) * 8
+    --------------------------------
+              Time (seconds)
+```
+
+Example:
+
+If the counter increases by 10,000,000 bytes in 5 seconds:
+
+```text
+10,000,000 * 8 / 5 = 16,000,000 bits/s
+```
+
+The estimated rate is 16 Mbps.
+
+This measures interface-level traffic, not necessarily application-level useful throughput.
+
+#### Monitoring Real-Time Network Usage
+
+Several Linux tools can display network usage.
+
+**1. nload**
+
+Displays incoming and outgoing traffic rates.
+
+Install:
+
+```bash
+sudo apt install nload
+```
+
+Run:
+
+```bash
+nload
+```
+
+Select a specific interface where supported:
+
+```bash
+nload eth0
+```
+
+**2. iftop**
+
+Displays bandwidth usage by network connections.
+
+Install:
+
+```bash
+sudo apt install iftop
+```
+
+Run:
+
+```bash
+sudo iftop -i eth0
+```
+
+**3. bmon**
+
+Provides an interface-oriented bandwidth monitor.
+
+Install:
+
+```bash
+sudo apt install bmon
+```
+
+Run:
+
+```bash
+bmon
+```
+
+**4. vnstat**
+
+Tracks network traffic over time.
+
+Install:
+
+```bash
+sudo apt install vnstat
+```
+
+Display traffic statistics:
+
+```bash
+vnstat
+```
+
+Display daily statistics:
+
+```bash
+vnstat -d
+```
+
+Display monthly statistics:
+
+```bash
+vnstat -m
+```
+
+Historical data requires the vnStat service to be running and collecting statistics.
+
+Package names and installation methods may vary by distribution.
+
+#### Inspecting Network Interface Errors
+
+Display detailed interface counters:
+
+```bash
+ip -s link show eth0
+```
+
+Inspect driver-specific statistics:
+
+```bash
+sudo ethtool -S eth0
+```
+
+Possible indicators include:
+
+- RX errors.
+- TX errors.
+- CRC errors.
+- Dropped packets.
+- Missed packets.
+- Carrier errors.
+- Queue-related drops.
+
+Driver-specific counters vary between network devices.
+
+An increasing CRC error count may suggest physical-layer problems, such as cable or transceiver issues.
+
+A growing drop count may indicate congestion, buffer pressure, or resource limitations.
+
+Always compare counter values over time.
+
+#### Inspecting TCP Performance
+
+TCP provides reliability through sequence numbers, acknowledgments, retransmissions, and flow control.
+
+Inspect active TCP sockets:
+
+```bash
+ss -ti
+```
+
+Display TCP connection statistics:
+
+```bash
+ss -s
+```
+
+Inspect TCP retransmission counters:
+
+```bash
+nstat | grep TcpRetransSegs
+```
+
+Inspect TCP socket memory:
+
+```bash
+ss -tm
+```
+
+These commands can help identify:
+
+- High retransmission activity.
+- Socket buffer pressure.
+- Large numbers of connections.
+- Unusual TCP states.
+- Connection resource usage.
+
+A high retransmission count may indicate packet loss or congestion, but it should be evaluated over a time interval and in relation to traffic volume.
+
+#### Understanding TCP Window Size
+
+TCP uses a receive window to control how much unacknowledged data a sender can transmit.
+
+The advertised window represents the receiver's available capacity for incoming data, subject to TCP window scaling and other protocol behavior.
+
+A small receive window may limit throughput in some situations.
+
+Inspect TCP socket information:
+
+```bash
+ss -ti
+```
+
+Look for fields such as:
+
+- `rtt`
+- `rto`
+- `cwnd`
+- `pacing_rate`
+- `delivery_rate`
+- `bytes_acked`
+
+The exact fields depend on kernel version and socket state.
+
+These values help investigate congestion control and TCP performance.
+
+#### Understanding MTU and Fragmentation Problems
+
+The Maximum Transmission Unit determines the maximum packet size supported by a link at a particular layer.
+
+A common Ethernet MTU is 1500 bytes.
+
+Incorrect MTU configuration can cause:
+
+- Fragmentation.
+- Packet drops.
+- Slow connections.
+- VPN connectivity problems.
+- Websites that load partially or not at all.
+- Applications that work only with smaller payloads.
+
+Inspect the interface MTU:
+
+```bash
+ip link show eth0
+```
+
+Test IPv4 Path MTU behavior:
+
+```bash
+ping -M do -s 1472 192.168.1.1
+```
+
+The `-M do` option requests that IPv4 packets not be fragmented.
+
+For a typical 1500-byte IPv4 MTU, 1472 bytes of ICMP payload plus the 28 bytes of IPv4 and ICMP headers equals 1500 bytes.
+
+The test destination and network path must support the probe for the result to be meaningful.
+
+For IPv6, routers do not fragment packets on behalf of the sender. Path MTU Discovery relies on ICMPv6 Packet Too Big messages.
+
+Blocking these messages can cause serious connectivity problems.
+
+#### Checking Network Congestion
+
+Congestion occurs when the amount of traffic exceeds the available capacity of a network path or processing component.
+
+Possible symptoms include:
+
+- Increased latency.
+- Packet loss.
+- TCP retransmissions.
+- Reduced throughput.
+- Unstable application response times.
+
+Inspect interface traffic:
+
+```bash
+ip -s link show
+```
+
+Monitor bandwidth:
+
+```bash
+iftop -i eth0
+```
+
+Inspect active connections:
+
+```bash
+ss -tunap
+```
+
+Inspect route performance:
+
+```bash
+mtr -r -c 20 example.com
+```
+
+Compare traffic volume, interface counters, latency, and packet loss to identify possible congestion points.
+
+#### Investigating Slow DNS as a Performance Problem
+
+Sometimes the network itself is healthy, but applications appear slow because DNS queries take too long.
+
+Measure DNS query time:
+
+```bash
+dig example.com
+```
+
+Inspect the `Query time` field.
+
+Compare two DNS servers:
+
+```bash
+dig @192.168.1.1 example.com
+dig @1.1.1.1 example.com
+```
+
+Check system name resolution:
+
+```bash
+time getent hosts example.com
+```
+
+Slow DNS resolution may result from:
+
+- Unresponsive DNS servers.
+- Incorrect resolver configuration.
+- Repeated search-domain attempts.
+- Network latency.
+- DNS timeouts.
+- Resolver service problems.
+
+Do not change DNS servers without considering the network's DNS policies and requirements.
+
+#### Investigating Slow HTTP and HTTPS Connections
+
+Use `curl` to measure different stages of an HTTP request.
+
+Example:
+
+```bash
+curl -o /dev/null -s -w '
+DNS Lookup:       %{time_namelookup}s
+TCP Connection:   %{time_connect}s
+TLS Handshake:    %{time_appconnect}s
+First Byte:       %{time_starttransfer}s
+Total Time:       %{time_total}s
+' https://example.com
+```
+
+Important measurements include:
+
+| Metric | Meaning |
+|---|---|
+| `time_namelookup` | Time required for name resolution. |
+| `time_connect` | Time until the TCP connection is established. |
+| `time_appconnect` | Time until TLS connection establishment is complete. |
+| `time_starttransfer` | Time until the first response byte is received. |
+| `time_total` | Total request duration. |
+
+These measurements help separate DNS delays, TCP connection delays, TLS delays, and server response delays.
+
+The timings are cumulative milestones, so they should not all be added together.
+
+#### Monitoring Network Statistics Over Time
+
+The `sar` command can collect and display system performance statistics.
+
+Install the `sysstat` package if necessary:
+
+```bash
+sudo apt install sysstat
+```
+
+Display network device statistics:
+
+```bash
+sar -n DEV 1 5
+```
+
+Display TCP statistics:
+
+```bash
+sar -n TCP,ETCP 1 5
+```
+
+These reports can provide information about:
+
+- Interface throughput.
+- Packet rates.
+- TCP activity.
+- Network errors.
+- Retransmission behavior.
+
+Historical statistics require the relevant sysstat collection service to be configured and running.
+
+#### Understanding Common Network Performance Problems
+
+| Symptom | Possible Cause | Useful Tools |
+|---|---|---|
+| High latency | Congestion, routing, or overloaded systems | `ping`, `mtr` |
+| Packet loss | Link errors, congestion, interference | `ping`, `ip -s link`, `tcpdump` |
+| Low throughput | TCP limitations, congestion, bandwidth limits | `iperf3`, `ss`, `iftop` |
+| High retransmissions | Packet loss or delayed acknowledgments | `ss -ti`, `nstat`, `tshark` |
+| Slow DNS | Resolver or DNS server problems | `dig`, `getent`, `tcpdump` |
+| Slow HTTPS | DNS, TCP, TLS, or server response delays | `curl`, `tcpdump` |
+| Interface errors | Cable, transceiver, driver, or hardware issues | `ethtool`, `ip -s link` |
+| High jitter | Variable queueing delay or unstable wireless links | `mtr`, `iperf3` |
+| MTU-related failures | Incorrect MTU or blocked PMTUD messages | `ping`, `tracepath`, `tcpdump` |
+
+#### Building a Network Performance Monitoring Script
+
+The following script gathers basic network information for a selected interface.
+
+```bash
+#!/usr/bin/env bash
+
+set -u
+
+interface="${1:-eth0}"
+
+if ! ip link show dev "$interface" >/dev/null 2>&1; then
+    printf 'Error: Interface not found: %s\n' "$interface" >&2
+    exit 1
+fi
+
+printf '%s\n' "======================================"
+printf '%s\n' " Linux Network Performance Report"
+printf '%s\n' "======================================"
+
+printf '\n--- Interface Information ---\n'
+ip -details link show dev "$interface"
+
+printf '\n--- IP Addresses ---\n'
+ip addr show dev "$interface"
+
+printf '\n--- Interface Statistics ---\n'
+ip -s link show dev "$interface"
+
+printf '\n--- Routing Table ---\n'
+ip route show
+
+printf '\n--- Network Socket Summary ---\n'
+ss -s
+
+printf '\n--- Active TCP Connections ---\n'
+ss -tn
+
+printf '\n--- Listening TCP and UDP Sockets ---\n'
+sudo ss -tuln
+
+printf '\n--- Neighbor Information ---\n'
+ip neigh show
+
+printf '\n--- TCP Statistics ---\n'
+if command -v nstat >/dev/null 2>&1; then
+    nstat -az
+else
+    printf '%s\n' "nstat is not installed."
+fi
+
+printf '\n======================================\n'
+printf '%s\n' "Network report completed."
+printf '%s\n' "======================================"
+```
+
+Save the script:
+
+```text
+network-report.sh
+```
+
+Make it executable:
+
+```bash
+chmod +x network-report.sh
+```
+
+Run it:
+
+```bash
+./network-report.sh eth0
+```
+
+The default interface is `eth0`, but modern Linux systems may use names such as `enp0s3`, `ens33`, or `wlan0`.
+
+Provide the correct interface name when running the script.
+
+The script provides a snapshot of the system's network state. For actual performance monitoring, collect multiple samples over time and compare the results.
+
+#### Establishing a Network Troubleshooting Baseline
+
+A baseline is a record of normal network behavior.
+
+It helps administrators determine whether current performance is unusual.
+
+A useful baseline may include:
+
+- Normal round-trip latency.
+- Typical packet loss.
+- Average interface throughput.
+- Expected DNS response time.
+- Normal TCP retransmission rate.
+- Typical number of active connections.
+- Interface error and drop counters.
+- Normal application response time.
+
+For example, if a server normally responds in 15 ms but suddenly requires 200 ms, the difference may indicate a performance problem.
+
+However, baseline values must account for normal variations in traffic, time of day, destination, and workload.
+
+#### Best Practices for Network Troubleshooting
+
+1. Start with the simplest possible tests.
+2. Investigate one network layer at a time.
+3. Verify interface state and IP configuration.
+4. Inspect the routing table before changing routes.
+5. Distinguish connectivity problems from DNS problems.
+6. Check whether the application is actually listening.
+7. Inspect firewall rules before changing them.
+8. Use packet captures when ordinary tests are insufficient.
+9. Compare measurements over time.
+10. Correlate network information with application and system logs.
+11. Avoid changing multiple configuration settings simultaneously.
+12. Record the original configuration before making changes.
+13. Verify the result after every corrective action.
+14. Use authorized test environments for network diagnostics.
+15. Avoid exposing production systems through unnecessary firewall changes.
+
+#### A Complete Network Troubleshooting Checklist
+
+When investigating a Linux network problem, use the following checklist:
+
+**Network Interface**
+
+- [ ] Is the interface present?
+- [ ] Is the interface administratively enabled?
+- [ ] Is the physical or wireless link operational?
+- [ ] Are there interface errors or dropped packets?
+
+**IP Configuration**
+
+- [ ] Does the interface have the expected IP address?
+- [ ] Is the subnet prefix correct?
+- [ ] Is the address configured through the expected method?
+- [ ] Are there duplicate-address symptoms?
+
+**Routing**
+
+- [ ] Is the default route present?
+- [ ] Is the correct gateway configured?
+- [ ] Does `ip route get` select the expected route?
+- [ ] Are static routes and routing rules correct?
+
+**Connectivity**
+
+- [ ] Does loopback communication work?
+- [ ] Can the system reach a local host?
+- [ ] Can the system reach its gateway?
+- [ ] Can the system reach an external destination?
+- [ ] Is ICMP filtering affecting diagnostic results?
+
+**DNS**
+
+- [ ] Is resolver configuration correct?
+- [ ] Can the configured DNS server be reached?
+- [ ] Do DNS queries receive responses?
+- [ ] Does system name resolution work?
+- [ ] Are the expected DNS records returned?
+
+**Ports and Firewalls**
+
+- [ ] Is the application running?
+- [ ] Is the application listening on the expected port?
+- [ ] Is it bound to the correct address?
+- [ ] Are firewall rules allowing the required traffic?
+- [ ] Are NAT and port-forwarding rules correct?
+- [ ] Can the client establish the required connection?
+
+**Performance**
+
+- [ ] Is latency within the expected range?
+- [ ] Is packet loss occurring?
+- [ ] Is throughput sufficient?
+- [ ] Are TCP retransmissions increasing?
+- [ ] Are interface errors or drops increasing?
+- [ ] Is DNS or application response time unusually high?
+
+**Packet Analysis**
+
+- [ ] Is the correct interface being captured?
+- [ ] Are capture filters appropriate?
+- [ ] Are requests leaving the source?
+- [ ] Are responses returning?
+- [ ] Are there unexpected TCP resets or retransmissions?
+- [ ] Have sensitive capture files been protected?
+
+
 ---
+
 
 ## Practical Exercises
 
+### Exercise 1: Inspecting Network Interfaces
+
+**Objective:** Identify network interfaces and inspect their configuration.
+
+**Tasks:**
+
+1. Display all available network interfaces.
+2. Identify the active network interfaces.
+3. Display the IPv4 and IPv6 addresses assigned to each interface.
+4. Inspect the MAC address of your primary network interface.
+5. Display interface statistics, including received and transmitted packets.
+6. Identify interfaces that are administratively down or operationally inactive.
+
+**Commands:**
+
+```bash
+ip link show
+ip addr show
+ip -br addr
+ip -s link
+```
+
+**Questions:**
+
+- What is the difference between an interface being administratively down and operationally down?
+- Which command displays the MAC address?
+- What information can you obtain from interface statistics?
+
 ---
 
-**Goal:**
+### Exercise 2: Testing Network Connectivity with ping
+
+**Objective:** Test network reachability and analyze packet loss and latency.
+
+**Tasks:**
+
+1. Test connectivity to the loopback address.
+2. Ping your default gateway.
+3. Test connectivity to a public IP address.
+4. Test connectivity to a domain name.
+5. Send a limited number of ICMP Echo Requests.
+6. Display a summary of transmitted and received packets.
+7. Compare the latency of multiple destinations.
+
+**Commands:**
+
+```bash
+ping 127.0.0.1
+ping -c 4 <gateway-ip>
+ping -c 4 1.1.1.1
+ping -c 4 example.com
+ping -i 0.5 -c 10 8.8.8.8
+```
+
+**Questions:**
+
+- What does `Destination Host Unreachable` indicate?
+- What does packet loss mean?
+- Why might a server reject ICMP requests while still providing other network services?
+- What is the difference between minimum, average, and maximum round-trip time?
+
+---
+
+### Exercise 3: Analyzing Packet Loss and Latency
+
+**Objective:** Investigate network quality using ICMP diagnostics.
+
+**Tasks:**
+
+1. Ping your default gateway several times.
+2. Record the average round-trip time.
+3. Repeat the test against a public IP address.
+4. Compare packet loss between the two destinations.
+5. Identify whether latency is consistent or fluctuating.
+6. Repeat the test at different times and compare the results.
+
+**Commands:**
+
+```bash
+ping -c 20 <gateway-ip>
+ping -c 20 1.1.1.1
+ping -c 20 8.8.8.8
+```
+
+**Questions:**
+
+- What is the difference between latency and packet loss?
+- What might cause high latency on a local network?
+- Why can packet loss occur even when the destination is reachable?
+- Does high latency always indicate a network failure?
+
+---
+
+### Exercise 4: Tracing Network Routes
+
+**Objective:** Discover the path packets take to reach remote destinations.
+
+**Tasks:**
+
+1. Trace the route to a public IP address.
+2. Trace the route to a domain name.
+3. Identify the first hop, intermediate routers, and destination.
+4. Compare routes to two different destinations.
+5. Identify hops that do not respond to probes.
+6. Compare the output of `traceroute` and `tracepath`.
+
+**Commands:**
+
+```bash
+traceroute 1.1.1.1
+traceroute example.com
+
+tracepath 8.8.8.8
+```
+
+**Questions:**
+
+- What does each hop represent?
+- Why might some hops display `* * *`?
+- What is the difference between `traceroute` and `tracepath`?
+- Does a non-responsive router necessarily indicate packet loss?
+
+---
+
+### Exercise 5: Inspecting Network Connections with ss
+
+**Objective:** Inspect active network connections and listening sockets.
+
+**Tasks:**
+
+1. Display all TCP connections.
+2. Display all UDP sockets.
+3. Display listening TCP sockets.
+4. Display listening TCP and UDP sockets with numeric addresses and port numbers.
+5. Identify the processes associated with listening sockets.
+6. Find established TCP connections.
+7. Inspect connections associated with a specific port.
+
+**Commands:**
+
+```bash
+ss -t
+ss -u
+ss -ltn
+ss -tuln
+sudo ss -tulnp
+ss -tan state established
+ss -ltnp 'sport = :22'
+```
+
+**Questions:**
+
+- What is the difference between a listening socket and an established connection?
+- What does the `-p` option display?
+- Why might process information be unavailable without elevated privileges?
+- What does the `LISTEN` state represent?
+
+---
+
+### Exercise 6: Working with netstat
+
+**Objective:** Practice inspecting network connections and statistics using `netstat`.
+
+**Tasks:**
+
+1. Display all active network connections.
+2. Display listening TCP ports.
+3. Display listening UDP ports.
+4. Display routing table information.
+5. Display network interface statistics.
+6. Display TCP and UDP protocol statistics.
+7. Compare the output of `netstat` with `ss`.
+
+**Commands:**
+
+```bash
+netstat -a
+netstat -tuln
+netstat -r
+netstat -i
+netstat -s
+```
+
+**Questions:**
+
+- Why is `netstat` considered a legacy tool on many Linux distributions?
+- Which modern command can replace `netstat -r`?
+- Which command can replace `netstat -i`?
+- What additional information can `ss` provide?
+
+---
+
+### Exercise 7: Identifying Listening Ports and Processes
+
+**Objective:** Identify applications listening on network ports.
+
+**Tasks:**
+
+1. List all listening TCP and UDP ports.
+2. Identify the process listening on port 22, if available.
+3. Identify the process listening on port 80 or 443, if available.
+4. Inspect the local addresses on which these processes are listening.
+5. Use `lsof` to inspect network-related processes.
+6. Identify whether a service listens on localhost or all available IPv4 interfaces.
+
+**Commands:**
+
+```bash
+sudo ss -tulnp
+
+sudo ss -ltnp 'sport = :22'
+
+sudo lsof -i -n -P
+
+sudo lsof -iTCP:22 -sTCP:LISTEN
+```
+
+**Questions:**
+
+- What is the difference between `127.0.0.1` and `0.0.0.0`?
+- Why is a service bound to `127.0.0.1` generally inaccessible directly from another machine?
+- How can you identify which process owns a listening port?
+- What could cause a port conflict?
+
+---
+
+### Exercise 8: Analyzing Network Statistics
+
+**Objective:** Monitor network interface and protocol statistics.
+
+**Tasks:**
+
+1. Display received and transmitted packet counters.
+2. Inspect interface error and drop counters.
+3. Display a summary of socket statistics.
+4. Inspect TCP and UDP protocol counters.
+5. Identify interfaces with unusually high error or drop counts.
+6. Observe how counters change while generating network traffic.
+
+**Commands:**
+
+```bash
+ip -s link
+
+ss -s
+
+netstat -s
+
+nstat
+
+watch -n 2 'ip -s link'
+```
+
+**Questions:**
+
+- What is the difference between received errors and dropped packets?
+- Why should network counters be monitored over time?
+- What might cause an increasing number of interface errors?
+- Why do cumulative counters not necessarily indicate a current problem?
+
+---
+
+### Exercise 9: Understanding ICMP Messages
+
+**Objective:** Understand how ICMP helps diagnose network problems.
+
+**Tasks:**
+
+1. Generate ICMP Echo Requests using `ping`.
+2. Inspect ICMP traffic using `tcpdump`.
+3. Identify ICMP Echo Request and Echo Reply messages.
+4. Identify Destination Unreachable messages when they occur.
+5. Observe how TTL expiration can generate ICMP Time Exceeded messages.
+6. Compare successful and unsuccessful connectivity tests.
+
+**Commands:**
+
+```bash
+ping -c 4 1.1.1.1
+
+sudo tcpdump -ni any icmp
+
+sudo tcpdump -ni any 'icmp and host 1.1.1.1'
+```
+
+**Questions:**
+
+- Which ICMP message types are commonly used by `ping`?
+- What does Destination Unreachable indicate?
+- What is the purpose of Time Exceeded?
+- Why is ICMP important for network troubleshooting?
+
+---
+
+### Exercise 10: Capturing Network Traffic with tcpdump
+
+**Objective:** Capture and inspect network packets.
+
+**Tasks:**
+
+1. List available capture interfaces.
+2. Capture traffic on your primary network interface.
+3. Capture only a limited number of packets.
+4. Display numeric IP addresses and port numbers.
+5. Capture traffic associated with a specific host.
+6. Capture TCP traffic only.
+7. Capture UDP traffic only.
+8. Stop the capture and inspect the output.
+
+**Commands:**
+
+```bash
+sudo tcpdump -D
+
+sudo tcpdump -i eth0
+
+sudo tcpdump -i eth0 -c 20
+
+sudo tcpdump -i eth0 -nn
+
+sudo tcpdump -i eth0 host 1.1.1.1
+
+sudo tcpdump -i eth0 tcp
+
+sudo tcpdump -i eth0 udp
+```
+
+**Note:** Replace `eth0` with the actual interface name on your system. You can also use `any` to capture from multiple interfaces where supported.
+
+**Questions:**
+
+- What does the `-i` option specify?
+- What is the purpose of `-c`?
+- Why is `-nn` useful during packet analysis?
+- What is the difference between capturing TCP and UDP traffic?
+
+---
+
+### Exercise 11: Capturing and Filtering Network Traffic
+
+**Objective:** Use packet filters to capture only relevant network traffic.
+
+**Tasks:**
+
+1. Capture traffic associated with a specific host.
+2. Capture traffic from a specific source IP address.
+3. Capture traffic destined for a specific IP address.
+4. Capture traffic using a specific TCP port.
+5. Capture DNS traffic.
+6. Capture HTTP traffic.
+7. Capture traffic from a specific network.
+8. Combine multiple filters using logical operators.
+
+**Commands:**
+
+```bash
+sudo tcpdump -ni any host 192.168.1.10
+
+sudo tcpdump -ni any src host 192.168.1.10
+
+sudo tcpdump -ni any dst host 192.168.1.10
+
+sudo tcpdump -ni any tcp port 443
+
+sudo tcpdump -ni any port 53
+
+sudo tcpdump -ni any tcp port 80
+
+sudo tcpdump -ni any net 192.168.1.0/24
+
+sudo tcpdump -ni any 'tcp and port 443'
+
+sudo tcpdump -ni any 'host 192.168.1.10 and (port 22 or port 443)'
+```
+
+**Questions:**
+
+- What is the difference between `src` and `dst`?
+- What is the purpose of `and`, `or`, and `not`?
+- What is a Berkeley Packet Filter (BPF)?
+- Why are packet filters useful when analyzing large amounts of traffic?
+
+---
+
+### Exercise 12: Saving and Reading Packet Captures
+
+**Objective:** Save packet captures for later inspection.
+
+**Tasks:**
+
+1. Capture network traffic and save it to a PCAP file.
+2. Limit the capture to a specific number of packets.
+3. Read the saved capture file using `tcpdump`.
+4. Display packet contents in ASCII format.
+5. Display packet contents in hexadecimal and ASCII formats.
+6. Capture traffic using a limited snapshot length.
+7. Compare the results of reading a capture with different display options.
+
+**Commands:**
+
+```bash
+sudo tcpdump -ni any -c 100 -w network_capture.pcap
+
+tcpdump -nn -r network_capture.pcap
+
+tcpdump -A -r network_capture.pcap
+
+tcpdump -X -r network_capture.pcap
+
+sudo tcpdump -ni any -s 96 -w limited_capture.pcap
+```
+
+**Questions:**
+
+- What is a PCAP file?
+- What is the difference between `-w` and `-r`?
+- What does the snapshot length control?
+- Why might a packet capture not contain the complete application payload?
+
+---
+
+### Exercise 13: Analyzing DNS Traffic
+
+**Objective:** Investigate DNS queries and responses through packet analysis.
+
+**Tasks:**
+
+1. Generate a DNS query by resolving a domain name.
+2. Capture DNS traffic using `tcpdump`.
+3. Identify DNS query packets.
+4. Identify DNS response packets.
+5. Inspect the source and destination addresses.
+6. Identify the queried domain and returned records when visible.
+7. Compare DNS traffic over UDP and TCP where applicable.
+
+**Commands:**
+
+```bash
+getent hosts example.com
+
+dig example.com
+
+sudo tcpdump -ni any -nn port 53
+
+sudo tcpdump -ni any -vv 'udp port 53'
+```
+
+**Questions:**
+
+- Which transport protocols can DNS use?
+- What is the difference between a DNS query and a DNS response?
+- Why might DNS use TCP instead of UDP?
+- Can encrypted DNS traffic be inspected like ordinary DNS traffic?
+
+---
+
+### Exercise 14: Inspecting TCP Connections and the Three-Way Handshake
+
+**Objective:** Understand TCP connection establishment through packet captures.
+
+**Tasks:**
+
+1. Capture TCP traffic while establishing a connection to a remote service.
+2. Identify the SYN packet.
+3. Identify the SYN-ACK response.
+4. Identify the final ACK packet.
+5. Inspect TCP source and destination ports.
+6. Observe TCP connection termination when possible.
+7. Identify retransmissions if they occur.
+
+**Commands:**
+
+```bash
+sudo tcpdump -ni any -nn 'tcp port 443'
+
+curl -I https://example.com
+
+sudo tcpdump -ni any -nn 'tcp[tcpflags] & (tcp-syn|tcp-ack) != 0'
+```
+
+**Questions:**
+
+- What are the three steps of the TCP handshake?
+- What does the SYN flag indicate?
+- What does the ACK flag indicate?
+- What might repeated SYN packets without SYN-ACK responses indicate?
+- Why can a TCP connection fail even when the destination IP is reachable?
+
+---
+
+### Exercise 15: Inspecting Network Traffic with Wireshark
+
+**Objective:** Analyze packet captures using the Wireshark graphical interface.
+
+**Tasks:**
+
+1. Install Wireshark if it is not already available.
+2. Open Wireshark.
+3. Select an available network interface.
+4. Start a packet capture.
+5. Generate traffic by visiting a website or resolving a domain.
+6. Stop the capture.
+7. Inspect Ethernet, IP, TCP, UDP, and DNS protocol layers.
+8. Apply display filters to find specific packets.
+9. Save the capture as a PCAPNG file.
+
+**Useful display filters:**
+
+```text
+icmp
+dns
+tcp
+udp
+http
+tls
+ip.addr == 192.168.1.10
+tcp.port == 443
+tcp.flags.syn == 1
+tcp.analysis.retransmission
+```
+
+**Questions:**
+
+- What is the difference between a capture filter and a display filter?
+- What information is available in the packet details pane?
+- How can you identify a TCP retransmission?
+- Why is packet analysis easier when protocols are displayed in decoded layers?
+
+---
+
+### Exercise 16: Working with tshark
+
+**Objective:** Perform command-line packet analysis using `tshark`.
+
+**Tasks:**
+
+1. List available capture interfaces.
+2. Capture a limited number of packets.
+3. Read an existing PCAP file.
+4. Filter packets using a capture filter.
+5. Filter packets using a display filter.
+6. Display selected fields such as source IP, destination IP, protocol, and ports.
+7. Export selected packet fields into a structured format.
+
+**Commands:**
+
+```bash
+tshark -D
+
+sudo tshark -i eth0 -c 50
+
+tshark -r network_capture.pcap
+
+sudo tshark -i eth0 -f "tcp port 443"
+
+tshark -r network_capture.pcap -Y "dns"
+
+tshark -r network_capture.pcap \
+  -T fields \
+  -e ip.src \
+  -e ip.dst \
+  -e tcp.srcport \
+  -e tcp.dstport \
+  -e _ws.col.Protocol
+
+tshark -r network_capture.pcap -T json
+```
+
+**Questions:**
+
+- What is the difference between `-f` and `-Y`?
+- When would you use `tshark` instead of Wireshark?
+- How can packet fields be extracted for automated analysis?
+- Why is command-line packet analysis useful in remote environments?
+
+---
+
+### Exercise 17: Troubleshooting DNS Problems
+
+**Objective:** Diagnose DNS resolution failures.
+
+**Tasks:**
+
+1. Check whether a domain resolves successfully.
+2. Query a domain using `dig`.
+3. Query a domain using a specific DNS server.
+4. Inspect the configured DNS servers.
+5. Compare DNS resolution with direct IP connectivity.
+6. Check whether the problem affects one domain or multiple domains.
+7. Inspect DNS-related traffic using `tcpdump`.
+
+**Commands:**
+
+```bash
+getent hosts example.com
+
+dig example.com
+
+dig @1.1.1.1 example.com
+
+resolvectl status
+
+cat /etc/resolv.conf
+
+ping -c 4 1.1.1.1
+
+sudo tcpdump -ni any port 53
+```
+
+**Questions:**
+
+- What does `NXDOMAIN` mean?
+- What does a DNS timeout indicate?
+- Why might an IP address be reachable while its hostname cannot be resolved?
+- How can you determine whether a DNS issue is local or external?
+
+---
+
+### Exercise 18: Troubleshooting Routing Problems
+
+**Objective:** Diagnose incorrect or missing network routes.
+
+**Tasks:**
+
+1. Display the current routing table.
+2. Identify the default gateway.
+3. Inspect the route selected for a public destination.
+4. Test connectivity to the gateway.
+5. Trace the route to a remote destination.
+6. Inspect whether a specific destination has a valid route.
+7. Compare the routing table before and after a controlled configuration change.
+
+**Commands:**
+
+```bash
+ip route show
+
+ip route get 1.1.1.1
+
+ip route get 192.168.1.10
+
+ping -c 4 <gateway-ip>
+
+traceroute 1.1.1.1
+```
+
+**Questions:**
+
+- What is the purpose of a default route?
+- What happens when no matching route exists?
+- How does an incorrect gateway affect connectivity?
+- How can `ip route get` help identify routing decisions?
+
+---
+
+### Exercise 19: Troubleshooting Port and Firewall Issues
+
+**Objective:** Identify connectivity problems caused by listening services and firewall rules.
+
+**Tasks:**
+
+1. List all listening TCP and UDP ports.
+2. Identify whether a target service is running.
+3. Check whether the service is listening on the expected address.
+4. Test connectivity to a known service port.
+5. Inspect firewall rules using the available firewall manager.
+6. Determine whether traffic is blocked locally or remotely.
+7. Review firewall logs if logging is enabled.
+
+**Commands:**
+
+```bash
+sudo ss -tulnp
+
+systemctl status ssh
+
+nc -vz <server-ip> 22
+
+sudo nft list ruleset
+
+sudo iptables -L -n -v
+
+sudo ufw status verbose
+
+sudo firewall-cmd --list-all
+```
+
+**Questions:**
+
+- What is the difference between `Connection refused` and `Connection timed out`?
+- Why can a service be running but inaccessible remotely?
+- How can a firewall block traffic to a listening port?
+- Why should firewall changes be tested carefully on remote systems?
+
+**Safety Note:** Do not flush firewall rules or modify remote SSH access rules on a production system or remote machine without a recovery plan and alternative access method.
+
+---
+
+### Exercise 20: Analyzing Network Performance
+
+**Objective:** Identify possible network performance problems.
+
+**Tasks:**
+
+1. Measure round-trip latency using `ping`.
+2. Trace the route to a remote destination.
+3. Inspect interface packet and error counters.
+4. Monitor network traffic in real time.
+5. Identify active connections and their states.
+6. Inspect TCP retransmissions in a packet capture.
+7. Compare network performance across different destinations.
+8. Record the observations and identify possible causes.
+
+**Commands:**
+
+```bash
+ping -c 20 1.1.1.1
+
+traceroute example.com
+
+ip -s link
+
+ss -s
+
+sudo tcpdump -ni any tcp
+
+watch -n 2 'ip -s link'
+```
+
+If `iftop`, `nload`, or `vnstat` is installed, use it to inspect network usage:
+
+```bash
+sudo iftop
+
+nload
+
+vnstat
+```
+
+**Questions:**
+
+- What can cause high network latency?
+- How can packet retransmissions affect application performance?
+- What is the difference between bandwidth and throughput?
+- Why should network performance be measured from multiple perspectives?
+
+---
+
+### Exercise 21: Building a Network Diagnostic Report
+
+**Objective:** Create a Bash script that collects essential network diagnostic information.
+
+**Tasks:**
+
+1. Create a script named `network_report.sh`.
+2. Display the current date and hostname.
+3. Display network interfaces and IP addresses.
+4. Display the routing table.
+5. Display listening TCP and UDP sockets.
+6. Display interface statistics.
+7. Test connectivity to a configurable destination.
+8. Save the output to a report file.
+9. Handle missing commands or failed connectivity tests gracefully.
+
+**Example Script:**
+
+```bash
+#!/usr/bin/env bash
+
+set -u
+
+TARGET="${1:-1.1.1.1}"
+REPORT="network_report_$(date +%Y%m%d_%H%M%S).txt"
+
+{
+    echo "======================================"
+    echo "        LINUX NETWORK REPORT"
+    echo "======================================"
+
+    echo
+    echo "Date: $(date)"
+    echo "Hostname: $(hostname)"
+
+    echo
+    echo "========== Network Interfaces =========="
+    ip -br addr || echo "Unable to inspect interfaces"
+
+    echo
+    echo "========== Routing Table =========="
+    ip route show || echo "Unable to inspect routes"
+
+    echo
+    echo "========== Listening Sockets =========="
+    if command -v ss >/dev/null 2>&1; then
+        ss -tuln
+    else
+        echo "ss command is not installed"
+    fi
+
+    echo
+    echo "========== Interface Statistics =========="
+    ip -s link || echo "Unable to read interface statistics"
+
+    echo
+    echo "========== Connectivity Test =========="
+    echo "Target: $TARGET"
+
+    if ping -c 4 -W 2 "$TARGET"; then
+        echo "Connectivity test completed successfully"
+    else
+        echo "Connectivity test failed or received no replies"
+    fi
+
+    echo
+    echo "======================================"
+    echo "          END OF REPORT"
+    echo "======================================"
+
+} 2>&1 | tee "$REPORT"
+
+echo
+echo "Report saved to: $REPORT"
+```
+
+**Execution:**
+
+```bash
+chmod +x network_report.sh
+
+./network_report.sh
+
+./network_report.sh 8.8.8.8
+```
+
+**Questions:**
+
+- Why is `"$TARGET"` quoted?
+- What is the purpose of `command -v`?
+- Why should diagnostic scripts handle missing commands?
+- How could you extend the script to include DNS and traceroute tests?
+
+---
+
+### Exercise 22: Comprehensive Network Troubleshooting Challenge
+
+**Objective:** Investigate a simulated network failure and identify its root cause using Linux diagnostic tools.
+
+**Scenario:**
+
+A Linux server is unable to communicate with a remote application. Some network services appear to be running, but users report intermittent connection failures.
+
+You must investigate the issue systematically instead of randomly changing network settings.
+
+**Tasks:**
+
+1. Inspect all network interfaces and identify the active interface.
+2. Verify the server's IP address and subnet configuration.
+3. Inspect the default gateway and routing table.
+4. Test connectivity to the local gateway.
+5. Test connectivity to a public IP address.
+6. Check DNS resolution for the application hostname.
+7. Trace the route to the remote application.
+8. Inspect active connections and listening ports.
+9. Identify the process associated with the application port.
+10. Inspect firewall rules and identify potentially blocked traffic.
+11. Capture relevant network traffic using `tcpdump`.
+12. Analyze the captured packets to identify connection failures, retransmissions, or DNS problems.
+13. Use Wireshark or `tshark` to inspect the capture when available.
+14. Collect network statistics and look for errors or packet drops.
+15. Prepare a troubleshooting report containing the findings and recommended corrective actions.
+
+**Suggested Commands:**
+
+```bash
+ip -br addr
+
+ip route show
+
+ip route get 1.1.1.1
+
+ping -c 4 <gateway-ip>
+
+ping -c 4 1.1.1.1
+
+dig <application-domain>
+
+traceroute <application-domain>
+
+ss -tulnp
+
+sudo nft list ruleset
+
+ip -s link
+
+sudo tcpdump -ni any -nn host <application-ip>
+```
+
+**Expected Deliverables:**
+
+- A summary of the network configuration.
+- The results of connectivity tests.
+- DNS resolution findings.
+- Routing and traceroute observations.
+- Listening ports and process information.
+- Relevant firewall findings.
+- A packet capture and its analysis.
+- Identified symptoms and the most likely root cause.
+- Recommended corrective actions.
+
+**Important:** Do not assume that every failed ping, unanswered traceroute hop, or missing packet indicates a network failure. Correlate multiple diagnostic results before reaching a conclusion.
+
+---
+
+### Exercise 23: Knowledge Check
+
+Answer the following questions to evaluate your understanding of Linux network troubleshooting.
+
+1. What is ICMP, and how is it used in network diagnostics?
+2. What is the difference between an ICMP Echo Request and an Echo Reply?
+3. Which command is commonly used to test network connectivity?
+4. What do packet loss and round-trip time represent?
+5. What is the purpose of `traceroute`?
+6. Why might some traceroute hops not respond?
+7. What is the difference between `ss` and `netstat`?
+8. How can you identify listening TCP ports?
+9. What is the difference between a listening socket and an established connection?
+10. How can you identify the process using a specific port?
+11. What is the purpose of `tcpdump`?
+12. What is a Berkeley Packet Filter?
+13. What is the difference between `tcpdump -w` and `tcpdump -r`?
+14. What is the difference between a capture filter and a display filter?
+15. How can Wireshark help identify TCP retransmissions?
+16. What is the difference between `tshark -f` and `tshark -Y`?
+17. Why might DNS resolution fail while direct IP connectivity works?
+18. What is the purpose of a default gateway?
+19. What is the difference between `Connection refused` and `Connection timed out`?
+20. Why should network troubleshooting follow a systematic methodology?
+
+---
+
+**Goal:** Develop advanced Linux network troubleshooting skills by diagnosing connectivity failures, analyzing ICMP messages and network routes, inspecting sockets and listening ports, monitoring network statistics, capturing and filtering packets with tcpdump, analyzing traffic using Wireshark and tshark, troubleshooting DNS, routing, and firewall issues, and identifying network performance problems through systematic investigation and practical diagnostic exercises.
 
 <p align="right">
   <a href="../Day-13/README.md">← Day 13</a>
