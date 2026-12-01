@@ -180,15 +180,153 @@
       - [Best Practices for Analyzing Network Hops](#best-practices-for-analyzing-network-hops)
   - [Inspecting Network Connections](#inspecting-network-connections)
     - [Understanding Network Sockets](#understanding-network-sockets)
+      - [Understanding the Purpose of Network Sockets](#understanding-the-purpose-of-network-sockets)
+      - [Understanding Socket Components](#understanding-socket-components)
+      - [Understanding Socket Address Families](#understanding-socket-address-families)
+      - [Understanding Socket Types](#understanding-socket-types)
+      - [Understanding TCP and UDP Sockets](#understanding-tcp-and-udp-sockets)
+      - [Understanding TCP Socket States](#understanding-tcp-socket-states)
+      - [Understanding Listening Sockets](#understanding-listening-sockets)
+      - [Understanding Local and Remote Endpoints](#understanding-local-and-remote-endpoints)
+      - [Understanding Unix Domain Sockets](#understanding-unix-domain-sockets)
+      - [Understanding Socket Buffers](#understanding-socket-buffers)
+      - [Understanding Socket Backlogs](#understanding-socket-backlogs)
+      - [Inspecting Socket Information with ss](#inspecting-socket-information-with-ss)
     - [Working with netstat](#working-with-netstat)
+      - [Installing netstat](#installing-netstat)
+      - [Basic netstat Syntax](#basic-netstat-syntax)
+      - [Displaying All Network Connections](#displaying-all-network-connections)
+      - [Displaying TCP Connections](#displaying-tcp-connections)
+      - [Displaying UDP Connections](#displaying-udp-connections)
+      - [Displaying Listening Ports](#displaying-listening-ports)
+      - [Displaying Numeric Addresses and Ports](#displaying-numeric-addresses-and-ports)
+      - [Displaying Process Information](#displaying-process-information)
+      - [Understanding netstat Output](#understanding-netstat-output)
+      - [Displaying Established Connections](#displaying-established-connections)
+      - [Displaying Network Routing Information](#displaying-network-routing-information)
+      - [Displaying Interface Statistics](#displaying-interface-statistics)
+      - [Displaying Protocol Statistics](#displaying-protocol-statistics)
+      - [Displaying IPv4 and IPv6 Connections](#displaying-ipv4-and-ipv6-connections)
+      - [Filtering netstat Output](#filtering-netstat-output)
+      - [Comparing netstat and ss](#comparing-netstat-and-ss)
+      - [Important Limitations of netstat](#important-limitations-of-netstat)
     - [Inspecting Listening Ports and Connections](#inspecting-listening-ports-and-connections)
+      - [Understanding Listening Ports](#understanding-listening-ports)
+      - [Understanding Listening Addresses](#understanding-listening-addresses)
+      - [Listing All Listening TCP and UDP Ports](#listing-all-listening-tcp-and-udp-ports)
+      - [Inspecting a Specific Port](#inspecting-a-specific-port)
+      - [Finding Which Process Uses a Port](#finding-which-process-uses-a-port)
+      - [Understanding Port Conflicts](#understanding-port-conflicts)
+      - [Inspecting Established TCP Connections](#inspecting-established-tcp-connections)
+      - [Inspecting Connections to a Specific Remote Address](#inspecting-connections-to-a-specific-remote-address)
+      - [Understanding Connection States During Troubleshooting](#understanding-connection-states-during-troubleshooting)
+      - [Inspecting Connection Information with ss](#inspecting-connection-information-with-ss)
+      - [Inspecting Established SSH Connections](#inspecting-established-ssh-connections)
+      - [Inspecting Network Connections with lsof](#inspecting-network-connections-with-lsof)
+      - [Inspecting Connections with fuser](#inspecting-connections-with-fuser)
+      - [Investigating Unexpected Listening Ports](#investigating-unexpected-listening-ports)
     - [Analyzing Network Statistics](#analyzing-network-statistics)
+      - [Understanding Network Statistics](#understanding-network-statistics)
+      - [Monitoring Interface Statistics with ip](#monitoring-interface-statistics-with-ip)
+      - [Monitoring Interface Statistics with netstat](#monitoring-interface-statistics-with-netstat)
+      - [Monitoring Socket Statistics with ss](#monitoring-socket-statistics-with-ss)
+      - [Monitoring Protocol Statistics with netstat](#monitoring-protocol-statistics-with-netstat)
+      - [Monitoring Protocol Statistics with nstat](#monitoring-protocol-statistics-with-nstat)
+      - [Understanding TCP Retransmissions](#understanding-tcp-retransmissions)
+      - [Understanding UDP Errors](#understanding-udp-errors)
+      - [Monitoring Network Statistics with /proc](#monitoring-network-statistics-with-proc)
+      - [Monitoring Network Activity Over Time](#monitoring-network-activity-over-time)
+      - [Calculating Network Throughput from Interface Counters](#calculating-network-throughput-from-interface-counters)
+      - [Monitoring Network Traffic with sar](#monitoring-network-traffic-with-sar)
+      - [Understanding Network Statistics with ethtool](#understanding-network-statistics-with-ethtool)
+      - [Identifying Common Network Problems from Statistics](#identifying-common-network-problems-from-statistics)
+      - [Building a Simple Network Statistics Report](#building-a-simple-network-statistics-report)
+      - [Best Practices for Analyzing Network Statistics](#best-practices-for-analyzing-network-statistics)
   - [Network Packet Analysis](#network-packet-analysis)
     - [Understanding Packet Analysis](#understanding-packet-analysis)
+      - [Understanding Network Packets](#understanding-network-packets)
+      - [Understanding Packet Encapsulation](#understanding-packet-encapsulation)
+      - [Understanding Packet Capture](#understanding-packet-capture)
+      - [Understanding Packet Capture Modes](#understanding-packet-capture-modes)
+      - [Understanding Packet Capture Formats](#understanding-packet-capture-formats)
+      - [Understanding Packet Capture Filters](#understanding-packet-capture-filters)
+      - [Understanding Packet Analysis at Different Network Layers](#understanding-packet-analysis-at-different-network-layers)
+      - [Understanding Promiscuous Mode](#understanding-promiscuous-mode)
+      - [Understanding Packet Capture Limitations](#understanding-packet-capture-limitations)
     - [Working with tcpdump](#working-with-tcpdump)
+      - [Installing tcpdump](#installing-tcpdump)
+      - [Understanding tcpdump Syntax](#understanding-tcpdump-syntax)
+      - [Listing Available Interfaces](#listing-available-interfaces)
+      - [Capturing Traffic on a Specific Interface](#capturing-traffic-on-a-specific-interface)
+      - [Controlling the Number of Captured Packets](#controlling-the-number-of-captured-packets)
+      - [Displaying Numeric Addresses](#displaying-numeric-addresses)
+      - [Increasing Packet Output Details](#increasing-packet-output-details)
+      - [Displaying Packet Contents](#displaying-packet-contents)
+      - [Saving Packet Captures](#saving-packet-captures)
+      - [Reading Packet Capture Files](#reading-packet-capture-files)
+      - [Controlling Packet Capture Length](#controlling-packet-capture-length)
+      - [Capturing Traffic for a Limited Time](#capturing-traffic-for-a-limited-time)
+      - [Capturing Traffic with Timestamps](#capturing-traffic-with-timestamps)
+      - [Understanding tcpdump Exit and Capture Statistics](#understanding-tcpdump-exit-and-capture-statistics)
     - [Capturing and Filtering Network Traffic](#capturing-and-filtering-network-traffic)
+      - [Understanding BPF Filter Expressions](#understanding-bpf-filter-expressions)
+      - [Filtering Traffic by Host](#filtering-traffic-by-host)
+      - [Filtering Traffic by Network](#filtering-traffic-by-network)
+      - [Filtering Traffic by Port](#filtering-traffic-by-port)
+      - [Combining Multiple Filters](#combining-multiple-filters)
+      - [Understanding TCP Flags](#understanding-tcp-flags)
+      - [Capturing the TCP Three-Way Handshake](#capturing-the-tcp-three-way-handshake)
+      - [Capturing TCP Connection Termination](#capturing-tcp-connection-termination)
+      - [Capturing DNS Traffic](#capturing-dns-traffic)
+      - [Capturing HTTP and HTTPS Traffic](#capturing-http-and-https-traffic)
+      - [Capturing ICMP Traffic](#capturing-icmp-traffic)
+      - [Capturing ARP Traffic](#capturing-arp-traffic)
+      - [Capturing Traffic to a File with Filters](#capturing-traffic-to-a-file-with-filters)
+      - [Rotating Capture Files](#rotating-capture-files)
+      - [Understanding Common tcpdump Filtering Examples](#understanding-common-tcpdump-filtering-examples)
+      - [Best Practices for Packet Capturing](#best-practices-for-packet-capturing)
     - [Analyzing Packet Captures](#analyzing-packet-captures)
+      - [Understanding Packet Capture Analysis](#understanding-packet-capture-analysis)
+      - [Reading Basic tcpdump Output](#reading-basic-tcpdump-output)
+      - [Analyzing a TCP Three-Way Handshake](#analyzing-a-tcp-three-way-handshake)
+      - [Analyzing Failed TCP Connections](#analyzing-failed-tcp-connections)
+      - [Analyzing TCP Retransmissions](#analyzing-tcp-retransmissions)
+      - [Analyzing DNS Queries and Responses](#analyzing-dns-queries-and-responses)
+      - [Analyzing HTTP Traffic](#analyzing-http-traffic)
+      - [Analyzing HTTPS and TLS Traffic](#analyzing-https-and-tls-traffic)
+      - [Analyzing ICMP Errors](#analyzing-icmp-errors)
+      - [Analyzing ARP Communication](#analyzing-arp-communication)
+      - [Analyzing Packet Timing](#analyzing-packet-timing)
+      - [Understanding Packet Lengths and MTU Problems](#understanding-packet-lengths-and-mtu-problems)
+      - [Analyzing Packet Captures with tcpdump](#analyzing-packet-captures-with-tcpdump)
+      - [Understanding Packet Analysis Indicators](#understanding-packet-analysis-indicators)
+      - [Building a Basic Packet Analysis Workflow](#building-a-basic-packet-analysis-workflow)
     - [Understanding Wireshark and tshark](#understanding-wireshark-and-tshark)
+      - [Understanding Wireshark](#understanding-wireshark)
+      - [Installing Wireshark](#installing-wireshark)
+      - [Understanding the Wireshark Interface](#understanding-the-wireshark-interface)
+      - [Capturing Traffic with Wireshark](#capturing-traffic-with-wireshark)
+      - [Understanding Wireshark Capture Filters](#understanding-wireshark-capture-filters)
+      - [Understanding Wireshark Display Filters](#understanding-wireshark-display-filters)
+      - [Understanding Capture Filters vs. Display Filters](#understanding-capture-filters-vs-display-filters)
+      - [Inspecting Packet Details in Wireshark](#inspecting-packet-details-in-wireshark)
+      - [Following TCP Streams](#following-tcp-streams)
+      - [Analyzing DNS Traffic in Wireshark](#analyzing-dns-traffic-in-wireshark)
+      - [Analyzing TCP Problems in Wireshark](#analyzing-tcp-problems-in-wireshark)
+      - [Understanding Wireshark Statistics](#understanding-wireshark-statistics)
+      - [Saving and Exporting Wireshark Captures](#saving-and-exporting-wireshark-captures)
+      - [Understanding tshark](#understanding-tshark)
+      - [Installing tshark](#installing-tshark)
+      - [Listing Capture Interfaces with tshark](#listing-capture-interfaces-with-tshark)
+      - [Saving Packets with tshark](#saving-packets-with-tshark)
+      - [Filtering Packets with tshark](#filtering-packets-with-tshark)
+      - [Displaying Selected Packet Fields](#displaying-selected-packet-fields)
+      - [Displaying Detailed Packet Information with tshark](#displaying-detailed-packet-information-with-tshark)
+      - [Displaying Packet Statistics with tshark](#displaying-packet-statistics-with-tshark)
+      - [Understanding tcpdump, Wireshark, and tshark](#understanding-tcpdump-wireshark-and-tshark)
+      - [Choosing the Appropriate Tool](#choosing-the-appropriate-tool)
+      - [Building a Simple Packet Analysis Report with tshark](#building-a-simple-packet-analysis-report-with-tshark)
+      - [Packet Analysis Security and Privacy Considerations](#packet-analysis-security-and-privacy-considerations)
   - [Network Troubleshooting Scenarios](#network-troubleshooting-scenarios)
     - [Troubleshooting Connectivity Issues](#troubleshooting-connectivity-issues)
     - [Troubleshooting DNS Problems](#troubleshooting-dns-problems)
@@ -4973,29 +5111,4749 @@ traceroute -6 example.com
 
 ---
 
+
 ## Inspecting Network Connections
+
+Inspecting network connections is an essential part of Linux network administration and troubleshooting. It allows administrators to understand how applications communicate over a network, identify active connections, monitor listening ports, and investigate network-related problems.
+
+Linux provides several utilities for inspecting network connections and socket information. These tools help administrators determine which services are listening for incoming connections, which remote systems are connected, and which processes are using network resources.
+
+Some of the most commonly used tools include:
+
+- `netstat`: Displays network connections, routing tables, interface statistics, and protocol information.
+- `ss`: Provides detailed socket information and is the modern replacement for many `netstat` operations.
+- `lsof`: Identifies processes using network sockets and open files.
+- `ip`: Displays and manages network interfaces, addresses, and routes.
+- `fuser`: Identifies processes using specific files, ports, or sockets.
+
+Understanding network connections is particularly important when troubleshooting unavailable services, investigating unexpected traffic, identifying port conflicts, and monitoring application communication.
 
 ### Understanding Network Sockets
 
+A network socket is an endpoint used by a process to communicate with another process locally or across a network.
+
+Sockets provide an interface between applications and the operating system's networking stack.
+
+When an application communicates over a network, it typically creates a socket, configures its communication parameters, and uses that socket to send or receive data.
+
+For example:
+
+- A web server creates a listening socket for incoming HTTP or HTTPS connections.
+- An SSH server listens for remote login requests.
+- A database server listens for application connections.
+- A web browser creates sockets to communicate with remote web servers.
+- A DNS resolver uses sockets to send and receive DNS queries.
+
+#### Understanding the Purpose of Network Sockets
+
+Network sockets allow applications to communicate without needing to manage the low-level details of network transmission directly.
+
+They provide mechanisms for:
+
+- Establishing network communication.
+- Sending and receiving data.
+- Identifying communication endpoints.
+- Managing connection states.
+- Supporting different communication protocols.
+- Handling multiple simultaneous connections.
+- Communicating between processes.
+- Managing local and remote application endpoints.
+
+Sockets are fundamental to network programming and application communication in Linux.
+
+#### Understanding Socket Components
+
+A network socket can be described using several important properties.
+
+| Component | Description |
+|---|---|
+| Address Family | Specifies the addressing system, such as IPv4 or IPv6. |
+| Socket Type | Defines the communication behavior, such as stream or datagram. |
+| Protocol | Specifies the transport protocol, such as TCP or UDP. |
+| Local Address | Identifies the local IP address associated with the socket. |
+| Local Port | Identifies the local application endpoint. |
+| Remote Address | Identifies the remote IP address for a connected socket. |
+| Remote Port | Identifies the remote application endpoint. |
+| Socket State | Describes the current state of the socket, when applicable. |
+
+For example, a TCP connection might be represented as:
+
+```text
+Local Endpoint:
+192.168.1.10:51524
+
+Remote Endpoint:
+93.184.216.34:443
+
+Protocol:
+TCP
+```
+
+This represents a local application using port `51524` to communicate with a remote HTTPS service on port `443`.
+
+#### Understanding Socket Address Families
+
+Linux supports several socket address families.
+
+The most commonly used network-related families include:
+
+| Address Family | Description |
+|---|---|
+| `AF_INET` | IPv4 communication. |
+| `AF_INET6` | IPv6 communication. |
+| `AF_UNIX` | Local inter-process communication using Unix domain sockets. |
+| `AF_NETLINK` | Communication between user-space processes and the Linux kernel. |
+| `AF_PACKET` | Low-level packet communication at the network interface layer. |
+| `AF_BLUETOOTH` | Bluetooth communication. |
+
+The two most important families for traditional IP networking are `AF_INET` and `AF_INET6`.
+
+#### Understanding Socket Types
+
+Socket types define how data is exchanged between communicating endpoints.
+
+**1. SOCK_STREAM**
+
+`SOCK_STREAM` provides a reliable, connection-oriented byte stream.
+
+It is commonly used with TCP.
+
+Characteristics:
+
+- Connection-oriented communication.
+- Reliable, ordered data delivery.
+- Error detection and retransmission handled by TCP.
+- Data is delivered as a continuous byte stream.
+- Connection establishment and termination are managed by TCP.
+
+Common applications include:
+
+- HTTP and HTTPS.
+- SSH.
+- SMTP.
+- Database connections.
+- Remote administration.
+
+**2. SOCK_DGRAM**
+
+`SOCK_DGRAM` provides datagram-based communication.
+
+It is commonly used with UDP.
+
+Characteristics:
+
+- Connectionless communication at the transport layer.
+- Independent message boundaries.
+- No built-in guarantee of delivery.
+- No built-in guarantee of packet ordering.
+- Low protocol overhead compared with TCP.
+
+Common applications include:
+
+- DNS queries.
+- DHCP.
+- NTP.
+- Voice and video communication.
+- Real-time streaming.
+
+**3. SOCK_RAW**
+
+`SOCK_RAW` provides access to lower-level network protocols.
+
+It can be used for:
+
+- Network diagnostics.
+- Custom protocol implementations.
+- Packet inspection.
+- Specialized networking applications.
+
+Raw socket creation may require elevated privileges or specific Linux capabilities.
+
+#### Understanding TCP and UDP Sockets
+
+TCP and UDP use different communication models.
+
+| Feature | TCP Socket | UDP Socket |
+|---|---|---|
+| Communication | Connection-oriented | Connectionless |
+| Reliability | Reliable delivery mechanism | No built-in delivery guarantee |
+| Ordering | Maintains ordered byte stream | No built-in ordering |
+| Retransmission | Supported by TCP | Not provided by UDP itself |
+| Connection Handshake | Yes | No transport handshake |
+| Data Format | Byte stream | Datagrams |
+| Common Applications | SSH, HTTPS, SMTP | DNS, DHCP, NTP |
+
+A TCP socket usually moves through different connection states.
+
+A UDP socket does not use the TCP connection-state model.
+
+Some UDP applications may use a connected UDP socket, but this does not create a TCP-style connection or guarantee reliable delivery.
+
+#### Understanding TCP Socket States
+
+TCP connections move through several states during their lifecycle.
+
+Important TCP states include:
+
+| State | Description |
+|---|---|
+| `LISTEN` | A server socket waits for incoming connections. |
+| `SYN-SENT` | A connection request has been sent. |
+| `SYN-RECV` | A connection request has been received and is awaiting completion. |
+| `ESTABLISHED` | The connection is active and can exchange data. |
+| `FIN-WAIT-1` | The local endpoint has started closing the connection. |
+| `FIN-WAIT-2` | The local endpoint has received acknowledgment of its close request. |
+| `CLOSE-WAIT` | The remote endpoint has requested connection termination. |
+| `CLOSING` | Both endpoints are attempting to close simultaneously. |
+| `LAST-ACK` | The endpoint is waiting for acknowledgment of its final close request. |
+| `TIME-WAIT` | The endpoint waits before fully releasing connection state. |
+| `CLOSED` | The connection is no longer active. |
+
+These states help administrators investigate connection establishment and termination problems.
+
+For example, a large number of connections in `TIME-WAIT` may occur on a busy server because TCP connections are frequently opened and closed.
+
+A large number of `CLOSE-WAIT` connections may indicate that an application is not closing its sockets correctly after the remote endpoint terminates communication.
+
+However, the meaning of a state count depends on the workload and application behavior.
+
+#### Understanding Listening Sockets
+
+A listening socket is a server-side socket waiting for incoming connection requests.
+
+For example, an SSH server commonly listens on TCP port 22.
+
+A web server may listen on:
+
+- TCP port 80 for HTTP.
+- TCP port 443 for HTTPS.
+
+A database server may listen on a service-specific port.
+
+Listening sockets are important because they identify which network services are accepting incoming communication.
+
+A listening TCP socket does not represent an established client connection.
+
+When a TCP client connects, the server normally creates or uses a separate connected socket to handle that connection.
+
+#### Understanding Local and Remote Endpoints
+
+A socket connection can be identified by its local and remote endpoints.
+
+For a TCP connection, the combination of the following values identifies the connection:
+
+- Source IP address.
+- Source port.
+- Destination IP address.
+- Destination port.
+- Transport protocol.
+
+Example:
+
+```text
+TCP
+
+192.168.1.10:51524
+        |
+        v
+93.184.216.34:443
+```
+
+The local system uses a temporary source port to communicate with the remote HTTPS service.
+
+A server can handle many simultaneous TCP connections on the same listening port because each established connection has its own local and remote endpoint combination.
+
+#### Understanding Unix Domain Sockets
+
+Not all sockets communicate over IP networks.
+
+Unix domain sockets provide communication between processes on the same Linux system.
+
+They are commonly used by:
+
+- Databases.
+- System services.
+- Container runtimes.
+- Application servers.
+- Local management tools.
+
+Unix domain sockets may use filesystem paths.
+
+Example:
+
+```text
+/run/docker.sock
+/run/systemd/private
+/run/postgresql/.s.PGSQL.5432
+```
+
+These paths are examples and may differ between distributions or application configurations.
+
+Inspect Unix domain sockets:
+
+```bash
+ss -x -a
+```
+
+Display listening Unix domain sockets:
+
+```bash
+ss -x -l
+```
+
+Display Unix domain socket information with process details:
+
+```bash
+sudo ss -x -ap
+```
+
+Unix domain sockets do not use TCP or UDP ports.
+
+Their access is commonly controlled through filesystem permissions and, depending on the application, additional authentication mechanisms.
+
+#### Understanding Socket Buffers
+
+Sockets use buffers to temporarily store data during communication.
+
+Important socket buffer concepts include:
+
+- Send Buffer: Holds data waiting to be transmitted.
+- Receive Buffer: Holds received data waiting for the application to read it.
+- Buffer Size: Determines how much data can be queued.
+- Queue Length: Indicates how much data is waiting to be processed.
+
+Inspect socket statistics:
+
+```bash
+ss -m
+```
+
+The output may include:
+
+- `skmem`: Socket memory information.
+- `r`: Receive buffer memory.
+- `rb`: Receive buffer limit.
+- `t`: Transmit buffer memory.
+- `tb`: Transmit buffer limit.
+- `f`: Forward allocation.
+- `w`: Write memory.
+- `o`: Option memory.
+- `bl`: Backlog memory.
+
+Large queues may indicate that an application is not processing incoming or outgoing data quickly enough, although the exact interpretation depends on socket type and state.
+
+#### Understanding Socket Backlogs
+
+A listening TCP socket maintains queues related to incoming connection establishment.
+
+These queues help the kernel manage connection requests before an application accepts them.
+
+If an application cannot accept connections quickly enough, the system may experience:
+
+- Connection delays.
+- Failed connection attempts.
+- Increased connection queue pressure.
+- Application-level availability problems.
+
+The configured backlog is influenced by application settings and kernel limits.
+
+Useful commands for inspecting socket information include:
+
+```bash
+ss -ltn
+```
+
+```bash
+ss -s
+```
+
+Kernel settings related to connection queues can be inspected with:
+
+```bash
+sysctl net.core.somaxconn
+```
+
+```bash
+sysctl net.ipv4.tcp_max_syn_backlog
+```
+
+These values should not be changed without understanding the application's workload and the actual source of the problem.
+
+#### Inspecting Socket Information with ss
+
+Although `netstat` is useful for learning traditional network inspection, `ss` is the preferred modern tool on most Linux systems.
+
+Display all TCP sockets:
+
+```bash
+ss -t -a
+```
+
+Display all UDP sockets:
+
+```bash
+ss -u -a
+```
+
+Display listening TCP sockets:
+
+```bash
+ss -t -l
+```
+
+Display listening UDP sockets:
+
+```bash
+ss -u -l
+```
+
+Display process information:
+
+```bash
+sudo ss -tulnp
+```
+
+Display socket statistics:
+
+```bash
+ss -s
+```
+
+The `ss` command will be explored further in the following examples.
+
 ### Working with netstat
+
+`netstat` is a traditional Linux command-line utility used to display network connections, listening ports, routing tables, interface statistics, and protocol information.
+
+It was historically part of the `net-tools` package.
+
+Although `netstat` is still useful and widely documented, it has largely been superseded by modern tools such as `ss`, `ip`, and `nft`.
+
+Understanding `netstat` remains valuable because it is frequently encountered in older systems, troubleshooting documentation, and administration environments.
+
+#### Installing netstat
+
+On Debian and Ubuntu:
+
+```bash
+sudo apt update
+sudo apt install net-tools
+```
+
+On Fedora:
+
+```bash
+sudo dnf install net-tools
+```
+
+On Arch Linux:
+
+```bash
+sudo pacman -S net-tools
+```
+
+Verify the installation:
+
+```bash
+netstat --version
+```
+
+The package name and availability may differ between distributions.
+
+#### Basic netstat Syntax
+
+The general syntax is:
+
+```bash
+netstat [options]
+```
+
+The command supports several operating modes for displaying network information.
+
+Its main capabilities include:
+
+- Displaying active network connections.
+- Listing listening sockets.
+- Showing TCP and UDP connections.
+- Displaying routing tables.
+- Showing network interface statistics.
+- Displaying protocol statistics.
+- Identifying network services and associated processes.
+
+#### Displaying All Network Connections
+
+Use the `-a` option to display all sockets, including listening and non-listening sockets.
+
+```bash
+netstat -a
+```
+
+This command can display both TCP and UDP socket information.
+
+For TCP and UDP separately:
+
+```bash
+netstat -at
+```
+
+```bash
+netstat -au
+```
+
+The output includes information about local addresses, remote addresses, socket states, and other protocol-specific fields.
+
+#### Displaying TCP Connections
+
+Use the `-t` option to display TCP sockets.
+
+```bash
+netstat -t
+```
+
+Display all TCP sockets:
+
+```bash
+netstat -at
+```
+
+Display only established TCP connections:
+
+```bash
+netstat -at | grep ESTABLISHED
+```
+
+This can help identify currently established TCP connections.
+
+However, filtering text output with `grep` is less reliable than using the socket-state filters provided by `ss`.
+
+#### Displaying UDP Connections
+
+Use the `-u` option to display UDP sockets.
+
+```bash
+netstat -u
+```
+
+Display all UDP sockets:
+
+```bash
+netstat -au
+```
+
+UDP is connectionless at the transport layer, so UDP sockets generally do not have TCP states such as `ESTABLISHED` or `LISTEN`.
+
+The output may display UDP endpoints without a remote address.
+
+#### Displaying Listening Ports
+
+Use the `-l` option to display listening sockets.
+
+```bash
+netstat -l
+```
+
+Display listening TCP sockets:
+
+```bash
+netstat -lt
+```
+
+Display listening UDP sockets:
+
+```bash
+netstat -lu
+```
+
+Display all listening TCP and UDP sockets:
+
+```bash
+netstat -tul
+```
+
+This is useful when checking whether a service has opened the expected listening socket.
+
+#### Displaying Numeric Addresses and Ports
+
+By default, `netstat` may attempt to resolve IP addresses into hostnames and port numbers into service names.
+
+The `-n` option disables these lookups.
+
+```bash
+netstat -n
+```
+
+Display numeric TCP and UDP sockets:
+
+```bash
+netstat -tun
+```
+
+Display listening sockets with numeric addresses:
+
+```bash
+netstat -tuln
+```
+
+Numeric output is often faster and easier to analyze during troubleshooting.
+
+For example, it displays port `443` instead of resolving it to a service name such as `https`.
+
+#### Displaying Process Information
+
+The `-p` option attempts to display the process ID and process name associated with a socket.
+
+```bash
+sudo netstat -tulnp
+```
+
+Example output:
+
+```text
+Proto Recv-Q Send-Q Local Address       Foreign Address     State       PID/Program name
+tcp        0      0 0.0.0.0:22          0.0.0.0:*           LISTEN      812/sshd
+tcp        0      0 127.0.0.1:5432      0.0.0.0:*           LISTEN      930/postgres
+tcp        0      0 0.0.0.0:80          0.0.0.0:*           LISTEN      1050/nginx
+```
+
+This example shows:
+
+- SSH listening on port 22.
+- PostgreSQL listening on local port 5432.
+- Nginx listening on port 80.
+
+Process information may be incomplete without sufficient privileges.
+
+#### Understanding netstat Output
+
+The meaning of output columns depends on the operating mode.
+
+For TCP sockets, common columns include:
+
+| Column | Description |
+|---|---|
+| `Proto` | Transport protocol. |
+| `Recv-Q` | Data received but not yet consumed by the application, or queued connection requests for a listening socket. |
+| `Send-Q` | Data queued for transmission or, for a listening socket, the configured or reported connection backlog information. |
+| `Local Address` | Local IP address and port. |
+| `Foreign Address` | Remote IP address and port. |
+| `State` | TCP connection state. |
+| `PID/Program name` | Process identifier and application name, when available. |
+
+The interpretation of `Recv-Q` and `Send-Q` differs between listening and established sockets.
+
+For established TCP sockets, these fields describe queued data.
+
+For listening sockets, they describe connection queue information rather than ordinary application data buffers.
+
+#### Displaying Established Connections
+
+Use:
+
+```bash
+netstat -ant | grep ESTABLISHED
+```
+
+This displays established TCP connections using numeric addresses.
+
+Example:
+
+```text
+tcp  0  0 192.168.1.10:22     192.168.1.50:52340  ESTABLISHED
+tcp  0  0 192.168.1.10:443    192.168.1.60:49122  ESTABLISHED
+```
+
+This indicates that the local system has two established TCP connections.
+
+One is associated with SSH and the other with HTTPS.
+
+#### Displaying Network Routing Information
+
+The `-r` option displays the kernel routing table.
+
+```bash
+netstat -r
+```
+
+Display numeric routing information:
+
+```bash
+netstat -rn
+```
+
+Example:
+
+```text
+Kernel IP routing table
+Destination     Gateway         Genmask         Flags  Iface
+default         192.168.1.1     0.0.0.0         UG     eth0
+192.168.1.0     0.0.0.0         255.255.255.0   U      eth0
+```
+
+Important fields:
+
+| Field | Description |
+|---|---|
+| `Destination` | Destination network or host. |
+| `Gateway` | Next-hop gateway. |
+| `Genmask` | Network mask. |
+| `Flags` | Route properties. |
+| `Iface` | Network interface used for the route. |
+
+Although `netstat -rn` remains useful, modern Linux systems generally use:
+
+```bash
+ip route
+```
+
+#### Displaying Interface Statistics
+
+Use the `-i` option to display network interface statistics.
+
+```bash
+netstat -i
+```
+
+Display extended interface information:
+
+```bash
+netstat -ie
+```
+
+The output may include:
+
+- Interface name.
+- MTU.
+- RX packets.
+- RX errors.
+- RX drops.
+- TX packets.
+- TX errors.
+- TX drops.
+- Collision counts, where applicable.
+
+These statistics can help identify interface-level problems.
+
+Modern alternative:
+
+```bash
+ip -s link
+```
+
+#### Displaying Protocol Statistics
+
+Use the `-s` option to display protocol statistics.
+
+```bash
+netstat -s
+```
+
+The output may include information about:
+
+- IP packets.
+- TCP segments.
+- UDP datagrams.
+- ICMP messages.
+- Retransmissions.
+- Receive errors.
+- Packet discards.
+- Protocol-specific counters.
+
+To display a specific protocol's statistics, some implementations support options such as:
+
+```bash
+netstat -st
+```
+
+```bash
+netstat -su
+```
+
+The exact supported options can vary by implementation.
+
+#### Displaying IPv4 and IPv6 Connections
+
+Display IPv4 connections:
+
+```bash
+netstat -4 -tuln
+```
+
+Display IPv6 connections:
+
+```bash
+netstat -6 -tuln
+```
+
+This is useful when investigating services that behave differently over IPv4 and IPv6.
+
+For example, a service may listen on an IPv4 address but not on the expected IPv6 address.
+
+#### Filtering netstat Output
+
+`netstat` does not provide the same expressive filtering capabilities as `ss`, but its output can be filtered using standard text-processing tools.
+
+Display established connections:
+
+```bash
+netstat -ant | grep ESTABLISHED
+```
+
+Find a particular port:
+
+```bash
+netstat -tuln | grep ':22'
+```
+
+Display TCP listening ports:
+
+```bash
+netstat -lnt
+```
+
+Display the number of established TCP connections:
+
+```bash
+netstat -ant | grep -c ESTABLISHED
+```
+
+For scripts, be aware that text matching can produce false matches. For example, searching for `:22` may also match a different port ending in `22`.
+
+When accurate structured filtering is important, prefer `ss`.
+
+#### Comparing netstat and ss
+
+`ss` is the modern socket inspection utility included in the `iproute2` toolset.
+
+It provides similar functionality while offering more flexible filtering and efficient access to kernel socket information.
+
+| Feature | netstat | ss |
+|---|---|---|
+| Active Connections | Yes | Yes |
+| Listening Ports | Yes | Yes |
+| TCP and UDP | Yes | Yes |
+| Process Information | Yes | Yes |
+| Routing Table | Yes | No, use `ip route` |
+| Interface Statistics | Yes | No, use `ip -s link` |
+| Protocol Statistics | Yes | Yes, with socket-related statistics |
+| Advanced Filtering | Limited | Extensive |
+| Modern Linux Recommendation | Legacy compatibility | Preferred |
+
+Examples of modern alternatives:
+
+```bash
+netstat -tuln
+```
+
+Equivalent:
+
+```bash
+ss -tuln
+```
+
+```bash
+netstat -ant
+```
+
+Equivalent:
+
+```bash
+ss -ant
+```
+
+```bash
+netstat -rn
+```
+
+Modern alternative:
+
+```bash
+ip route
+```
+
+```bash
+netstat -i
+```
+
+Modern alternative:
+
+```bash
+ip -s link
+```
+
+#### Important Limitations of netstat
+
+Administrators should understand several limitations:
+
+- `netstat` belongs to the legacy `net-tools` package.
+- It may not be installed by default.
+- Some displayed information may be less detailed than modern alternatives.
+- Process information may require root privileges.
+- Text-based filtering can produce inaccurate matches.
+- It is not the preferred tool for advanced socket filtering.
+- Its behavior and output may differ across implementations.
+
+For modern Linux administration, prefer `ss`, `ip`, and other `iproute2` utilities while remaining familiar with `netstat`.
 
 ### Inspecting Listening Ports and Connections
 
+Inspecting listening ports and active connections is an important security and troubleshooting task.
+
+It allows administrators to identify which applications accept incoming connections, determine which remote systems communicate with the server, and detect unexpected network activity.
+
+A listening port is not necessarily exposed to the entire network. Its accessibility depends on the address to which the application binds, routing, and firewall rules.
+
+#### Understanding Listening Ports
+
+A listening port is a local network endpoint waiting for incoming connection requests.
+
+For example, an SSH server may listen on TCP port 22.
+
+A web server may listen on TCP port 80 or 443.
+
+A DNS server may accept queries on UDP port 53 and, depending on its configuration, TCP port 53.
+
+Some commonly used ports include:
+
+| Port | Protocol | Common Service |
+|---|---|---|
+| 20 | TCP | FTP Data |
+| 21 | TCP | FTP Control |
+| 22 | TCP | SSH |
+| 25 | TCP | SMTP |
+| 53 | UDP/TCP | DNS |
+| 67 | UDP | DHCP Server |
+| 68 | UDP | DHCP Client |
+| 80 | TCP | HTTP |
+| 110 | TCP | POP3 |
+| 123 | UDP | NTP |
+| 143 | TCP | IMAP |
+| 443 | TCP | HTTPS |
+| 445 | TCP | SMB |
+| 3306 | TCP | MySQL |
+| 5432 | TCP | PostgreSQL |
+| 6379 | TCP | Redis |
+| 8080 | TCP | Common Alternate HTTP Port |
+
+This table describes common conventions, not mandatory assignments. Services can be configured to use different ports.
+
+#### Understanding Listening Addresses
+
+A service can listen on different types of addresses.
+
+**1. Loopback Address**
+
+Example:
+
+```text
+127.0.0.1:5432
+```
+
+This means the service accepts connections through the local IPv4 loopback interface.
+
+Other network systems cannot directly connect to this IPv4 loopback address.
+
+**2. All IPv4 Interfaces**
+
+Example:
+
+```text
+0.0.0.0:8080
+```
+
+This indicates that the service is bound to all local IPv4 interfaces.
+
+Whether remote systems can connect also depends on routing and firewall configuration.
+
+**3. Specific IPv4 Address**
+
+Example:
+
+```text
+192.168.1.10:22
+```
+
+The service is bound to that specific local IPv4 address.
+
+**4. All IPv6 Interfaces**
+
+Example:
+
+```text
+[::]:443
+```
+
+This indicates a wildcard IPv6 listening address.
+
+Depending on the application's configuration and the system's IPv6 socket settings, an IPv6 wildcard socket may also accept IPv4-mapped connections.
+
+Do not assume that `[::]` always means IPv4 is also covered. Verify actual behavior.
+
+**5. Specific IPv6 Address**
+
+Example:
+
+```text
+[2001:db8::10]:443
+```
+
+The service is bound to a specific IPv6 address.
+
+#### Listing All Listening TCP and UDP Ports
+
+Using `ss`:
+
+```bash
+sudo ss -tulnp
+```
+
+Options:
+
+| Option | Description |
+|---|---|
+| `-t` | Display TCP sockets. |
+| `-u` | Display UDP sockets. |
+| `-l` | Display listening sockets. |
+| `-n` | Display numeric addresses and ports. |
+| `-p` | Display associated processes when permitted. |
+
+Using `netstat`:
+
+```bash
+sudo netstat -tulnp
+```
+
+Both commands are useful for identifying services that have opened network sockets.
+
+Note that UDP sockets are connectionless and are not in a TCP `LISTEN` state. They may still appear in a listening-oriented UDP socket listing because they are bound and available to receive datagrams.
+
+#### Inspecting a Specific Port
+
+Use `ss` to inspect a specific local port.
+
+Example for SSH:
+
+```bash
+sudo ss -ltnp 'sport = :22'
+```
+
+Example for HTTPS:
+
+```bash
+sudo ss -ltnp 'sport = :443'
+```
+
+Example for a database:
+
+```bash
+sudo ss -ltnp 'sport = :5432'
+```
+
+These commands display TCP listening sockets associated with the selected local port.
+
+For UDP:
+
+```bash
+sudo ss -lunp 'sport = :53'
+```
+
+The `sport` filter refers to the source or local port in the displayed socket context.
+
+#### Finding Which Process Uses a Port
+
+Use `ss`:
+
+```bash
+sudo ss -ltnp
+```
+
+Example:
+
+```text
+State   Recv-Q Send-Q Local Address:Port  Peer Address:Port Process
+LISTEN  0      4096   0.0.0.0:22         0.0.0.0:*         users:(("sshd",pid=812,fd=3))
+```
+
+This indicates that the `sshd` process is listening on TCP port 22.
+
+You can also use `lsof`.
+
+Install it if necessary:
+
+```bash
+sudo apt install lsof
+```
+
+List processes using TCP port 22:
+
+```bash
+sudo lsof -iTCP:22 -sTCP:LISTEN
+```
+
+List processes using port 443:
+
+```bash
+sudo lsof -i :443
+```
+
+List all network connections:
+
+```bash
+sudo lsof -i -n -P
+```
+
+The options mean:
+
+- `-i`: Select network files and sockets.
+- `-n`: Disable hostname resolution.
+- `-P`: Display numeric port numbers.
+- `-sTCP:LISTEN`: Select TCP listening sockets.
+
+Another useful tool is `fuser`.
+
+Find processes using TCP port 8080:
+
+```bash
+sudo fuser -v 8080/tcp
+```
+
+Find processes using UDP port 53:
+
+```bash
+sudo fuser -v 53/udp
+```
+
+These tools are particularly useful when an application cannot start because a required port is already in use.
+
+#### Understanding Port Conflicts
+
+A port conflict occurs when an application attempts to bind to an address and port combination that is already occupied by another socket in an incompatible way.
+
+For example, if a web server is already listening on TCP port 8080, another application may fail when trying to bind to the same local address and port.
+
+A common error is:
+
+```text
+Address already in use
+```
+
+Investigate the port:
+
+```bash
+sudo ss -ltnp 'sport = :8080'
+```
+
+Identify the process:
+
+```bash
+sudo lsof -iTCP:8080 -sTCP:LISTEN
+```
+
+Inspect the process:
+
+```bash
+ps -fp PID
+```
+
+Replace `PID` with the actual process ID.
+
+Do not terminate the process until you understand which application it belongs to and whether stopping it is safe.
+
+#### Inspecting Established TCP Connections
+
+Established connections represent active TCP communication between local and remote endpoints.
+
+Display established connections:
+
+```bash
+ss -tn state established
+```
+
+Display process information:
+
+```bash
+sudo ss -tnp state established
+```
+
+Using `netstat`:
+
+```bash
+netstat -ant | grep ESTABLISHED
+```
+
+These commands help identify active remote sessions and application communication.
+
+#### Inspecting Connections to a Specific Remote Address
+
+Use `ss` filters to inspect connections involving a remote address.
+
+Example:
+
+```bash
+ss -tn dst 192.168.1.50
+```
+
+Inspect connections involving a specific remote port:
+
+```bash
+ss -tn dport = :443
+```
+
+Inspect connections involving a specific local port:
+
+```bash
+ss -tn sport = :22
+```
+
+These filters are useful when investigating communication with a specific server or service.
+
+#### Understanding Connection States During Troubleshooting
+
+Certain TCP states can provide useful clues.
+
+**LISTEN**
+
+The application is waiting for incoming connections.
+
+If a service should be listening but no socket appears, investigate whether the service started correctly and whether it is bound to the expected address.
+
+**ESTABLISHED**
+
+A TCP connection is active.
+
+This indicates that the TCP connection was established, but it does not guarantee that the application is responding correctly.
+
+**SYN-SENT**
+
+The local system has sent a connection request and is waiting for a response.
+
+A large number of `SYN-SENT` connections may indicate unreachable destinations, filtering, or connection-establishment problems.
+
+**SYN-RECV**
+
+The system has received a connection request and is waiting for the final handshake acknowledgment.
+
+A high number of these sockets may occur during heavy connection traffic or SYN flood conditions.
+
+**CLOSE-WAIT**
+
+The remote endpoint has closed its side of the connection, but the local application has not yet closed its socket.
+
+A large and growing number may indicate an application resource-management problem.
+
+**TIME-WAIT**
+
+The connection has entered a state that helps ensure delayed packets do not interfere with future connections.
+
+A high number of `TIME-WAIT` sockets can be normal on busy servers.
+
+#### Inspecting Connection Information with ss
+
+Display all TCP connections:
+
+```bash
+ss -at
+```
+
+Display all UDP sockets:
+
+```bash
+ss -au
+```
+
+Display all listening TCP sockets:
+
+```bash
+ss -lt
+```
+
+Display all listening TCP and UDP sockets:
+
+```bash
+ss -tuln
+```
+
+Display connections with process information:
+
+```bash
+sudo ss -tunap
+```
+
+Display connections with extended TCP information:
+
+```bash
+ss -ti
+```
+
+Display socket memory information:
+
+```bash
+ss -m
+```
+
+Display summary statistics:
+
+```bash
+ss -s
+```
+
+#### Inspecting Established SSH Connections
+
+To investigate active SSH sessions, inspect TCP connections involving local port 22.
+
+```bash
+sudo ss -tnp 'sport = :22'
+```
+
+This displays TCP connections where the local port is 22.
+
+On a server, these connections may represent active SSH sessions.
+
+You can also inspect logged-in users:
+
+```bash
+who
+```
+
+```bash
+w
+```
+
+These commands provide user-session information, while `ss` provides network socket information.
+
+The two types of information complement each other.
+
+#### Inspecting Network Connections with lsof
+
+The `lsof` utility lists open files, including network sockets.
+
+List all TCP connections:
+
+```bash
+sudo lsof -iTCP
+```
+
+List all UDP sockets:
+
+```bash
+sudo lsof -iUDP
+```
+
+Display established TCP connections:
+
+```bash
+sudo lsof -iTCP -sTCP:ESTABLISHED
+```
+
+Display listening TCP sockets:
+
+```bash
+sudo lsof -iTCP -sTCP:LISTEN
+```
+
+Find connections associated with a specific process:
+
+```bash
+sudo lsof -p 812 -i
+```
+
+Replace `812` with the actual process ID.
+
+#### Inspecting Connections with fuser
+
+The `fuser` command identifies processes accessing specified files or sockets.
+
+Example:
+
+```bash
+sudo fuser -v 22/tcp
+```
+
+Display processes using port 8080:
+
+```bash
+sudo fuser -v 8080/tcp
+```
+
+The `-v` option displays detailed information.
+
+Be careful with the `-k` option:
+
+```bash
+sudo fuser -k 8080/tcp
+```
+
+This sends a signal to processes using the specified resource.
+
+It can terminate applications and interrupt active connections. Do not use it without identifying the target processes and understanding the consequences.
+
+#### Investigating Unexpected Listening Ports
+
+Unexpected listening ports may indicate:
+
+- An application configured incorrectly.
+- A development service left running.
+- An unnecessary service.
+- A misconfigured database.
+- An unauthorized application.
+- A compromised system.
+
+Begin by listing listening sockets:
+
+```bash
+sudo ss -tulnp
+```
+
+Identify the associated process:
+
+```bash
+ps -fp PID
+```
+
+Inspect the executable path:
+
+```bash
+sudo readlink -f /proc/PID/exe
+```
+
+Inspect the process command line:
+
+```bash
+sudo tr '\0' ' ' < /proc/PID/cmdline
+```
+
+Replace `PID` with the actual process identifier.
+
+Then investigate the application's configuration, service unit, logs, and network exposure.
+
+A listening port is not automatically a security vulnerability. Its risk depends on the service, binding address, authentication, firewall rules, and intended use.
+
 ### Analyzing Network Statistics
+
+Network statistics provide information about network activity, protocol behavior, packet transmission, errors, and socket usage.
+
+Linux exposes networking statistics through kernel interfaces and diagnostic utilities.
+
+Analyzing these statistics helps administrators identify:
+
+- Packet transmission failures.
+- Receive and transmit errors.
+- Interface drops.
+- TCP retransmissions.
+- Connection-state problems.
+- UDP receive errors.
+- High network activity.
+- Socket resource pressure.
+- Possible network congestion.
+
+Statistics are particularly valuable when investigating problems that are intermittent or difficult to reproduce.
+
+#### Understanding Network Statistics
+
+Network statistics can be grouped into several categories.
+
+**1. Interface Statistics**
+
+Describe traffic and errors at the network interface level.
+
+Examples:
+
+- RX packets.
+- TX packets.
+- RX bytes.
+- TX bytes.
+- RX errors.
+- TX errors.
+- RX drops.
+- TX drops.
+
+**2. Protocol Statistics**
+
+Describe the behavior of protocols such as:
+
+- IP.
+- TCP.
+- UDP.
+- ICMP.
+- ICMPv6.
+
+**3. Socket Statistics**
+
+Describe active sockets, connection states, memory usage, and socket queues.
+
+**4. Routing Statistics**
+
+Provide information about routes, forwarding behavior, and network path selection.
+
+**5. Performance Statistics**
+
+Describe throughput, retransmissions, latency, and other performance indicators.
+
+These categories should be analyzed together when investigating complex network problems.
+
+#### Monitoring Interface Statistics with ip
+
+The `ip` command is part of the `iproute2` package.
+
+Display interface statistics:
+
+```bash
+ip -s link
+```
+
+Display detailed statistics:
+
+```bash
+ip -s -s link
+```
+
+Example:
+
+```text
+2: eth0: <BROADCAST,MULTICAST,UP,LOWER_UP>
+    RX:  bytes  packets errors dropped missed mcast
+    123456789  100000      2      10      0   1500
+    TX:  bytes  packets errors dropped carrier collsns
+    987654321   90000      1       3       0       0
+```
+
+Important fields:
+
+| Field | Description |
+|---|---|
+| RX bytes | Total received data. |
+| RX packets | Number of received packets. |
+| RX errors | Receive errors reported by the interface. |
+| RX dropped | Received packets dropped by the interface or driver. |
+| RX missed | Packets missed by the device, when reported. |
+| TX bytes | Total transmitted data. |
+| TX packets | Number of transmitted packets. |
+| TX errors | Transmission errors. |
+| TX dropped | Transmitted packets dropped. |
+| Carrier | Carrier-related transmission errors. |
+| Collisions | Ethernet collision statistics, where applicable. |
+
+The exact fields depend on the driver and network interface.
+
+A nonzero counter is not automatically a problem. Some counters are cumulative and may reflect historical events.
+
+The important factor is whether error and drop counters continue increasing during the period when problems occur.
+
+#### Monitoring Interface Statistics with netstat
+
+Display interface statistics:
+
+```bash
+netstat -i
+```
+
+Display extended information:
+
+```bash
+netstat -ie
+```
+
+These commands show interface-level packet and error counters.
+
+For modern Linux systems, `ip -s link` is generally preferred.
+
+#### Monitoring Socket Statistics with ss
+
+Display a summary of socket usage:
+
+```bash
+ss -s
+```
+
+Example:
+
+```text
+Total: 150
+TCP:   35 (estab 12, closed 5, orphaned 0, timewait 8)
+
+Transport Total IPv4 IPv6
+TCP       35    20   15
+UDP       18    10    8
+```
+
+The exact output depends on the system.
+
+Socket statistics can help identify:
+
+- Number of TCP sockets.
+- Established connections.
+- Time-wait sockets.
+- UDP sockets.
+- Other socket families.
+- Resource usage patterns.
+
+Inspect individual TCP sockets:
+
+```bash
+ss -ti
+```
+
+This may display extended TCP information, including congestion-control details, retransmission-related information, RTT estimates, and other kernel TCP metrics.
+
+The fields depend on kernel version and socket state.
+
+#### Monitoring Protocol Statistics with netstat
+
+Use the `-s` option to display protocol statistics.
+
+```bash
+netstat -s
+```
+
+The output is typically organized by protocol.
+
+Examples of TCP-related information include:
+
+- Active connection openings.
+- Passive connection openings.
+- Failed connection attempts.
+- Connection resets.
+- Segments received.
+- Segments sent.
+- Retransmitted segments.
+
+UDP-related information may include:
+
+- Datagrams received.
+- Datagrams sent.
+- Receive buffer errors.
+- Incomplete datagrams.
+- Port unreachable responses.
+
+IP-related information may include:
+
+- Packets received.
+- Packets forwarded.
+- Packets discarded.
+- Fragmentation statistics.
+- Routing-related information.
+
+These counters help administrators identify abnormal network behavior.
+
+#### Monitoring Protocol Statistics with nstat
+
+`nstat` is another utility provided by the `iproute2` toolset.
+
+It displays kernel network statistics.
+
+Display available statistics:
+
+```bash
+nstat
+```
+
+Display statistics without historical rate calculation:
+
+```bash
+nstat -az
+```
+
+Display a selected statistic:
+
+```bash
+nstat | grep TcpRetransSegs
+```
+
+The output may include counters such as:
+
+| Counter | Description |
+|---|---|
+| `IpInReceives` | Total IP packets received. |
+| `IpInDiscards` | Received IP packets discarded. |
+| `IpOutRequests` | IP packets requested for transmission. |
+| `TcpActiveOpens` | Active TCP connection attempts. |
+| `TcpPassiveOpens` | Passive TCP connection openings. |
+| `TcpAttemptFails` | Failed TCP connection attempts. |
+| `TcpEstabResets` | Established TCP connections reset. |
+| `TcpRetransSegs` | TCP segments retransmitted. |
+| `UdpInDatagrams` | UDP datagrams received. |
+| `UdpNoPorts` | UDP datagrams received for unavailable ports. |
+| `UdpInErrors` | UDP receive errors. |
+
+Counter availability and names depend on the kernel and protocol implementation.
+
+#### Understanding TCP Retransmissions
+
+TCP retransmission occurs when transmitted data is not acknowledged within the expected time or when other recovery mechanisms determine that data must be sent again.
+
+Retransmissions can happen because of:
+
+- Packet loss.
+- Network congestion.
+- Unstable wireless connections.
+- Transmission errors.
+- Network path problems.
+- Delayed acknowledgments or other transport behavior.
+
+Inspect TCP retransmission statistics:
+
+```bash
+nstat | grep TcpRetransSegs
+```
+
+Inspect TCP connection details:
+
+```bash
+ss -ti
+```
+
+A high retransmission count can indicate network problems, but it must be interpreted in context.
+
+Since many network counters are cumulative, compare their values over time rather than relying on a single absolute number.
+
+#### Understanding UDP Errors
+
+UDP applications may experience communication problems when datagrams are lost or cannot be delivered to an appropriate socket.
+
+Relevant UDP statistics include:
+
+- Received datagrams.
+- Sent datagrams.
+- Receive buffer errors.
+- No-port errors.
+- Other input errors.
+
+Inspect UDP statistics:
+
+```bash
+netstat -su
+```
+
+Or:
+
+```bash
+nstat | grep '^Udp'
+```
+
+A high number of UDP no-port errors may indicate that datagrams are reaching a system without a matching listening socket.
+
+This may be normal in some environments, but unexpected increases should be investigated.
+
+#### Monitoring Network Statistics with /proc
+
+Linux exposes many kernel networking counters through the `/proc` filesystem.
+
+Important files include:
+
+| File | Description |
+|---|---|
+| `/proc/net/dev` | Network interface statistics. |
+| `/proc/net/snmp` | IP, TCP, UDP, and ICMP statistics. |
+| `/proc/net/netstat` | Extended networking statistics. |
+| `/proc/net/sockstat` | Socket resource statistics. |
+| `/proc/net/route` | IPv4 routing information. |
+| `/proc/net/arp` | IPv4 neighbor information on systems exposing this interface. |
+| `/proc/net/tcp` | TCP socket information in a kernel-specific representation. |
+| `/proc/net/udp` | UDP socket information in a kernel-specific representation. |
+
+View interface statistics:
+
+```bash
+cat /proc/net/dev
+```
+
+View protocol statistics:
+
+```bash
+cat /proc/net/snmp
+```
+
+View extended statistics:
+
+```bash
+cat /proc/net/netstat
+```
+
+View socket resource statistics:
+
+```bash
+cat /proc/net/sockstat
+```
+
+These files are useful for understanding the kernel's networking counters.
+
+For routine administration, prefer tools such as `ip`, `ss`, and `nstat` because they provide more convenient and readable output.
+
+#### Monitoring Network Activity Over Time
+
+A single statistics snapshot is often insufficient.
+
+Repeated measurements help determine whether counters are increasing and whether network activity changes during a problem.
+
+Use `watch`:
+
+```bash
+watch -n 2 'ip -s link'
+```
+
+This refreshes interface statistics every two seconds.
+
+Monitor socket statistics:
+
+```bash
+watch -n 2 'ss -s'
+```
+
+Monitor TCP statistics:
+
+```bash
+watch -n 2 'nstat'
+```
+
+The `watch` command is useful for observing changes without repeatedly executing commands manually.
+
+#### Calculating Network Throughput from Interface Counters
+
+Network throughput represents the amount of data transferred over time.
+
+It can be estimated by comparing byte counters at two different moments.
+
+The basic formula is:
+
+\[
+\text{Throughput (bits/s)} =
+\frac{\text{Bytes Received During Interval} \times 8}
+{\text{Time in Seconds}}
+\]
+
+For example:
+
+- Initial RX bytes: 1,000,000,000
+- Final RX bytes: 1,250,000,000
+- Measurement interval: 10 seconds
+
+\[
+\frac{(1,250,000,000-1,000,000,000)\times8}{10}
+=200,000,000 \text{ bits/s}
+\]
+
+The estimated receive throughput is 200 Mbps.
+
+This is an approximation based on interface byte counters. It may not equal application-level throughput because of protocol overhead, retransmissions, and differences in what the counters include.
+
+#### Monitoring Network Traffic with sar
+
+The `sar` utility is part of the `sysstat` package.
+
+It provides historical and real-time system performance information, including network interface activity.
+
+Install it on Debian and Ubuntu:
+
+```bash
+sudo apt install sysstat
+```
+
+On Fedora:
+
+```bash
+sudo dnf install sysstat
+```
+
+Display network interface statistics:
+
+```bash
+sar -n DEV 1 5
+```
+
+This reports network activity every second for five intervals.
+
+Display interface errors:
+
+```bash
+sar -n EDEV 1 5
+```
+
+Display TCP statistics:
+
+```bash
+sar -n TCP 1 5
+```
+
+Display socket statistics:
+
+```bash
+sar -n SOCK 1 5
+```
+
+Available metrics depend on the installed sysstat version.
+
+Historical data may require system activity collection to be enabled and configured.
+
+#### Understanding Network Statistics with ethtool
+
+`ethtool` provides information about Ethernet devices and their driver-level statistics.
+
+Inspect interface information:
+
+```bash
+sudo ethtool eth0
+```
+
+Display driver-specific statistics:
+
+```bash
+sudo ethtool -S eth0
+```
+
+The output may include:
+
+- RX errors.
+- TX errors.
+- CRC errors.
+- Dropped packets.
+- Queue statistics.
+- Driver-specific counters.
+
+These statistics are especially useful when investigating physical interface problems.
+
+The exact counters depend on the network adapter and its driver.
+
+#### Identifying Common Network Problems from Statistics
+
+**1. Increasing RX Errors**
+
+Possible causes:
+
+- Physical cable problems.
+- Network adapter problems.
+- Driver issues.
+- Link-layer errors.
+
+Useful commands:
+
+```bash
+ip -s link
+```
+
+```bash
+sudo ethtool -S eth0
+```
+
+**2. Increasing RX or TX Drops**
+
+Possible causes:
+
+- Queue congestion.
+- Buffer exhaustion.
+- Resource pressure.
+- Driver or interface limitations.
+
+Useful commands:
+
+```bash
+ip -s link
+```
+
+```bash
+ss -m
+```
+
+**3. Increasing TCP Retransmissions**
+
+Possible causes:
+
+- Packet loss.
+- Network congestion.
+- Unstable links.
+- Routing problems.
+
+Useful commands:
+
+```bash
+nstat | grep TcpRetransSegs
+```
+
+```bash
+ss -ti
+```
+
+**4. Large Numbers of CLOSE-WAIT Connections**
+
+Possible causes:
+
+- Applications not closing sockets correctly.
+- Connection-handling problems.
+- Resource-management issues.
+
+Useful commands:
+
+```bash
+ss -tan state close-wait
+```
+
+**5. Large Numbers of SYN-RECV Connections**
+
+Possible causes:
+
+- High incoming connection rates.
+- Slow application acceptance.
+- Connection queue pressure.
+- Potential SYN flood activity.
+
+Useful commands:
+
+```bash
+ss -tan state syn-recv
+```
+
+**6. Unexpected UDP No-Port Errors**
+
+Possible causes:
+
+- Applications sending to unavailable services.
+- Incorrect destination ports.
+- Misconfigured network applications.
+
+Useful commands:
+
+```bash
+netstat -su
+```
+
+```bash
+nstat | grep UdpNoPorts
+```
+
+These indicators identify areas for investigation, not definitive root causes.
+
+#### Building a Simple Network Statistics Report
+
+The following Bash script collects basic network information.
+
+```bash
+#!/usr/bin/env bash
+
+set -u
+
+interface="${1:-eth0}"
+
+printf '%s\n' "================================"
+printf '%s\n' " Linux Network Statistics Report"
+printf '%s\n' "================================"
+
+printf '\nDate: '
+date
+
+printf '\nHostname: '
+hostname
+
+printf '\nInterface: %s\n' "$interface"
+
+printf '\n--- Interface Information ---\n'
+ip -s link show dev "$interface" || {
+    printf 'Interface not found: %s\n' "$interface" >&2
+    exit 1
+}
+
+printf '\n--- IP Address Information ---\n'
+ip addr show dev "$interface"
+
+printf '\n--- Routing Information ---\n'
+ip route
+
+printf '\n--- Socket Summary ---\n'
+ss -s
+
+printf '\n--- Listening TCP and UDP Ports ---\n'
+sudo ss -tulnp
+
+printf '\n--- TCP Statistics ---\n'
+nstat | grep '^Tcp' || true
+
+printf '\n--- UDP Statistics ---\n'
+nstat | grep '^Udp' || true
+
+printf '\n================================\n'
+printf '%s\n' "Report completed."
+printf '%s\n' "================================"
+```
+
+Save the script as:
+
+```text
+network-report.sh
+```
+
+Make it executable:
+
+```bash
+chmod +x network-report.sh
+```
+
+Run it:
+
+```bash
+./network-report.sh eth0
+```
+
+Replace `eth0` with the actual interface name on your system.
+
+This example assumes the required utilities are installed. Some commands may require elevated privileges to display complete process information.
+
+#### Best Practices for Analyzing Network Statistics
+
+1. Collect baseline statistics before investigating a problem.
+2. Compare counters over time instead of relying on a single snapshot.
+3. Monitor both receive and transmit errors.
+4. Investigate increasing packet-drop counters.
+5. Review TCP retransmissions when diagnosing performance issues.
+6. Inspect socket states when applications experience connection problems.
+7. Use `ss` for modern socket inspection.
+8. Use `ip -s link` for interface-level statistics.
+9. Use `nstat` and `netstat -s` for protocol counters.
+10. Use `ethtool -S` when investigating driver and hardware statistics.
+11. Use `sar` for periodic and historical performance monitoring.
+12. Consider normal workload patterns before identifying an abnormal condition.
+13. Avoid terminating processes solely because they own a listening port.
+14. Protect network reports because they may expose internal addresses and service information.
+15. Combine statistics with packet captures and application logs when necessary.
 
 ---
 
+
 ## Network Packet Analysis
+
+Network Packet Analysis is an essential technique in Linux network administration, cybersecurity, and troubleshooting. It involves capturing, inspecting, and analyzing network packets to understand how devices communicate and how data moves across a network.
+
+Every network communication consists of packets that contain protocol information, addressing details, control information, and sometimes application data.
+
+By analyzing these packets, administrators can investigate communication failures, identify suspicious network activity, troubleshoot protocol problems, and understand application behavior.
+
+Linux provides several tools for packet analysis, including:
+
+- `tcpdump`: A command-line packet capture and analysis utility.
+- `Wireshark`: A graphical network protocol analyzer.
+- `tshark`: The command-line version of Wireshark's analysis engine.
+- `dumpcap`: A packet capture utility used by Wireshark and available independently.
+- `tcpflow`: A tool for reconstructing TCP streams.
+- `ngrep`: A network packet inspection utility with pattern-matching capabilities.
+
+Packet analysis is useful for:
+
+- Troubleshooting network connectivity.
+- Investigating DNS resolution failures.
+- Inspecting TCP connection establishment.
+- Identifying retransmissions and packet loss symptoms.
+- Analyzing HTTP and TLS communication metadata.
+- Investigating suspicious network traffic.
+- Understanding application communication.
+- Verifying firewall and routing behavior.
+- Detecting unexpected protocols and services.
 
 ### Understanding Packet Analysis
 
+Packet analysis is the process of examining network packets to understand communication between devices and applications.
+
+When information travels across a network, it is divided into smaller units and transmitted according to different networking protocols.
+
+A packet capture allows administrators to observe this communication and inspect the information contained in individual packets.
+
+#### Understanding Network Packets
+
+A network packet contains multiple fields that describe how data should be transmitted and processed.
+
+The exact structure depends on the protocol being used.
+
+For example, an Ethernet frame carrying an IPv4 packet containing a TCP segment may have the following structure:
+
+```text
++------------------------------+
+|       Ethernet Header        |
++------------------------------+
+|          IP Header           |
++------------------------------+
+|         TCP Header           |
++------------------------------+
+|       Application Data       |
++------------------------------+
+|       Ethernet FCS           |
++------------------------------+
+```
+
+Each layer adds information required for communication.
+
+**Ethernet Header**
+
+Contains information such as:
+
+- Source MAC address.
+- Destination MAC address.
+- EtherType.
+
+**IP Header**
+
+Contains information such as:
+
+- Source IP address.
+- Destination IP address.
+- TTL or Hop Limit.
+- Protocol identifier.
+- Packet length.
+- Fragmentation-related fields, where applicable.
+
+**TCP Header**
+
+Contains information such as:
+
+- Source port.
+- Destination port.
+- Sequence number.
+- Acknowledgment number.
+- TCP flags.
+- Window size.
+- Checksum.
+
+**Application Data**
+
+Contains the information exchanged by the application.
+
+Examples include:
+
+- HTTP requests.
+- DNS queries.
+- SSH protocol data.
+- SMTP messages.
+- Other application-specific content.
+
+The Ethernet Frame Check Sequence (FCS) is normally used for error detection at the Ethernet layer. Network interface hardware commonly removes it before packet capture, so it may not appear in captured traffic.
+
+#### Understanding Packet Encapsulation
+
+Network communication uses encapsulation.
+
+When an application sends data, each networking layer adds its own protocol information.
+
+For example:
+
+1. An application generates data.
+2. The transport layer adds a TCP or UDP header.
+3. The network layer adds an IP header.
+4. The data-link layer adds an Ethernet header.
+5. The resulting frame is transmitted through the network interface.
+
+The receiving system performs the reverse operation through decapsulation.
+
+```text
+Application Data
+       |
+       v
+TCP / UDP Segment
+       |
+       v
+IP Packet
+       |
+       v
+Ethernet Frame
+       |
+       v
+Network Transmission
+```
+
+Packet analysis allows administrators to inspect these different layers.
+
+#### Understanding Packet Capture
+
+Packet capture is the process of collecting network packets from a network interface or another supported capture source.
+
+A capture utility observes packets and stores selected information for later analysis.
+
+Packet capture can be performed on:
+
+- Ethernet interfaces.
+- Wireless interfaces.
+- Loopback interfaces.
+- Virtual network interfaces.
+- Bridge interfaces.
+- VPN interfaces.
+- Container network interfaces.
+
+Examples of Linux network interfaces:
+
+```bash
+ip link show
+```
+
+Example output:
+
+```text
+lo
+eth0
+wlan0
+docker0
+```
+
+The actual interface names depend on the system.
+
+To capture traffic, an administrator generally needs sufficient permissions to access the selected interface.
+
+On Linux, packet capture often requires root privileges or an appropriate capability such as `CAP_NET_RAW`.
+
+#### Understanding Packet Capture Modes
+
+There are different ways to capture network traffic.
+
+**1. Live Packet Capture**
+
+Packets are displayed as they are observed.
+
+Example:
+
+```bash
+sudo tcpdump -i eth0
+```
+
+**2. File-Based Packet Capture**
+
+Packets are saved to a file for later inspection.
+
+Example:
+
+```bash
+sudo tcpdump -i eth0 -w capture.pcap
+```
+
+**3. Filtered Packet Capture**
+
+Only packets matching specified conditions are captured.
+
+Example:
+
+```bash
+sudo tcpdump -i eth0 port 53
+```
+
+**4. Offline Packet Analysis**
+
+Previously captured files are opened and inspected without capturing new traffic.
+
+Example:
+
+```bash
+tcpdump -r capture.pcap
+```
+
+These approaches allow administrators to investigate both real-time and historical network activity.
+
+#### Understanding Packet Capture Formats
+
+Packet capture utilities commonly use the PCAP and PCAPNG formats.
+
+| Format | Description |
+|---|---|
+| PCAP | Traditional packet capture file format. |
+| PCAPNG | Packet Capture Next Generation format with support for additional metadata and multiple interfaces. |
+
+Common file extensions include:
+
+```text
+capture.pcap
+capture.pcapng
+network-traffic.pcap
+```
+
+PCAP files are widely supported by packet analysis tools.
+
+PCAPNG can preserve additional information such as interface descriptions, capture statistics, and other metadata.
+
+The exact metadata depends on the capture tool and file contents.
+
+#### Understanding Packet Capture Filters
+
+Packet capture filters allow administrators to select specific traffic.
+
+For example, instead of capturing all network traffic, an administrator may capture only:
+
+- Traffic involving a particular IP address.
+- TCP connections.
+- UDP packets.
+- DNS requests.
+- HTTP traffic.
+- Packets using a specific port.
+- ICMP messages.
+
+Filtering reduces the amount of captured data and makes analysis easier.
+
+Two important filter types are:
+
+**Capture Filters**
+
+Applied before or during packet capture to determine which packets are collected.
+
+Commonly based on Berkeley Packet Filter (BPF) syntax.
+
+**Display Filters**
+
+Applied after packets have been captured to control which packets are displayed.
+
+Wireshark uses its own display-filter syntax, which differs from BPF capture filters.
+
+This distinction is important because the two filter languages are not interchangeable.
+
+#### Understanding Packet Analysis at Different Network Layers
+
+Packet analysis can investigate different layers of network communication.
+
+| Layer | Information to Analyze | Common Protocols |
+|---|---|---|
+| Application | Application requests and responses | HTTP, DNS, SSH, SMTP |
+| Transport | Ports, connection states, retransmissions | TCP, UDP |
+| Network | IP addresses, TTL, routing-related information | IPv4, IPv6, ICMP |
+| Data Link | MAC addresses and frame information | Ethernet, ARP |
+| Physical | Signal and hardware-related problems | Ethernet PHY, Wi-Fi radio |
+
+Packet captures provide different levels of visibility depending on the capture point and available protocol information.
+
+For example, capturing traffic on a server's Ethernet interface may show Ethernet, IP, TCP, and application-layer information.
+
+However, encrypted application data may not be readable without appropriate decryption material.
+
+#### Understanding Promiscuous Mode
+
+Promiscuous mode allows a network interface to pass frames to the packet capture process even when their destination MAC address does not match the interface's own address.
+
+This can be useful for packet analysis.
+
+Enable promiscuous mode with:
+
+```bash
+sudo ip link set eth0 promisc on
+```
+
+Disable it with:
+
+```bash
+sudo ip link set eth0 promisc off
+```
+
+Check interface flags:
+
+```bash
+ip link show eth0
+```
+
+If promiscuous mode is enabled, the output may contain the `PROMISC` flag.
+
+Important considerations:
+
+- Promiscuous mode does not automatically allow a normal switched Ethernet port to receive every packet on the network.
+- A switch usually forwards unicast traffic only to the appropriate destination port.
+- To observe broader network traffic, administrators may need a switch mirror port, network TAP, or another authorized capture point.
+- Promiscuous mode should only be enabled when necessary.
+
+#### Understanding Packet Capture Limitations
+
+Packet capture does not always reveal every packet or every application detail.
+
+Common limitations include:
+
+- Encrypted application traffic.
+- Packet loss during high-volume capture.
+- Hardware offloading.
+- Network interface driver behavior.
+- Incorrect capture interface selection.
+- Switch forwarding behavior.
+- VPN and container network boundaries.
+- Capture permissions.
+- Truncated packets due to snapshot-length settings.
+
+Some network interfaces also use offloading features such as:
+
+- TCP Segmentation Offload (TSO).
+- Generic Segmentation Offload (GSO).
+- Generic Receive Offload (GRO).
+- Checksum offloading.
+
+These features can make captured packets look different from the packets actually transmitted over the physical network.
+
+For example, a locally captured packet may appear larger than the physical Ethernet MTU because segmentation occurs later in the transmission path.
+
+A packet capture should therefore be interpreted in the context of the capture location and the system's network configuration.
+
 ### Working with tcpdump
+
+`tcpdump` is a powerful command-line packet capture and analysis utility for Linux and other Unix-like operating systems.
+
+It allows administrators to capture packets from network interfaces, filter traffic, inspect protocol headers, and save packet captures for further analysis.
+
+It is commonly used for:
+
+- Troubleshooting connectivity.
+- Inspecting DNS traffic.
+- Analyzing TCP connections.
+- Investigating ICMP messages.
+- Identifying unexpected network communication.
+- Capturing traffic for Wireshark analysis.
+- Diagnosing firewall and routing problems.
+
+#### Installing tcpdump
+
+On Debian and Ubuntu:
+
+```bash
+sudo apt update
+sudo apt install tcpdump
+```
+
+On Fedora:
+
+```bash
+sudo dnf install tcpdump
+```
+
+On Arch Linux:
+
+```bash
+sudo pacman -S tcpdump
+```
+
+Verify the installation:
+
+```bash
+tcpdump --version
+```
+
+Display available command-line options:
+
+```bash
+tcpdump --help
+```
+
+Read the manual:
+
+```bash
+man tcpdump
+```
+
+#### Understanding tcpdump Syntax
+
+The general syntax is:
+
+```bash
+tcpdump [options] [filter expression]
+```
+
+Important components:
+
+- `options`: Control packet capture and output behavior.
+- `filter expression`: Determines which packets are selected.
+
+A basic example:
+
+```bash
+sudo tcpdump -i eth0
+```
+
+This captures packets observed on the `eth0` interface.
+
+Press `Ctrl+C` to stop the capture.
+
+#### Listing Available Interfaces
+
+Before capturing traffic, identify the available network interfaces.
+
+```bash
+ip link show
+```
+
+You can also use:
+
+```bash
+sudo tcpdump -D
+```
+
+This displays interfaces supported by the capture mechanism.
+
+Example:
+
+```text
+1.eth0
+2.lo
+3.wlan0
+4.any
+```
+
+The available interfaces depend on the system.
+
+#### Capturing Traffic on a Specific Interface
+
+Use the `-i` option to select an interface.
+
+```bash
+sudo tcpdump -i eth0
+```
+
+Capture traffic on a wireless interface:
+
+```bash
+sudo tcpdump -i wlan0
+```
+
+Capture loopback traffic:
+
+```bash
+sudo tcpdump -i lo
+```
+
+Capture traffic from all supported interfaces:
+
+```bash
+sudo tcpdump -i any
+```
+
+The `any` pseudo-interface is useful when the relevant interface is unknown.
+
+However, its output may use Linux cooked capture formats rather than ordinary Ethernet headers. Depending on the system and network topology, duplicate-looking packets may also appear.
+
+#### Controlling the Number of Captured Packets
+
+Use `-c` to stop after capturing a specified number of packets.
+
+Capture 10 packets:
+
+```bash
+sudo tcpdump -i eth0 -c 10
+```
+
+Capture 100 packets:
+
+```bash
+sudo tcpdump -i eth0 -c 100
+```
+
+This is useful when performing short diagnostic captures.
+
+#### Displaying Numeric Addresses
+
+By default, `tcpdump` may attempt to resolve IP addresses and port numbers into hostnames and service names.
+
+Use `-n` to disable address resolution:
+
+```bash
+sudo tcpdump -i eth0 -n
+```
+
+Use `-nn` to disable both hostname and service-name resolution:
+
+```bash
+sudo tcpdump -i eth0 -nn
+```
+
+Numeric output is generally preferred during troubleshooting because it avoids DNS lookups and provides predictable results.
+
+#### Increasing Packet Output Details
+
+Use `-v` to display additional packet information.
+
+```bash
+sudo tcpdump -i eth0 -v
+```
+
+Increase verbosity further:
+
+```bash
+sudo tcpdump -i eth0 -vv
+```
+
+Maximum commonly supported verbosity:
+
+```bash
+sudo tcpdump -i eth0 -vvv
+```
+
+Additional output may include:
+
+- IP header information.
+- TTL.
+- Packet length.
+- TCP options.
+- Protocol-specific details.
+
+The exact information depends on the protocol and tcpdump version.
+
+#### Displaying Packet Contents
+
+Use `-A` to display packet contents as ASCII text:
+
+```bash
+sudo tcpdump -i eth0 -A
+```
+
+Use `-X` to display packet contents in hexadecimal and ASCII:
+
+```bash
+sudo tcpdump -i eth0 -X
+```
+
+Use `-XX` to include link-layer header information where supported:
+
+```bash
+sudo tcpdump -i eth0 -XX
+```
+
+These options are useful when inspecting protocols that contain readable data.
+
+However, packet contents may include sensitive information such as credentials, session data, or personal information.
+
+Encrypted traffic generally cannot be interpreted as readable application content without appropriate decryption material.
+
+#### Saving Packet Captures
+
+Use `-w` to save captured packets to a file.
+
+```bash
+sudo tcpdump -i eth0 -w capture.pcap
+```
+
+Stop the capture using `Ctrl+C`.
+
+The resulting file can be analyzed later using `tcpdump`, `Wireshark`, or `tshark`.
+
+Example:
+
+```bash
+ls -lh capture.pcap
+```
+
+Saving captures is useful when:
+
+- A problem occurs intermittently.
+- Multiple administrators need to analyze the same traffic.
+- A detailed investigation is required.
+- Captures must be preserved for documentation.
+
+#### Reading Packet Capture Files
+
+Use `-r` to read a previously saved capture.
+
+```bash
+tcpdump -r capture.pcap
+```
+
+Display numeric addresses:
+
+```bash
+tcpdump -nn -r capture.pcap
+```
+
+Display detailed packet information:
+
+```bash
+tcpdump -vvv -r capture.pcap
+```
+
+Read only the first 20 packets:
+
+```bash
+tcpdump -r capture.pcap -c 20
+```
+
+Read a capture and apply a filter:
+
+```bash
+tcpdump -nn -r capture.pcap 'tcp port 443'
+```
+
+This makes it possible to analyze captured traffic without connecting to the original network.
+
+#### Controlling Packet Capture Length
+
+By default, tcpdump may capture only enough bytes to provide a useful representation of each packet.
+
+Use `-s` to specify the snapshot length.
+
+Capture the full packet:
+
+```bash
+sudo tcpdump -i eth0 -s 0 -w full-capture.pcap
+```
+
+The value `0` requests tcpdump to use its default behavior for capturing the full packet.
+
+A smaller snapshot length can reduce storage requirements, but it may remove information needed for later analysis.
+
+For example:
+
+```bash
+sudo tcpdump -i eth0 -s 128
+```
+
+This limits the captured packet snapshot to 128 bytes.
+
+The actual captured length may also be affected by packet size and capture mechanisms.
+
+#### Capturing Traffic for a Limited Time
+
+Use the `timeout` command to limit capture duration.
+
+Capture traffic for 30 seconds:
+
+```bash
+sudo timeout 30 tcpdump -i eth0 -w capture.pcap
+```
+
+Capture traffic for 60 seconds:
+
+```bash
+sudo timeout 60 tcpdump -i eth0 -nn -w capture.pcap
+```
+
+This is useful when collecting short diagnostic captures without manually stopping the process.
+
+#### Capturing Traffic with Timestamps
+
+Packet timestamps help administrators understand the timing and sequence of network events.
+
+By default, tcpdump displays timestamps in its output.
+
+Use `-tttt` for a human-readable date and time:
+
+```bash
+sudo tcpdump -i eth0 -tttt
+```
+
+Use `-tt` for Unix timestamps:
+
+```bash
+sudo tcpdump -i eth0 -tt
+```
+
+Use `-ttt` to display the time difference between consecutive packets:
+
+```bash
+sudo tcpdump -i eth0 -ttt
+```
+
+Timestamp formats are useful for investigating delays and correlating packet captures with application logs.
+
+#### Understanding tcpdump Exit and Capture Statistics
+
+When a capture is stopped, tcpdump commonly displays statistics such as:
+
+```text
+10 packets captured
+12 packets received by filter
+0 packets dropped by kernel
+```
+
+These values have specific meanings:
+
+- Packets captured: Packets delivered to tcpdump for processing.
+- Packets received by filter: A platform-dependent capture statistic.
+- Packets dropped by kernel: Packets dropped by the capture mechanism because they could not be processed in time.
+
+The exact interpretation of capture statistics depends on the operating system and capture backend.
+
+A nonzero kernel-drop count may indicate that the capture process could not keep up with incoming traffic.
 
 ### Capturing and Filtering Network Traffic
 
+Packet filtering is one of the most important features of `tcpdump`.
+
+Without filtering, a busy interface may generate an enormous amount of packet data.
+
+Filters allow administrators to focus on the traffic relevant to a particular investigation.
+
+`tcpdump` commonly uses Berkeley Packet Filter (BPF) expressions for capture filtering.
+
+These expressions can match:
+
+- Host addresses.
+- Source and destination addresses.
+- Network ranges.
+- Protocols.
+- Port numbers.
+- TCP flags.
+- Packet lengths.
+- Specific header fields.
+
+#### Understanding BPF Filter Expressions
+
+BPF expressions consist of one or more filtering conditions.
+
+Common keywords include:
+
+| Keyword | Description |
+|---|---|
+| `host` | Matches traffic involving a specific host. |
+| `src` | Matches a source address or source endpoint. |
+| `dst` | Matches a destination address or destination endpoint. |
+| `net` | Matches a network range. |
+| `port` | Matches a port number. |
+| `src port` | Matches a source port. |
+| `dst port` | Matches a destination port. |
+| `tcp` | Matches TCP traffic. |
+| `udp` | Matches UDP traffic. |
+| `icmp` | Matches ICMPv4 traffic. |
+| `icmp6` | Matches ICMPv6 traffic. |
+| `ip` | Matches IPv4 traffic. |
+| `ip6` | Matches IPv6 traffic. |
+| `arp` | Matches ARP traffic. |
+| `and` | Requires both conditions. |
+| `or` | Requires at least one condition. |
+| `not` | Excludes matching traffic. |
+
+Examples:
+
+Capture TCP traffic:
+
+```bash
+sudo tcpdump -i eth0 tcp
+```
+
+Capture UDP traffic:
+
+```bash
+sudo tcpdump -i eth0 udp
+```
+
+Capture IPv4 traffic:
+
+```bash
+sudo tcpdump -i eth0 ip
+```
+
+Capture IPv6 traffic:
+
+```bash
+sudo tcpdump -i eth0 ip6
+```
+
+Capture ARP traffic:
+
+```bash
+sudo tcpdump -i eth0 arp
+```
+
+Capture ICMPv4 traffic:
+
+```bash
+sudo tcpdump -i eth0 icmp
+```
+
+Capture ICMPv6 traffic:
+
+```bash
+sudo tcpdump -i eth0 icmp6
+```
+
+#### Filtering Traffic by Host
+
+Capture all traffic involving a specific host:
+
+```bash
+sudo tcpdump -i eth0 host 192.168.1.100
+```
+
+Capture traffic originating from a specific host:
+
+```bash
+sudo tcpdump -i eth0 src host 192.168.1.100
+```
+
+Capture traffic destined for a specific host:
+
+```bash
+sudo tcpdump -i eth0 dst host 192.168.1.100
+```
+
+These filters are useful when investigating communication with a particular system.
+
+#### Filtering Traffic by Network
+
+Capture traffic involving a specific network:
+
+```bash
+sudo tcpdump -i eth0 net 192.168.1.0/24
+```
+
+Capture traffic from a network:
+
+```bash
+sudo tcpdump -i eth0 src net 192.168.1.0/24
+```
+
+Capture traffic destined for a network:
+
+```bash
+sudo tcpdump -i eth0 dst net 192.168.1.0/24
+```
+
+CIDR notation allows administrators to specify the network and prefix length.
+
+#### Filtering Traffic by Port
+
+Capture traffic involving TCP port 80:
+
+```bash
+sudo tcpdump -i eth0 tcp port 80
+```
+
+Capture HTTPS traffic:
+
+```bash
+sudo tcpdump -i eth0 tcp port 443
+```
+
+Capture DNS traffic:
+
+```bash
+sudo tcpdump -i eth0 port 53
+```
+
+Capture SSH traffic:
+
+```bash
+sudo tcpdump -i eth0 tcp port 22
+```
+
+Capture traffic originating from source port 443:
+
+```bash
+sudo tcpdump -i eth0 src port 443
+```
+
+Capture traffic destined for port 443:
+
+```bash
+sudo tcpdump -i eth0 dst port 443
+```
+
+A port filter without a protocol restriction may match more than one transport protocol.
+
+For example, `port 53` can match both UDP and TCP DNS traffic.
+
+#### Combining Multiple Filters
+
+Filters can be combined using logical operators.
+
+Capture TCP traffic involving host `192.168.1.100`:
+
+```bash
+sudo tcpdump -i eth0 'tcp and host 192.168.1.100'
+```
+
+Capture traffic involving HTTP or HTTPS:
+
+```bash
+sudo tcpdump -i eth0 'tcp and (port 80 or port 443)'
+```
+
+Capture DNS traffic involving a specific host:
+
+```bash
+sudo tcpdump -i eth0 'host 192.168.1.100 and port 53'
+```
+
+Capture traffic excluding SSH:
+
+```bash
+sudo tcpdump -i eth0 'not port 22'
+```
+
+Capture traffic from one host to another:
+
+```bash
+sudo tcpdump -i eth0 'src host 192.168.1.10 and dst host 192.168.1.20'
+```
+
+Parentheses are useful when combining multiple conditions.
+
+Quoting the complete expression prevents the shell from interpreting special characters before tcpdump receives the filter.
+
+#### Understanding TCP Flags
+
+TCP uses control flags to manage connection establishment, data transfer, and connection termination.
+
+Important TCP flags include:
+
+| Flag | Description |
+|---|---|
+| SYN | Initiates a TCP connection. |
+| ACK | Acknowledges received data or connection information. |
+| FIN | Indicates that a sender has finished transmitting. |
+| RST | Resets a connection. |
+| PSH | Requests prompt delivery of buffered data to the application. |
+| URG | Indicates that the urgent pointer field is significant. |
+| ECE | Used in Explicit Congestion Notification signaling. |
+| CWR | Indicates congestion-window reduction. |
+| NS | An additional ECN-related flag. |
+
+TCP flags can be inspected in tcpdump output.
+
+Example:
+
+```text
+Flags [S]
+```
+
+A SYN packet.
+
+```text
+Flags [S.]
+```
+
+A SYN-ACK packet.
+
+```text
+Flags [.]
+```
+
+An ACK packet.
+
+```text
+Flags [F.]
+```
+
+A FIN-ACK packet.
+
+```text
+Flags [R.]
+```
+
+A RST-ACK packet.
+
+#### Capturing the TCP Three-Way Handshake
+
+The TCP three-way handshake establishes a TCP connection.
+
+Its normal sequence is:
+
+1. Client sends SYN.
+2. Server responds with SYN-ACK.
+3. Client sends ACK.
+
+Example:
+
+```text
+Client                         Server
+  |                               |
+  | -------- SYN ----------------> |
+  |                               |
+  | <------ SYN-ACK -------------- |
+  |                               |
+  | -------- ACK ----------------> |
+  |                               |
+  |       Connection Ready        |
+```
+
+Capture TCP traffic involving port 443:
+
+```bash
+sudo tcpdump -i eth0 -nn 'tcp port 443'
+```
+
+Capture packets containing a SYN flag:
+
+```bash
+sudo tcpdump -i eth0 -nn 'tcp[tcpflags] & tcp-syn != 0'
+```
+
+Capture initial SYN packets without the ACK flag:
+
+```bash
+sudo tcpdump -i eth0 -nn 'tcp[tcpflags] & (tcp-syn|tcp-ack) = tcp-syn'
+```
+
+This helps identify connection attempts.
+
+The first filter matches packets with the SYN bit set, including SYN-ACK packets. The second narrows the match to initial SYN packets without ACK.
+
+#### Capturing TCP Connection Termination
+
+TCP connections normally use FIN and ACK packets during graceful termination.
+
+Capture packets with the FIN flag:
+
+```bash
+sudo tcpdump -i eth0 'tcp[tcpflags] & tcp-fin != 0'
+```
+
+Capture packets with the RST flag:
+
+```bash
+sudo tcpdump -i eth0 'tcp[tcpflags] & tcp-rst != 0'
+```
+
+RST packets can indicate:
+
+- Connection rejection.
+- Application termination.
+- Invalid connection state.
+- A remote endpoint resetting the connection.
+
+However, a reset does not always indicate a network fault. Applications and operating systems may legitimately send resets.
+
+#### Capturing DNS Traffic
+
+DNS commonly uses UDP port 53, but TCP port 53 is also used.
+
+Capture all DNS traffic:
+
+```bash
+sudo tcpdump -i eth0 -nn port 53
+```
+
+Capture DNS requests originating from the local system:
+
+```bash
+sudo tcpdump -i eth0 -nn 'udp dst port 53'
+```
+
+Capture DNS responses:
+
+```bash
+sudo tcpdump -i eth0 -nn 'udp src port 53'
+```
+
+Save DNS traffic:
+
+```bash
+sudo tcpdump -i eth0 -w dns-capture.pcap port 53
+```
+
+This can help investigate:
+
+- DNS timeouts.
+- Unexpected DNS servers.
+- Incorrect query responses.
+- Repeated DNS requests.
+- DNS communication failures.
+
+DNS over TLS and DNS over HTTPS use different transport patterns and will not necessarily match a simple port 53 filter.
+
+#### Capturing HTTP and HTTPS Traffic
+
+Capture HTTP traffic:
+
+```bash
+sudo tcpdump -i eth0 -nn 'tcp port 80'
+```
+
+Capture HTTPS traffic:
+
+```bash
+sudo tcpdump -i eth0 -nn 'tcp port 443'
+```
+
+Capture both:
+
+```bash
+sudo tcpdump -i eth0 -nn 'tcp and (port 80 or port 443)'
+```
+
+For ordinary unencrypted HTTP, application requests and responses may be visible in packet payloads.
+
+For HTTPS, application content is encrypted by TLS.
+
+A packet capture can still reveal useful metadata such as:
+
+- Source and destination IP addresses.
+- TCP ports.
+- Connection timing.
+- Packet sizes.
+- TCP flags.
+- TLS handshake information that is not encrypted.
+- Some visible TLS metadata, depending on protocol version and configuration.
+
+Do not assume that capturing port 443 reveals the contents of HTTPS communication.
+
+#### Capturing ICMP Traffic
+
+Capture ICMPv4:
+
+```bash
+sudo tcpdump -i eth0 icmp
+```
+
+Capture ICMPv6:
+
+```bash
+sudo tcpdump -i eth0 icmp6
+```
+
+Capture ICMP traffic involving a specific host:
+
+```bash
+sudo tcpdump -i eth0 'icmp and host 192.168.1.100'
+```
+
+ICMP packet analysis is useful when investigating:
+
+- Ping failures.
+- Destination unreachable messages.
+- Time exceeded messages.
+- Path MTU discovery problems.
+- Routing issues.
+
+Remember that ICMPv4 and ICMPv6 are distinct protocol families.
+
+#### Capturing ARP Traffic
+
+Capture ARP packets:
+
+```bash
+sudo tcpdump -i eth0 arp
+```
+
+Display ARP packets with detailed information:
+
+```bash
+sudo tcpdump -i eth0 -nn -e arp
+```
+
+The `-e` option displays link-layer information.
+
+ARP analysis can help identify:
+
+- IP-to-MAC address resolution.
+- Repeated ARP requests.
+- Unexpected ARP replies.
+- Duplicate IP address symptoms.
+- Neighbor discovery problems in IPv4 networks.
+
+ARP only operates within the local Layer 2 network segment. Routers do not forward ordinary ARP broadcasts between different IP networks.
+
+#### Capturing Traffic to a File with Filters
+
+Save only DNS traffic:
+
+```bash
+sudo tcpdump -i eth0 -w dns.pcap port 53
+```
+
+Save only TCP traffic involving a host:
+
+```bash
+sudo tcpdump -i eth0 -w host-tcp.pcap 'tcp and host 192.168.1.100'
+```
+
+Save ICMP traffic:
+
+```bash
+sudo tcpdump -i eth0 -w icmp.pcap icmp
+```
+
+Save HTTP and HTTPS traffic:
+
+```bash
+sudo tcpdump -i eth0 -w web-traffic.pcap 'tcp and (port 80 or port 443)'
+```
+
+A filtered capture reduces file size and makes later analysis easier.
+
+#### Rotating Capture Files
+
+For longer captures, a single output file can become very large.
+
+`tcpdump` supports file rotation.
+
+Example:
+
+```bash
+sudo tcpdump -i eth0 -w capture.pcap -C 100 -W 5
+```
+
+This configuration:
+
+- Creates capture files with a size limit of approximately 100 MB each.
+- Keeps up to five rotating files.
+- Reuses files when the configured rotation limit is reached.
+
+The actual file sizes can vary because packet records and filesystem behavior add overhead.
+
+Another example uses time-based rotation:
+
+```bash
+sudo tcpdump -i eth0 -G 300 -w 'capture-%Y%m%d-%H%M%S.pcap'
+```
+
+This creates a new capture file every 300 seconds.
+
+File rotation is useful for continuous monitoring and long-running investigations.
+
+#### Understanding Common tcpdump Filtering Examples
+
+| Requirement | Command |
+|---|---|
+| Capture all traffic | `sudo tcpdump -i eth0` |
+| Capture TCP traffic | `sudo tcpdump -i eth0 tcp` |
+| Capture UDP traffic | `sudo tcpdump -i eth0 udp` |
+| Capture DNS traffic | `sudo tcpdump -i eth0 port 53` |
+| Capture SSH traffic | `sudo tcpdump -i eth0 port 22` |
+| Capture HTTPS traffic | `sudo tcpdump -i eth0 tcp port 443` |
+| Capture ICMP traffic | `sudo tcpdump -i eth0 icmp` |
+| Capture ARP traffic | `sudo tcpdump -i eth0 arp` |
+| Capture traffic from a host | `sudo tcpdump -i eth0 src host 192.168.1.100` |
+| Capture traffic to a host | `sudo tcpdump -i eth0 dst host 192.168.1.100` |
+| Save packets | `sudo tcpdump -i eth0 -w capture.pcap` |
+| Read a capture | `tcpdump -r capture.pcap` |
+
+#### Best Practices for Packet Capturing
+
+1. Identify the correct network interface before capturing.
+2. Use filters to reduce unnecessary traffic.
+3. Use numeric output during troubleshooting.
+4. Save captures when detailed offline analysis is required.
+5. Use timestamps to correlate packets with application logs.
+6. Choose an appropriate snapshot length.
+7. Monitor capture-drop statistics.
+8. Avoid capturing unnecessary payload data.
+9. Protect capture files because they may contain sensitive information.
+10. Capture traffic only on systems and networks you are authorized to inspect.
+11. Use rotating files for long-running captures.
+12. Stop captures when they are no longer needed.
+
 ### Analyzing Packet Captures
 
+Capturing network packets is only the first step.
+
+The next step is interpreting the captured information to understand communication behavior and identify possible problems.
+
+Packet analysis involves examining packet headers, protocol fields, connection sequences, timestamps, and application-level information when available.
+
+Administrators can analyze packet captures directly with `tcpdump` or use tools such as Wireshark and `tshark`.
+
+#### Understanding Packet Capture Analysis
+
+A packet capture may contain thousands or millions of packets.
+
+The purpose of analysis is to identify relevant communication patterns rather than inspect every packet individually.
+
+A structured analysis usually includes:
+
+1. Identifying the source and destination.
+2. Identifying the transport protocol.
+3. Examining source and destination ports.
+4. Reviewing packet timestamps.
+5. Inspecting connection establishment.
+6. Checking packet sequence and acknowledgment information.
+7. Identifying retransmissions and resets.
+8. Reviewing application protocol behavior.
+9. Comparing communication with expected behavior.
+10. Identifying unusual or suspicious patterns.
+
+#### Reading Basic tcpdump Output
+
+Example:
+
+```text
+14:22:10.123456 IP 192.168.1.10.51524 > 93.184.216.34.443:
+Flags [S], seq 123456789, win 64240, length 0
+```
+
+This output contains several important fields.
+
+| Field | Description |
+|---|---|
+| `14:22:10.123456` | Packet timestamp. |
+| `IP` | IPv4 packet. |
+| `192.168.1.10.51524` | Source IP and port. |
+| `93.184.216.34.443` | Destination IP and port. |
+| `Flags [S]` | TCP SYN flag. |
+| `seq` | TCP sequence number. |
+| `win` | Advertised TCP window. |
+| `length` | TCP payload length reported by tcpdump. |
+
+This packet represents an initial TCP connection request from the local system to a remote HTTPS service.
+
+The example IP address is illustrative.
+
+#### Analyzing a TCP Three-Way Handshake
+
+A normal TCP connection begins with a three-way handshake.
+
+Example:
+
+```text
+14:22:10.100000 IP 192.168.1.10.51524 > 192.168.1.20.443:
+Flags [S], seq 1000
+
+14:22:10.110000 IP 192.168.1.20.443 > 192.168.1.10.51524:
+Flags [S.], seq 5000, ack 1001
+
+14:22:10.120000 IP 192.168.1.10.51524 > 192.168.1.20.443:
+Flags [.], ack 5001
+```
+
+Interpretation:
+
+1. The client sends SYN with sequence number 1000.
+2. The server replies with SYN-ACK and acknowledges sequence 1000.
+3. The client sends ACK and acknowledges the server's sequence number.
+
+The connection is now established.
+
+If the handshake does not complete, investigate:
+
+- Whether the destination is reachable.
+- Whether the service is listening.
+- Whether a firewall blocks traffic.
+- Whether return traffic can reach the client.
+- Whether the server is overloaded.
+- Whether a routing problem exists.
+
+#### Analyzing Failed TCP Connections
+
+Consider this example:
+
+```text
+192.168.1.10.51524 > 192.168.1.20.443: Flags [S]
+192.168.1.10.51524 > 192.168.1.20.443: Flags [S]
+192.168.1.10.51524 > 192.168.1.20.443: Flags [S]
+```
+
+The client repeatedly sends SYN packets without an observed response.
+
+Possible explanations include:
+
+- The destination is unreachable.
+- The server is not responding.
+- A firewall silently drops the packets.
+- The return path is unavailable.
+- The capture point cannot observe the response.
+- The server is experiencing resource or connectivity problems.
+
+Repeated SYN packets alone do not identify the exact cause.
+
+Compare captures from both endpoints when possible.
+
+Another example:
+
+```text
+192.168.1.10.51524 > 192.168.1.20.443: Flags [S]
+192.168.1.20.443 > 192.168.1.10.51524: Flags [R.]
+```
+
+A RST response indicates that the connection was reset or rejected.
+
+One common reason is that no service is listening on the requested port, although other application and firewall behaviors can also generate resets.
+
+#### Analyzing TCP Retransmissions
+
+TCP retransmissions occur when data must be sent again.
+
+They can indicate:
+
+- Packet loss.
+- Congestion.
+- Network instability.
+- Transmission errors.
+- Delayed or missing acknowledgments.
+
+`tcpdump` may display annotations such as:
+
+```text
+[TCP Retransmission]
+```
+
+The exact annotations depend on the packet analyzer.
+
+Capture TCP traffic:
+
+```bash
+sudo tcpdump -i eth0 -nn tcp
+```
+
+Inspect extended TCP socket information:
+
+```bash
+ss -ti
+```
+
+Inspect protocol counters:
+
+```bash
+nstat | grep TcpRetransSegs
+```
+
+A retransmission should be interpreted together with other indicators, such as packet loss, RTT, interface errors, and network load.
+
+#### Analyzing DNS Queries and Responses
+
+DNS analysis helps determine whether name resolution is working correctly.
+
+Capture DNS traffic:
+
+```bash
+sudo tcpdump -i eth0 -nn port 53
+```
+
+Example query:
+
+```text
+192.168.1.10.53000 > 192.168.1.1.53:
+A? example.com.
+```
+
+Example response:
+
+```text
+192.168.1.1.53 > 192.168.1.10.53000:
+A 93.184.216.34
+```
+
+The first packet represents a DNS query asking for an IPv4 address.
+
+The second packet contains a DNS response with an A record.
+
+During DNS troubleshooting, examine:
+
+- Whether the query leaves the client.
+- Which DNS server receives the query.
+- Whether a response returns.
+- Whether the response contains the expected record.
+- Whether the response indicates an error.
+- Whether repeated queries suggest timeouts or retries.
+
+DNS traffic may also use TCP, and encrypted DNS protocols such as DoT and DoH are not necessarily visible through a port 53 capture.
+
+#### Analyzing HTTP Traffic
+
+HTTP is an application-layer protocol commonly used for web communication.
+
+When HTTP is unencrypted, packet payloads may contain readable request and response data.
+
+Capture HTTP traffic:
+
+```bash
+sudo tcpdump -i eth0 -nn -A 'tcp port 80'
+```
+
+A readable request might resemble:
+
+```text
+GET / HTTP/1.1
+Host: example.com
+User-Agent: ExampleClient
+Accept: */*
+```
+
+This can help identify:
+
+- HTTP methods.
+- Requested paths.
+- Host headers.
+- Response status codes.
+- Application-level communication problems.
+
+However, packet boundaries do not necessarily correspond to complete HTTP messages because TCP provides a byte stream.
+
+For accurate HTTP message reconstruction, use a protocol-aware analyzer.
+
+#### Analyzing HTTPS and TLS Traffic
+
+HTTPS uses TLS to protect HTTP communication.
+
+A packet capture of HTTPS traffic can reveal transport-level information and some TLS handshake metadata.
+
+Depending on the TLS version and configuration, visible information may include:
+
+- Source and destination addresses.
+- Source and destination ports.
+- TCP connection establishment.
+- TLS handshake messages.
+- Negotiated TLS version, when observable.
+- Cipher suite information, when observable.
+- Connection timing and packet sizes.
+
+Encrypted application data is not normally readable directly.
+
+TLS 1.3 encrypts more of the handshake than earlier versions. Encrypted Client Hello (ECH), where supported and used, can also reduce the visibility of some handshake metadata.
+
+Decryption requires appropriate session secrets or other supported decryption material and authorization.
+
+#### Analyzing ICMP Errors
+
+ICMP messages provide useful information about network problems.
+
+Capture ICMP packets:
+
+```bash
+sudo tcpdump -i eth0 -nn icmp
+```
+
+Important ICMP messages include:
+
+| Message | Meaning |
+|---|---|
+| Echo Request | A system is testing reachability. |
+| Echo Reply | A response to an Echo Request. |
+| Destination Unreachable | A destination or service cannot be reached. |
+| Time Exceeded | A packet's TTL expired or another time limit was exceeded. |
+| Fragmentation Needed | An IPv4 packet could not be forwarded without fragmentation when fragmentation was prohibited. |
+
+For IPv6, Packet Too Big messages are important for Path MTU Discovery.
+
+Capture ICMPv6:
+
+```bash
+sudo tcpdump -i eth0 icmp6
+```
+
+Do not block ICMPv6 indiscriminately because it supports important IPv6 functions, including Neighbor Discovery and Path MTU Discovery.
+
+#### Analyzing ARP Communication
+
+ARP maps IPv4 addresses to MAC addresses on a local network.
+
+Capture ARP traffic:
+
+```bash
+sudo tcpdump -i eth0 -nn -e arp
+```
+
+Example:
+
+```text
+ARP, Request who-has 192.168.1.20 tell 192.168.1.10
+ARP, Reply 192.168.1.20 is-at 00:11:22:33:44:55
+```
+
+Interpretation:
+
+1. The system at `192.168.1.10` requests the MAC address of `192.168.1.20`.
+2. The system at `192.168.1.20` responds with its MAC address.
+
+Repeated ARP requests without replies may indicate:
+
+- The target is offline.
+- The target is on a different Layer 2 segment.
+- The interface or VLAN is misconfigured.
+- The destination address is incorrect.
+- ARP traffic is being filtered or otherwise not delivered.
+
+ARP traffic should be analyzed within the correct broadcast domain.
+
+#### Analyzing Packet Timing
+
+Packet timestamps help identify communication delays and unusual timing patterns.
+
+For example:
+
+```text
+14:22:10.100000
+14:22:10.110000
+14:22:10.120000
+14:22:11.120000
+```
+
+The first three packets occur close together, while the last packet appears approximately one second later.
+
+Timing analysis can help investigate:
+
+- Delayed application responses.
+- TCP retransmission intervals.
+- DNS timeouts.
+- Connection establishment delays.
+- Periodic application communication.
+
+Use tcpdump's relative timestamp option:
+
+```bash
+sudo tcpdump -i eth0 -ttt
+```
+
+Accurate timing comparisons between different systems require synchronized clocks, for example through NTP or another time synchronization mechanism.
+
+#### Understanding Packet Lengths and MTU Problems
+
+The Maximum Transmission Unit (MTU) defines the maximum packet size supported by a network interface at a particular layer.
+
+A common Ethernet IP MTU is 1500 bytes.
+
+Unexpected packet sizes or Path MTU Discovery problems may lead to:
+
+- Fragmentation in IPv4.
+- Packet loss.
+- Delayed connections.
+- Applications that work only for small messages.
+- Problems with VPNs and encapsulated traffic.
+
+Inspect packet lengths:
+
+```bash
+sudo tcpdump -i eth0 -nn
+```
+
+Inspect interface MTU:
+
+```bash
+ip link show eth0
+```
+
+Test IPv4 Path MTU behavior where supported:
+
+```bash
+ping -M do -s 1472 192.168.1.1
+```
+
+For a standard IPv4 header without options, 1472 bytes of ICMP payload plus 8 bytes of ICMP header and 20 bytes of IPv4 header equals 1500 bytes.
+
+Additional encapsulation can reduce the effective path MTU.
+
+#### Analyzing Packet Captures with tcpdump
+
+Read a saved capture:
+
+```bash
+tcpdump -nn -r capture.pcap
+```
+
+Display detailed information:
+
+```bash
+tcpdump -vvv -nn -r capture.pcap
+```
+
+Display packet contents:
+
+```bash
+tcpdump -A -r capture.pcap
+```
+
+Display hexadecimal and ASCII data:
+
+```bash
+tcpdump -X -r capture.pcap
+```
+
+Apply a TCP filter:
+
+```bash
+tcpdump -nn -r capture.pcap 'tcp'
+```
+
+Apply a DNS filter:
+
+```bash
+tcpdump -nn -r capture.pcap 'port 53'
+```
+
+Apply a host filter:
+
+```bash
+tcpdump -nn -r capture.pcap 'host 192.168.1.100'
+```
+
+This allows administrators to investigate selected traffic without capturing it again.
+
+#### Understanding Packet Analysis Indicators
+
+| Observation | Possible Meaning |
+|---|---|
+| Repeated SYN packets | Connection attempts without an observed response. |
+| RST packets | Connection reset or rejection. |
+| Repeated TCP retransmissions | Possible packet loss or congestion. |
+| DNS query without response | Possible DNS server or network problem. |
+| Repeated ARP requests | Target may not be responding at Layer 2. |
+| ICMP Destination Unreachable | A destination, network, or service may be unreachable. |
+| ICMP Time Exceeded | TTL or Hop Limit expired. |
+| Increasing packet drops | Possible capture, driver, or network resource pressure. |
+| Unexpected outbound connections | Possible misconfiguration or suspicious activity. |
+
+These observations are diagnostic clues, not definitive conclusions. Always correlate packet captures with endpoint logs, socket information, firewall rules, and routing information.
+
+#### Building a Basic Packet Analysis Workflow
+
+A practical packet analysis investigation can follow these steps:
+
+1. Define the communication problem.
+2. Identify the affected client and server.
+3. Determine the expected protocol and ports.
+4. Identify the correct capture interface.
+5. Start a filtered packet capture.
+6. Reproduce the problem.
+7. Stop and save the capture.
+8. Identify source and destination endpoints.
+9. Inspect protocol headers and connection states.
+10. Review retransmissions, resets, and errors.
+11. Compare requests and responses.
+12. Correlate packet timestamps with system logs.
+13. Identify the most likely source of the problem.
+14. Apply a controlled corrective action.
+15. Capture again to verify the result.
+
+This process makes packet analysis more systematic and reduces unnecessary investigation.
+
 ### Understanding Wireshark and tshark
+
+Wireshark and tshark are powerful network protocol analysis tools.
+
+Both use Wireshark's protocol dissection capabilities to decode and interpret captured network traffic.
+
+The main difference is their interface:
+
+- `Wireshark` provides a graphical interface for interactive packet analysis.
+- `tshark` provides a command-line interface for packet capture and analysis.
+
+They are useful when `tcpdump` output is insufficient for understanding complex protocol behavior.
+
+#### Understanding Wireshark
+
+Wireshark is a graphical network protocol analyzer used to capture and inspect network packets.
+
+It supports hundreds of protocols and provides detailed information about packet structures, protocol fields, and communication sequences.
+
+Wireshark is commonly used for:
+
+- Network troubleshooting.
+- Protocol analysis.
+- TCP connection investigation.
+- DNS troubleshooting.
+- HTTP and TLS analysis.
+- Security investigations.
+- Application communication analysis.
+- Educational networking exercises.
+
+#### Installing Wireshark
+
+On Debian and Ubuntu:
+
+```bash
+sudo apt update
+sudo apt install wireshark
+```
+
+On Fedora:
+
+```bash
+sudo dnf install wireshark
+```
+
+On Arch Linux:
+
+```bash
+sudo pacman -S wireshark-qt
+```
+
+Package names and available graphical interfaces may vary by distribution.
+
+Verify the installation:
+
+```bash
+wireshark --version
+```
+
+Launch Wireshark from a desktop environment:
+
+```bash
+wireshark
+```
+
+On headless systems, `tshark` may be more appropriate.
+
+#### Understanding the Wireshark Interface
+
+Wireshark's main interface contains several important areas.
+
+**1. Interface Selection**
+
+Allows users to select the network interface from which packets should be captured.
+
+Examples:
+
+- Ethernet.
+- Wireless.
+- Loopback.
+- Virtual interfaces.
+
+**2. Packet List Pane**
+
+Displays captured packets in a table.
+
+Common columns include:
+
+- No.: Packet number.
+- Time: Packet timestamp.
+- Source: Source address.
+- Destination: Destination address.
+- Protocol: Detected protocol.
+- Length: Packet length.
+- Info: Short packet description.
+
+**3. Packet Details Pane**
+
+Displays decoded protocol information for the selected packet.
+
+For example:
+
+```text
+Frame
+Ethernet II
+Internet Protocol Version 4
+Transmission Control Protocol
+Hypertext Transfer Protocol
+```
+
+Each section can be expanded to inspect individual fields.
+
+**4. Packet Bytes Pane**
+
+Displays the selected packet's raw bytes in hexadecimal and ASCII representations.
+
+This is useful for understanding packet contents and validating protocol decoding.
+
+**5. Display Filter Bar**
+
+Allows users to filter packets after they have been captured.
+
+This is one of Wireshark's most important features.
+
+#### Capturing Traffic with Wireshark
+
+Start Wireshark:
+
+```bash
+wireshark
+```
+
+Then:
+
+1. Select the appropriate network interface.
+2. Start the capture.
+3. Generate network traffic.
+4. Observe the captured packets.
+5. Apply display filters.
+6. Select packets for detailed inspection.
+7. Stop the capture when finished.
+8. Save the capture for later analysis.
+
+The selected capture interface determines which traffic Wireshark can observe.
+
+Capturing traffic on an incorrect interface may produce an empty or incomplete capture.
+
+#### Understanding Wireshark Capture Filters
+
+Capture filters determine which packets are collected.
+
+They use BPF syntax, similar to `tcpdump`.
+
+Examples:
+
+Capture DNS traffic:
+
+```text
+port 53
+```
+
+Capture TCP traffic:
+
+```text
+tcp
+```
+
+Capture traffic involving a host:
+
+```text
+host 192.168.1.100
+```
+
+Capture HTTP or HTTPS:
+
+```text
+tcp port 80 or tcp port 443
+```
+
+Capture ICMP:
+
+```text
+icmp
+```
+
+Capture ARP:
+
+```text
+arp
+```
+
+Capture filters are applied before packets enter the capture file.
+
+This can reduce storage and processing requirements.
+
+#### Understanding Wireshark Display Filters
+
+Display filters are applied after packets have been captured.
+
+They use Wireshark's own filter language.
+
+Common display filters include:
+
+| Requirement | Display Filter |
+|---|---|
+| TCP traffic | `tcp` |
+| UDP traffic | `udp` |
+| DNS traffic | `dns` |
+| HTTP traffic | `http` |
+| TLS traffic | `tls` |
+| ICMPv4 traffic | `icmp` |
+| ICMPv6 traffic | `icmpv6` |
+| ARP traffic | `arp` |
+| Traffic involving an IP | `ip.addr == 192.168.1.100` |
+| Source IP address | `ip.src == 192.168.1.10` |
+| Destination IP address | `ip.dst == 192.168.1.20` |
+| TCP destination port 443 | `tcp.dstport == 443` |
+| TCP source port 22 | `tcp.srcport == 22` |
+| DNS queries | `dns.flags.response == 0` |
+| DNS responses | `dns.flags.response == 1` |
+| TCP SYN packets | `tcp.flags.syn == 1` |
+| TCP RST packets | `tcp.flags.reset == 1` |
+| TCP retransmissions | `tcp.analysis.retransmission` |
+| TCP duplicate ACKs | `tcp.analysis.duplicate_ack` |
+| TCP connection establishment | `tcp.flags.syn == 1 && tcp.flags.ack == 0` |
+
+Display filters do not modify the original capture file. They only control which packets are displayed.
+
+#### Understanding Capture Filters vs. Display Filters
+
+Capture filters and display filters serve different purposes.
+
+| Feature | Capture Filter | Display Filter |
+|---|---|---|
+| Applied | During capture | After capture |
+| Purpose | Select packets to collect | Select packets to display |
+| Syntax | BPF | Wireshark display-filter language |
+| Reduces Capture File Size | Yes | No |
+| Can Be Changed After Capture | No, captured packets cannot be recovered | Yes |
+| Example | `tcp port 443` | `tcp.dstport == 443` |
+
+For example:
+
+Capture only HTTPS TCP traffic:
+
+```text
+tcp port 443
+```
+
+Display HTTPS TCP traffic in an existing capture:
+
+```text
+tcp.port == 443
+```
+
+The two expressions are different because they belong to different filter languages.
+
+#### Inspecting Packet Details in Wireshark
+
+Select a packet in the packet list to view its decoded fields.
+
+For an Ethernet packet, you may see:
+
+```text
+Frame
+    Frame Length
+    Capture Length
+    Arrival Time
+
+Ethernet II
+    Destination MAC Address
+    Source MAC Address
+    Type
+
+Internet Protocol Version 4
+    Source IP Address
+    Destination IP Address
+    Time to Live
+    Protocol
+
+Transmission Control Protocol
+    Source Port
+    Destination Port
+    Sequence Number
+    Acknowledgment Number
+    Flags
+    Window Size
+```
+
+Expanding protocol sections reveals detailed field values.
+
+This is useful when investigating incorrect addresses, unexpected protocol values, TCP flags, and other communication problems.
+
+#### Following TCP Streams
+
+Wireshark can reconstruct the application data exchanged over a TCP connection.
+
+To follow a TCP stream:
+
+1. Select a TCP packet.
+2. Open the packet context menu.
+3. Select **Follow**.
+4. Choose **TCP Stream**.
+
+Wireshark displays the reconstructed byte stream exchanged between the endpoints.
+
+This feature is particularly useful for:
+
+- Understanding HTTP communication.
+- Investigating application requests.
+- Examining unencrypted protocols.
+- Reconstructing client-server exchanges.
+
+Encrypted TLS payloads remain encrypted unless Wireshark has suitable decryption material.
+
+#### Analyzing DNS Traffic in Wireshark
+
+Use the display filter:
+
+```text
+dns
+```
+
+To display only DNS queries:
+
+```text
+dns.flags.response == 0
+```
+
+To display only DNS responses:
+
+```text
+dns.flags.response == 1
+```
+
+To filter queries for a particular domain:
+
+```text
+dns.qry.name == "example.com"
+```
+
+Inspect:
+
+- Query name.
+- Query type.
+- Transaction ID.
+- Response code.
+- Answer records.
+- Time between query and response.
+
+DNS analysis helps identify name resolution failures and unexpected DNS behavior.
+
+#### Analyzing TCP Problems in Wireshark
+
+Wireshark provides TCP analysis features that help identify potential connection problems.
+
+Useful filters include:
+
+```text
+tcp.analysis.retransmission
+```
+
+```text
+tcp.analysis.fast_retransmission
+```
+
+```text
+tcp.analysis.duplicate_ack
+```
+
+```text
+tcp.analysis.out_of_order
+```
+
+```text
+tcp.analysis.lost_segment
+```
+
+These indicators help identify unusual TCP behavior.
+
+However, they are based on packet-analysis heuristics and capture visibility. A missing packet in a capture does not always mean it was lost on the actual network.
+
+#### Understanding Wireshark Statistics
+
+Wireshark includes several statistics views.
+
+Important examples include:
+
+**1. Protocol Hierarchy**
+
+Displays the protocols observed in a capture and their relative contribution to packet and byte counts.
+
+**2. Conversations**
+
+Displays communication between pairs of endpoints.
+
+It can show:
+
+- Source and destination.
+- Packet counts.
+- Byte counts.
+- Duration.
+- Relative traffic volume.
+
+**3. Endpoints**
+
+Displays unique network endpoints observed in the capture.
+
+**4. I/O Graphs**
+
+Visualizes packet or byte rates over time.
+
+**5. TCP Stream Graphs**
+
+Provides visual information about TCP communication, such as sequence numbers and throughput.
+
+**6. Expert Information**
+
+Highlights protocol events and potential issues, such as retransmissions, resets, and malformed packets.
+
+These tools help identify patterns that are difficult to notice by reading individual packets.
+
+#### Saving and Exporting Wireshark Captures
+
+Save a capture:
+
+1. Open the File menu.
+2. Select Save As.
+3. Choose a filename.
+4. Select a supported capture format.
+5. Save the file.
+
+Common formats include:
+
+```text
+capture.pcap
+capture.pcapng
+```
+
+You can also export selected packets or packet data when supported by the selected protocol and export function.
+
+Original capture files should be preserved when they are required for investigation or documentation.
+
+#### Understanding tshark
+
+`tshark` is the command-line network protocol analyzer included with Wireshark.
+
+It uses Wireshark's protocol dissection engine and supports many of the same protocols and analysis features.
+
+It is particularly useful for:
+
+- Automated packet analysis.
+- Remote servers without graphical interfaces.
+- Shell scripts.
+- Filtering packet captures.
+- Extracting protocol fields.
+- Generating reports.
+- Processing large capture files.
+
+#### Installing tshark
+
+On Debian and Ubuntu:
+
+```bash
+sudo apt update
+sudo apt install tshark
+```
+
+On Fedora:
+
+```bash
+sudo dnf install wireshark-cli
+```
+
+On Arch Linux:
+
+```bash
+sudo pacman -S wireshark-cli
+```
+
+Package names can vary by distribution.
+
+Verify the installation:
+
+```bash
+tshark --version
+```
+
+Display help:
+
+```bash
+tshark --help
+```
+
+#### Listing Capture Interfaces with tshark
+
+Display available interfaces:
+
+```bash
+tshark -D
+```
+
+Example:
+
+```text
+1. eth0
+2. lo
+3. wlan0
+4. any
+```
+
+Capture traffic from a specific interface:
+
+```bash
+sudo tshark -i eth0
+```
+
+Capture traffic from the loopback interface:
+
+```bash
+sudo tshark -i lo
+```
+
+Capture a limited number of packets:
+
+```bash
+sudo tshark -i eth0 -c 20
+```
+
+#### Saving Packets with tshark
+
+Save captured packets to a file:
+
+```bash
+sudo tshark -i eth0 -w capture.pcapng
+```
+
+Capture only DNS traffic:
+
+```bash
+sudo tshark -i eth0 -f 'port 53' -w dns.pcapng
+```
+
+The `-f` option specifies a capture filter.
+
+Read a capture file:
+
+```bash
+tshark -r capture.pcapng
+```
+
+Read only a limited number of packets:
+
+```bash
+tshark -r capture.pcapng -c 20
+```
+
+#### Filtering Packets with tshark
+
+`tshark` supports both capture filters and display filters.
+
+Capture filters use `-f`.
+
+Example:
+
+```bash
+sudo tshark -i eth0 -f 'tcp port 443'
+```
+
+Display filters use `-Y`.
+
+Example:
+
+```bash
+tshark -r capture.pcapng -Y 'tcp.port == 443'
+```
+
+Display only DNS traffic:
+
+```bash
+tshark -r capture.pcapng -Y 'dns'
+```
+
+Display only ICMP traffic:
+
+```bash
+tshark -r capture.pcapng -Y 'icmp'
+```
+
+Display TCP retransmissions:
+
+```bash
+tshark -r capture.pcapng -Y 'tcp.analysis.retransmission'
+```
+
+The `-Y` option uses Wireshark display-filter syntax.
+
+#### Displaying Selected Packet Fields
+
+One of the most useful features of tshark is extracting individual protocol fields.
+
+Use `-T fields` to display selected fields.
+
+Example:
+
+```bash
+tshark -r capture.pcapng \
+  -T fields \
+  -e frame.number \
+  -e frame.time \
+  -e ip.src \
+  -e ip.dst \
+  -e tcp.srcport \
+  -e tcp.dstport
+```
+
+This extracts:
+
+- Packet number.
+- Timestamp.
+- Source IP.
+- Destination IP.
+- TCP source port.
+- TCP destination port.
+
+Extract DNS query names:
+
+```bash
+tshark -r capture.pcapng \
+  -Y 'dns.flags.response == 0' \
+  -T fields \
+  -e frame.time \
+  -e ip.src \
+  -e dns.qry.name
+```
+
+Extract HTTP request information where visible:
+
+```bash
+tshark -r capture.pcapng \
+  -Y 'http.request' \
+  -T fields \
+  -e ip.src \
+  -e http.request.method \
+  -e http.host \
+  -e http.request.uri
+```
+
+Field availability depends on protocol decoding and the contents of the capture.
+
+For IPv6 traffic, use fields such as `ipv6.src` and `ipv6.dst`.
+
+#### Displaying Detailed Packet Information with tshark
+
+Use `-V` to display detailed protocol information:
+
+```bash
+tshark -r capture.pcapng -V
+```
+
+Use `-x` to display packet bytes:
+
+```bash
+tshark -r capture.pcapng -x
+```
+
+Use `-O` to select specific protocol dissectors:
+
+```bash
+tshark -r capture.pcapng -O tcp,ip
+```
+
+These options are useful when a detailed command-line inspection is required.
+
+#### Displaying Packet Statistics with tshark
+
+Display protocol hierarchy statistics:
+
+```bash
+tshark -r capture.pcapng -q -z io,phs
+```
+
+Display conversations:
+
+```bash
+tshark -r capture.pcapng -q -z conv,tcp
+```
+
+Display IPv4 endpoints:
+
+```bash
+tshark -r capture.pcapng -q -z endpoints,ip
+```
+
+Display packet and byte counts over time:
+
+```bash
+tshark -r capture.pcapng -q -z io,stat,1
+```
+
+These reports are useful for understanding traffic distribution and communication patterns.
+
+#### Understanding tcpdump, Wireshark, and tshark
+
+These tools have overlapping capabilities but serve different workflows.
+
+| Feature | tcpdump | Wireshark | tshark |
+|---|---|---|---|
+| Interface | Command Line | Graphical | Command Line |
+| Live Capture | Yes | Yes | Yes |
+| Offline Analysis | Yes | Yes | Yes |
+| Capture Filters | BPF | BPF | BPF |
+| Display Filters | Limited through BPF when reading | Yes | Yes |
+| Protocol Dissection | Basic to detailed textual output | Extensive | Extensive |
+| Graphical Analysis | No | Yes | No |
+| Packet Statistics | Limited | Extensive | Extensive |
+| Field Extraction | Limited | Yes | Yes |
+| Automation | Yes | Limited | Excellent |
+| Remote Server Usage | Excellent | Possible but GUI-oriented | Excellent |
+
+A practical workflow often uses all three:
+
+1. Use `tcpdump` for quick packet captures.
+2. Use `Wireshark` for interactive visual analysis.
+3. Use `tshark` for automated analysis and extracting structured information.
+
+#### Choosing the Appropriate Tool
+
+Use `tcpdump` when:
+
+- Working on a remote Linux server.
+- Capturing traffic quickly.
+- Applying simple capture filters.
+- Saving packets for later analysis.
+- Performing command-line troubleshooting.
+
+Use `Wireshark` when:
+
+- Detailed protocol inspection is required.
+- Analyzing TCP streams.
+- Investigating complex DNS or HTTP communication.
+- Visualizing network conversations.
+- Examining packet timing and statistics.
+
+Use `tshark` when:
+
+- Automating packet analysis.
+- Extracting fields from capture files.
+- Running analysis on headless systems.
+- Integrating network analysis into shell scripts.
+- Generating repeatable reports.
+
+#### Building a Simple Packet Analysis Report with tshark
+
+The following script extracts basic information from an existing capture file.
+
+```bash
+#!/usr/bin/env bash
+
+set -u
+
+capture_file="${1:-}"
+
+if [[ -z "$capture_file" ]]; then
+    printf 'Usage: %s <capture-file>\n' "$0" >&2
+    exit 1
+fi
+
+if [[ ! -f "$capture_file" ]]; then
+    printf 'Error: Capture file not found: %s\n' "$capture_file" >&2
+    exit 1
+fi
+
+if ! command -v tshark >/dev/null 2>&1; then
+    printf 'Error: tshark is not installed.\n' >&2
+    exit 1
+fi
+
+printf '%s\n' "=================================="
+printf '%s\n' " Linux Packet Analysis Report"
+printf '%s\n' "=================================="
+
+printf '\nCapture File: %s\n' "$capture_file"
+
+printf '\n--- Packet Count ---\n'
+tshark -r "$capture_file" -q -z io,stat,0
+
+printf '\n--- Protocol Hierarchy ---\n'
+tshark -r "$capture_file" -q -z io,phs
+
+printf '\n--- TCP Conversations ---\n'
+tshark -r "$capture_file" -q -z conv,tcp
+
+printf '\n--- DNS Queries ---\n'
+tshark -r "$capture_file" \
+    -Y 'dns.flags.response == 0' \
+    -T fields \
+    -e frame.time \
+    -e ip.src \
+    -e dns.qry.name
+
+printf '\n--- TCP Retransmissions ---\n'
+tshark -r "$capture_file" \
+    -Y 'tcp.analysis.retransmission' \
+    -T fields \
+    -e frame.number \
+    -e ip.src \
+    -e ip.dst \
+    -e tcp.srcport \
+    -e tcp.dstport
+
+printf '\n==================================\n'
+printf '%s\n' "Analysis completed."
+printf '%s\n' "=================================="
+```
+
+Save the script as:
+
+```text
+packet-analysis.sh
+```
+
+Make it executable:
+
+```bash
+chmod +x packet-analysis.sh
+```
+
+Run it:
+
+```bash
+./packet-analysis.sh capture.pcapng
+```
+
+The script assumes that the capture file is readable by the current user and that the relevant protocol fields are available.
+
+For a production-grade reporting tool, additional validation, error handling, IPv6 field extraction, and output-file management should be added.
+
+#### Packet Analysis Security and Privacy Considerations
+
+Packet captures can contain highly sensitive information.
+
+Depending on the protocols and encryption, captures may expose:
+
+- Internal IP addresses.
+- MAC addresses.
+- Usernames.
+- DNS queries.
+- HTTP requests.
+- Application metadata.
+- Session information.
+- Authentication data in insecure protocols.
+- Unencrypted application payloads.
+
+Follow these practices:
+
+1. Capture only traffic you are authorized to inspect.
+2. Avoid collecting unnecessary application payloads.
+3. Protect capture files with appropriate filesystem permissions.
+4. Do not share captures containing credentials or private information.
+5. Store captures securely.
+6. Remove captures when they are no longer required.
+7. Be careful when analyzing traffic from other users.
+8. Use encryption for sensitive application communication.
+9. Apply access controls to packet analysis tools.
+10. Follow organizational security and privacy policies.
+
+Example: create a capture file with restricted permissions.
+
+```bash
+umask 077
+sudo tcpdump -i eth0 -w capture.pcap
+```
+
+Remember that `umask` applies to files created by the current shell and its child processes. When a command runs through `sudo`, the effective file-creation environment can depend on how `sudo` is configured and how the capture process is launched. Verify the resulting file permissions.
 
 ---
 
