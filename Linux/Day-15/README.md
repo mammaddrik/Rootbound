@@ -392,9 +392,62 @@
       - [Summary](#summary-4)
   - [Linux Container Isolation Technologies](#linux-container-isolation-technologies)
     - [Understanding Linux Namespaces](#understanding-linux-namespaces)
+      - [Understanding Linux Namespaces](#understanding-linux-namespaces-1)
+      - [Understanding Linux Namespace Types](#understanding-linux-namespace-types)
+      - [Understanding the PID Namespace](#understanding-the-pid-namespace)
+      - [Understanding the Network Namespace](#understanding-the-network-namespace)
+      - [Understanding the Mount Namespace](#understanding-the-mount-namespace)
+      - [Understanding the UTS Namespace](#understanding-the-uts-namespace)
+      - [Understanding the IPC Namespace](#understanding-the-ipc-namespace)
+      - [Understanding the User Namespace](#understanding-the-user-namespace)
+      - [Understanding the Cgroup Namespace](#understanding-the-cgroup-namespace)
+      - [Understanding the Time Namespace](#understanding-the-time-namespace)
+      - [Inspecting Linux Namespaces](#inspecting-linux-namespaces)
+      - [Working with nsenter](#working-with-nsenter)
+      - [Working with unshare](#working-with-unshare)
+      - [Understanding Namespace Security Limitations](#understanding-namespace-security-limitations)
     - [Understanding Control Groups (cgroups)](#understanding-control-groups-cgroups)
+      - [Understanding Control Groups](#understanding-control-groups)
+      - [Understanding cgroups Architecture](#understanding-cgroups-architecture)
+      - [Understanding cgroups v1](#understanding-cgroups-v1)
+      - [Understanding cgroups v2](#understanding-cgroups-v2)
+      - [Comparing cgroups v1 and v2](#comparing-cgroups-v1-and-v2)
+      - [Understanding cgroup Filesystem](#understanding-cgroup-filesystem)
+      - [Understanding CPU Limits](#understanding-cpu-limits)
+      - [Understanding Memory Limits](#understanding-memory-limits)
+      - [Understanding Process Limits with cgroups](#understanding-process-limits-with-cgroups)
+      - [Understanding Block I/O Limits](#understanding-block-io-limits)
+      - [Understanding CPU Sets](#understanding-cpu-sets)
+      - [Inspecting Container cgroups](#inspecting-container-cgroups)
+      - [Understanding systemd and cgroups](#understanding-systemd-and-cgroups)
+      - [Understanding cgroups Best Practices](#understanding-cgroups-best-practices)
     - [Understanding Capabilities](#understanding-capabilities)
+      - [Understanding Linux Capabilities](#understanding-linux-capabilities)
+      - [Understanding Capability Sets](#understanding-capability-sets)
+      - [Understanding Common Linux Capabilities](#understanding-common-linux-capabilities)
+      - [Understanding Capability Names and Values](#understanding-capability-names-and-values)
+      - [Understanding File Capabilities](#understanding-file-capabilities)
+      - [Understanding Docker Container Capabilities](#understanding-docker-container-capabilities)
+      - [Adding Capabilities to Containers](#adding-capabilities-to-containers)
+      - [Dropping Capabilities](#dropping-capabilities)
+      - [Understanding Privileged Containers](#understanding-privileged-containers)
+      - [Understanding the Principle of Least Privilege](#understanding-the-principle-of-least-privilege)
     - [Understanding Seccomp and Security Profiles](#understanding-seccomp-and-security-profiles)
+      - [Understanding Seccomp](#understanding-seccomp)
+      - [Understanding Seccomp Modes](#understanding-seccomp-modes)
+      - [Understanding Seccomp Actions](#understanding-seccomp-actions)
+      - [Understanding Docker Seccomp Profiles](#understanding-docker-seccomp-profiles)
+      - [Understanding Custom Seccomp Profiles](#understanding-custom-seccomp-profiles)
+      - [Understanding AppArmor](#understanding-apparmor)
+      - [Understanding AppArmor Modes](#understanding-apparmor-modes)
+      - [Understanding SELinux](#understanding-selinux)
+      - [Understanding SELinux Security Contexts](#understanding-selinux-security-contexts)
+      - [Understanding SELinux and Containers](#understanding-selinux-and-containers)
+      - [Comparing AppArmor and SELinux](#comparing-apparmor-and-selinux)
+      - [Understanding Docker Security Profiles](#understanding-docker-security-profiles)
+      - [Applying Container Security Best Practices](#applying-container-security-best-practices)
+      - [Understanding Defense in Depth](#understanding-defense-in-depth)
+      - [Summary](#summary-5)
   - [Resource Limits and Container Management](#resource-limits-and-container-management)
     - [Understanding Resource Limits](#understanding-resource-limits)
     - [Managing CPU Resources](#managing-cpu-resources)
@@ -13738,15 +13791,2186 @@ Understanding the complete container lifecycle—from image preparation and cont
 
 ---
 
+
 ## Linux Container Isolation Technologies
+
+Linux containers rely on kernel-level isolation and resource-management mechanisms to provide separate execution environments for applications.
+
+Unlike virtual machines, containers do not require a separate guest operating system kernel. Instead, they use the host Linux kernel while isolating processes and restricting their access to system resources.
+
+Several Linux kernel technologies work together to provide container isolation:
+
+- Namespaces isolate system resources and their visibility.
+- Control groups (cgroups) manage and account for resource consumption.
+- Capabilities divide traditional root privileges into smaller permissions.
+- Seccomp restricts the system calls available to processes.
+- AppArmor and SELinux provide additional mandatory access controls.
+
+These technologies form the foundation of container security and resource management.
+
+Understanding them helps administrators configure secure containers, troubleshoot isolation problems, and understand how container engines interact with the Linux kernel.
 
 ### Understanding Linux Namespaces
 
+#### Understanding Linux Namespaces
+
+A Linux namespace is a kernel feature that isolates a particular set of system resources.
+
+Processes running inside different namespaces can have different views of the same underlying operating system resources.
+
+Namespaces make it possible to create isolated environments in which processes cannot normally see or interact with resources belonging to other namespaces.
+
+For example, a container can have:
+
+- Its own process ID space.
+- Its own network interfaces.
+- Its own hostname.
+- Its own mount points.
+- Its own IPC resources.
+- Its own user and group ID mappings.
+
+Although these processes share the host kernel, namespaces provide the isolation required to make them behave as if they were operating in separate environments.
+
+#### Understanding Linux Namespace Types
+
+Linux provides several namespace types.
+
+| Namespace | Flag | Purpose |
+|---|---|---|
+| Mount | `CLONE_NEWNS` | Isolates filesystem mount points. |
+| PID | `CLONE_NEWPID` | Isolates process ID visibility. |
+| Network | `CLONE_NEWNET` | Isolates network interfaces, routes, and network-related resources. |
+| UTS | `CLONE_NEWUTS` | Isolates hostname and NIS domain name. |
+| IPC | `CLONE_NEWIPC` | Isolates System V IPC and POSIX message queues. |
+| User | `CLONE_NEWUSER` | Isolates user and group ID mappings. |
+| Cgroup | `CLONE_NEWCGROUP` | Isolates the cgroup namespace view. |
+| Time | `CLONE_NEWTIME` | Isolates certain system clock views. |
+
+These namespaces can be created using Linux system calls and are commonly configured by container runtimes.
+
+#### Understanding the PID Namespace
+
+The PID namespace isolates process identifiers.
+
+Processes inside a PID namespace have their own process ID numbering.
+
+A process can appear as PID 1 inside a container while having a completely different PID on the host.
+
+For example, inspect the host processes:
+
+```bash
+ps -ef
+```
+
+Start a container:
+
+```bash
+docker run -d \
+    --name pid-test \
+    alpine \
+    sleep infinity
+```
+
+Inspect its processes:
+
+```bash
+docker exec pid-test ps
+```
+
+Depending on the image, the output may show:
+
+```text
+PID   USER     COMMAND
+1     root     sleep infinity
+```
+
+The process appears as PID 1 inside the container.
+
+On the host, inspect its actual PID:
+
+```bash
+docker inspect \
+    --format '{{.State.Pid}}' \
+    pid-test
+```
+
+You can also inspect the host process:
+
+```bash
+ps -fp "$(docker inspect \
+    --format '{{.State.Pid}}' pid-test)"
+```
+
+The process has different PID values depending on the namespace from which it is viewed.
+
+**Understanding PID 1**
+
+The first process inside a PID namespace receives PID 1.
+
+It has special responsibilities:
+
+- It can act as the container's main process.
+- It may need to reap orphaned child processes.
+- It receives signals according to PID 1 semantics.
+- It is responsible for handling process lifecycle behavior inside the namespace.
+
+A container running a complex application may benefit from a proper init process to handle child processes and signal forwarding.
+
+For example:
+
+```bash
+docker run -d \
+    --init \
+    --name app \
+    alpine \
+    sleep infinity
+```
+
+Docker's `--init` option runs a small init process inside the container.
+
+**Important:** A PID namespace does not create a separate kernel. It changes process visibility and PID allocation while all processes continue to use the host kernel.
+
+#### Understanding the Network Namespace
+
+The network namespace isolates networking resources.
+
+Each network namespace can have its own:
+
+- Network interfaces.
+- IP addresses.
+- Routing tables.
+- ARP and neighbor tables.
+- Firewall rules.
+- Network sockets.
+- Network protocol settings.
+
+For example, inspect the host network interfaces:
+
+```bash
+ip link show
+```
+
+Create a container:
+
+```bash
+docker run -d \
+    --name network-test \
+    alpine \
+    sleep infinity
+```
+
+Inspect its network interfaces:
+
+```bash
+docker exec network-test ip addr
+```
+
+The container normally has a different network view from the host.
+
+Inspect its routing table:
+
+```bash
+docker exec network-test ip route
+```
+
+Inspect its network namespace from the host:
+
+```bash
+PID=$(docker inspect \
+    --format '{{.State.Pid}}' network-test)
+
+sudo nsenter -t "$PID" -n ip addr
+```
+
+The `-n` option enters the target process's network namespace.
+
+You can also inspect network namespaces:
+
+```bash
+sudo lsns -t net
+```
+
+**Understanding Network Namespace Isolation**
+
+Two containers can use separate network namespaces while communicating through a virtual network.
+
+Docker commonly uses virtual Ethernet interfaces and Linux bridges to connect containers.
+
+For example:
+
+```text
++-----------------------------+
+|          Host               |
+|                             |
+|       Docker Bridge         |
+|          docker0            |
+|          /     \            |
+|         /       \           |
+|        v         v          |
+|     veth       veth         |
+|       |          |          |
+|       v          v          |
+|   +-------+  +-------+      |
+|   |   C1  |  |   C2  |      |
+|   | netns |  | netns |      |
+|   +-------+  +-------+      |
++-----------------------------+
+```
+
+Each container has its own network namespace, but Docker networking allows controlled communication between them.
+
+#### Understanding the Mount Namespace
+
+The mount namespace isolates filesystem mount points.
+
+Processes in different mount namespaces can have different views of the filesystem hierarchy.
+
+This makes it possible for a container to have its own root filesystem and mount configuration.
+
+For example, inspect the host mounts:
+
+```bash
+findmnt
+```
+
+Run a container:
+
+```bash
+docker run -d \
+    --name mount-test \
+    alpine \
+    sleep infinity
+```
+
+Inspect its mounts:
+
+```bash
+docker exec mount-test mount
+```
+
+The container sees its own filesystem layout rather than the complete host mount hierarchy.
+
+Inspect the container's mount namespace:
+
+```bash
+PID=$(docker inspect \
+    --format '{{.State.Pid}}' mount-test)
+
+sudo nsenter -t "$PID" -m findmnt
+```
+
+The `-m` option enters the target mount namespace.
+
+**Understanding Mount Propagation**
+
+Mount propagation controls how mount events are shared between mount namespaces.
+
+Common propagation types include:
+
+| Type | Description |
+|---|---|
+| `private` | Mount events are not propagated to other namespaces. |
+| `shared` | Mount events can propagate between members of a shared peer group. |
+| `slave` | Receives mount events from a master but does not propagate them back. |
+| `unbindable` | Cannot be bind-mounted and does not propagate mount events. |
+
+Docker bind mounts support propagation options such as:
+
+```bash
+docker run -d \
+    --name mount-propagation \
+    --mount type=bind,src=/mnt/shared,dst=/mnt/shared,bind-propagation=rshared \
+    alpine \
+    sleep infinity
+```
+
+Mount propagation is especially useful in specialized workloads involving nested mounts, storage systems, and container orchestration.
+
+#### Understanding the UTS Namespace
+
+The UTS namespace isolates the hostname and NIS domain name.
+
+This allows each container to have its own hostname without changing the host's hostname.
+
+Check the host hostname:
+
+```bash
+hostname
+```
+
+Run a container:
+
+```bash
+docker run -d \
+    --name hostname-test \
+    --hostname app-container \
+    alpine \
+    sleep infinity
+```
+
+Check the container hostname:
+
+```bash
+docker exec hostname-test hostname
+```
+
+Expected output:
+
+```text
+app-container
+```
+
+The container hostname differs from the host hostname because it belongs to a separate UTS namespace.
+
+#### Understanding the IPC Namespace
+
+The IPC namespace isolates inter-process communication resources.
+
+It covers resources such as:
+
+- System V shared memory.
+- System V message queues.
+- System V semaphore arrays.
+- POSIX message queues.
+
+Inspect IPC resources on the host:
+
+```bash
+ipcs -a
+```
+
+Create a container:
+
+```bash
+docker run -d \
+    --name ipc-test \
+    alpine \
+    sleep infinity
+```
+
+Inspect IPC resources inside it:
+
+```bash
+docker exec ipc-test ipcs -a
+```
+
+The container normally has an isolated IPC environment.
+
+IPC namespaces are useful when applications use shared memory or other IPC mechanisms and should not share those resources with unrelated workloads.
+
+#### Understanding the User Namespace
+
+The user namespace isolates user and group ID mappings.
+
+It allows a process to have a different UID or GID inside a container than it has on the host.
+
+For example, a process can run as UID 0 inside a container while mapping to an unprivileged UID on the host.
+
+This helps reduce the impact of container process compromise.
+
+Inspect user namespace mappings:
+
+```bash
+cat /proc/self/uid_map
+```
+
+Inspect group mappings:
+
+```bash
+cat /proc/self/gid_map
+```
+
+Run a container:
+
+```bash
+docker run -d \
+    --name user-test \
+    alpine \
+    sleep infinity
+```
+
+Inspect its user mapping:
+
+```bash
+PID=$(docker inspect \
+    --format '{{.State.Pid}}' user-test)
+
+sudo cat "/proc/$PID/uid_map"
+```
+
+A typical mapping has three columns:
+
+```text
+inside_uid   outside_uid   length
+```
+
+For example:
+
+```text
+0 100000 65536
+```
+
+This represents a mapping of container UIDs starting at 0 to host UIDs starting at 100000, covering 65536 IDs.
+
+The actual mapping depends on the configured user namespace.
+
+**Understanding Rootless Containers**
+
+Rootless containers run the container engine and containers without requiring the engine itself to run as host root.
+
+They commonly use user namespaces to map container identities to unprivileged host identities.
+
+Benefits include:
+
+- Reduced reliance on host root privileges.
+- Improved isolation between container workloads and the host.
+- Reduced impact of certain container security failures.
+
+Rootless operation can introduce additional networking, storage, and resource-management considerations.
+
+#### Understanding the Cgroup Namespace
+
+The cgroup namespace isolates the view of the cgroup hierarchy.
+
+Processes inside a cgroup namespace can see a different cgroup path from the one visible on the host.
+
+Inspect the current cgroup information:
+
+```bash
+cat /proc/self/cgroup
+```
+
+Inspect the container's cgroup information:
+
+```bash
+docker exec network-test cat /proc/self/cgroup
+```
+
+The exact output depends on the host's cgroup version and container configuration.
+
+The cgroup namespace changes visibility, but it does not independently impose CPU or memory limits.
+
+Resource control is handled by the cgroup hierarchy itself.
+
+#### Understanding the Time Namespace
+
+The time namespace isolates certain system clock views.
+
+It primarily affects:
+
+- `CLOCK_MONOTONIC`
+- `CLOCK_BOOTTIME`
+
+Time namespaces can provide offsets for these clocks.
+
+They are useful for specialized workloads, checkpoint/restore operations, and environments requiring different monotonic time views.
+
+They do not provide a completely independent real-time clock or automatically change the host's system time.
+
+Inspect available time namespace information:
+
+```bash
+lsns -t time
+```
+
+Inspect the current process's time namespace:
+
+```bash
+readlink /proc/self/ns/time
+```
+
+Kernel and runtime support is required for time namespace functionality.
+
+#### Inspecting Linux Namespaces
+
+Linux exposes namespace information through the `/proc` filesystem.
+
+Inspect the namespaces of the current shell:
+
+```bash
+ls -l /proc/self/ns/
+```
+
+Example output:
+
+```text
+cgroup -> cgroup:[4026531835]
+ipc    -> ipc:[4026531839]
+mnt    -> mnt:[4026531841]
+net    -> net:[4026531992]
+pid    -> pid:[4026531836]
+user   -> user:[4026531837]
+uts    -> uts:[4026531838]
+```
+
+The numeric identifiers represent namespace inode numbers.
+
+Processes that share a namespace generally reference the same namespace inode.
+
+Inspect namespaces for a specific process:
+
+```bash
+ls -l /proc/PID/ns/
+```
+
+Replace `PID` with the process ID.
+
+List namespaces across the system:
+
+```bash
+sudo lsns
+```
+
+List only PID namespaces:
+
+```bash
+sudo lsns -t pid
+```
+
+List network namespaces:
+
+```bash
+sudo lsns -t net
+```
+
+List mount namespaces:
+
+```bash
+sudo lsns -t mnt
+```
+
+These commands are useful for identifying namespace relationships and troubleshooting isolation problems.
+
+#### Working with nsenter
+
+`nsenter` allows an administrator to execute a command inside the namespaces of another process.
+
+It is particularly useful for debugging containers from the host.
+
+Syntax:
+
+```bash
+nsenter [options] -- command
+```
+
+Common namespace options:
+
+| Option | Namespace |
+|---|---|
+| `-t PID` | Target process |
+| `-m` | Mount |
+| `-n` | Network |
+| `-p` | PID |
+| `-u` | UTS |
+| `-i` | IPC |
+| `-U` | User |
+| `-C` | Cgroup |
+| `-T` | Time |
+
+Example:
+
+```bash
+PID=$(docker inspect \
+    --format '{{.State.Pid}}' network-test)
+
+sudo nsenter -t "$PID" -n ip addr
+```
+
+Enter the container's network namespace and inspect its routing table:
+
+```bash
+sudo nsenter -t "$PID" -n ip route
+```
+
+Enter its UTS namespace:
+
+```bash
+sudo nsenter -t "$PID" -u hostname
+```
+
+Enter multiple namespaces:
+
+```bash
+sudo nsenter -t "$PID" -n -m -u ip addr
+```
+
+**Important:** Entering namespaces can expose powerful access to container resources. Use `nsenter` carefully and only with processes and environments you are authorized to inspect.
+
+#### Working with unshare
+
+The `unshare` command creates a new namespace for a process.
+
+It is useful for experimenting with namespace isolation without creating a Docker container.
+
+Create a new UTS namespace:
+
+```bash
+sudo unshare --uts bash
+```
+
+Change the hostname inside the namespace:
+
+```bash
+hostname isolated-host
+```
+
+Check the hostname:
+
+```bash
+hostname
+```
+
+Exit the shell:
+
+```bash
+exit
+```
+
+Check the host hostname again:
+
+```bash
+hostname
+```
+
+The host hostname remains unchanged.
+
+Create a new network namespace:
+
+```bash
+sudo unshare --net bash
+```
+
+Inspect network interfaces:
+
+```bash
+ip addr
+```
+
+The new network namespace normally contains only its loopback interface, which may initially be down.
+
+Bring it up:
+
+```bash
+ip link set lo up
+```
+
+Exit:
+
+```bash
+exit
+```
+
+Create a new PID namespace:
+
+```bash
+sudo unshare --pid --fork --mount-proc bash
+```
+
+Inspect processes:
+
+```bash
+ps -ef
+```
+
+The process list is isolated according to the new PID namespace.
+
+**Important:** Namespace experiments should be performed in a test environment. Some namespace operations require privileges, kernel support, and careful handling of mount and process configuration.
+
+#### Understanding Namespace Security Limitations
+
+Namespaces provide resource isolation, but they are not a complete security boundary by themselves.
+
+For example:
+
+- Containers still share the host kernel.
+- Privileged containers can weaken namespace isolation.
+- Shared namespaces can expose resources between containers.
+- Host filesystem mounts can expose sensitive files.
+- Kernel vulnerabilities may allow isolation boundaries to be bypassed.
+- Excessive capabilities can increase the impact of compromise.
+
+Namespaces should be combined with cgroups, capabilities, Seccomp, and mandatory access controls.
+
 ### Understanding Control Groups (cgroups)
+
+#### Understanding Control Groups
+
+Control groups, commonly called cgroups, are Linux kernel mechanisms used to organize processes into hierarchical groups and manage their resource consumption.
+
+They allow administrators and container platforms to monitor, limit, and control the resources available to processes.
+
+Cgroups are especially important in container environments because they prevent one container from consuming an unreasonable amount of host resources.
+
+Resources managed by cgroups can include:
+
+- CPU time.
+- Memory.
+- Block I/O.
+- Process counts.
+- CPU sets.
+- Device access, depending on the cgroup version and implementation.
+
+For example, a container can be configured with:
+
+```bash
+docker run -d \
+    --name limited-app \
+    --memory=512m \
+    --cpus=1 \
+    --pids-limit=100 \
+    alpine \
+    sleep infinity
+```
+
+This configuration establishes resource constraints for the container.
+
+#### Understanding cgroups Architecture
+
+Cgroups organize processes into a hierarchy.
+
+A process belongs to a cgroup, and resource controllers apply policies to that group.
+
+A simplified hierarchy looks like this:
+
+```text
+/
+|
++---- system.slice
+|       |
+|       +---- docker.service
+|
++---- user.slice
+|       |
+|       +---- user-1000.slice
+|
++---- machine.slice
+        |
+        +---- container-group
+                |
+                +---- container-1
+                |
+                +---- container-2
+```
+
+The actual hierarchy depends on the host's cgroup version and system configuration.
+
+Cgroups allow administrators to organize workloads and apply resource-management policies.
+
+#### Understanding cgroups v1
+
+Cgroups v1 uses multiple controller-specific hierarchies.
+
+Different controllers can have separate hierarchies.
+
+Common controllers include:
+
+| Controller | Purpose |
+|---|---|
+| cpu | Controls CPU scheduling allocation. |
+| cpuacct | Accounts for CPU usage. |
+| memory | Controls and accounts for memory. |
+| blkio | Controls block I/O access and accounting. |
+| pids | Limits the number of processes and tasks. |
+| cpuset | Controls CPU and memory-node placement. |
+| devices | Controls access to devices. |
+| freezer | Supports freezing and thawing tasks. |
+
+Cgroups v1 can expose different controller mount points.
+
+Inspect mounted cgroup filesystems:
+
+```bash
+mount | grep cgroup
+```
+
+Inspect available controllers:
+
+```bash
+cat /proc/cgroups
+```
+
+Inspect the process's cgroup membership:
+
+```bash
+cat /proc/self/cgroup
+```
+
+The exact output depends on which controllers are enabled and how the system is configured.
+
+#### Understanding cgroups v2
+
+Cgroups v2 provides a unified hierarchy.
+
+Unlike cgroups v1, it uses a single unified hierarchy for resource controllers.
+
+Important characteristics include:
+
+- Unified resource hierarchy.
+- Consistent controller interfaces.
+- Improved resource accounting.
+- Simplified process organization.
+- Improved resource delegation.
+- Unified control files.
+
+Cgroups v2 is the default architecture on many modern Linux distributions.
+
+Check the cgroup version:
+
+```bash
+stat -fc %T /sys/fs/cgroup
+```
+
+Typical output for cgroups v2:
+
+```text
+cgroup2fs
+```
+
+Inspect the cgroup mount:
+
+```bash
+mount | grep cgroup
+```
+
+Inspect available controllers:
+
+```bash
+cat /sys/fs/cgroup/cgroup.controllers
+```
+
+Inspect enabled controllers for the current hierarchy:
+
+```bash
+cat /sys/fs/cgroup/cgroup.subtree_control
+```
+
+The available controllers depend on kernel configuration, systemd delegation, and the current cgroup hierarchy.
+
+#### Comparing cgroups v1 and v2
+
+| Feature | cgroups v1 | cgroups v2 |
+|---|---|---|
+| Hierarchy | Multiple controller-specific hierarchies | Unified hierarchy |
+| Controller management | Separate controller interfaces | Unified controller model |
+| Resource accounting | Controller-specific | Unified interfaces |
+| Process organization | Can differ between controllers | Consistent hierarchy |
+| Configuration | More complex | More consistent |
+| Modern Linux support | Legacy but still present | Preferred on modern systems |
+
+Cgroups v2 is generally preferred for new deployments, although some environments still use v1 or hybrid configurations.
+
+#### Understanding cgroup Filesystem
+
+Cgroup information is exposed through virtual filesystems.
+
+For cgroups v2, the common mount point is:
+
+```text
+/sys/fs/cgroup/
+```
+
+Inspect the directory:
+
+```bash
+ls -la /sys/fs/cgroup/
+```
+
+Common cgroup v2 files include:
+
+| File | Purpose |
+|---|---|
+| `cgroup.controllers` | Lists controllers available to the cgroup. |
+| `cgroup.subtree_control` | Shows controllers enabled for child cgroups. |
+| `cgroup.procs` | Lists process IDs in the cgroup. |
+| `cgroup.events` | Reports cgroup events. |
+| `cgroup.stat` | Provides cgroup statistics. |
+| `cpu.max` | Controls CPU bandwidth. |
+| `cpu.stat` | Reports CPU usage statistics. |
+| `memory.max` | Sets the maximum memory usage. |
+| `memory.current` | Reports current memory usage. |
+| `memory.stat` | Reports detailed memory statistics. |
+| `memory.events` | Reports memory-related events. |
+| `pids.max` | Sets the maximum number of processes/tasks. |
+| `pids.current` | Reports the current process/task count. |
+| `io.max` | Controls block I/O limits. |
+| `io.stat` | Reports block I/O statistics. |
+
+Not every file is available in every cgroup.
+
+Controller availability and enabled state determine which resource files appear.
+
+#### Understanding CPU Limits
+
+Cgroups can control how much CPU time a process group receives.
+
+In cgroups v2, the `cpu.max` file controls CPU bandwidth.
+
+Its format is:
+
+```text
+MAX PERIOD
+```
+
+For example:
+
+```text
+50000 100000
+```
+
+This represents a quota of 50 milliseconds of CPU time within a 100-millisecond period.
+
+It corresponds to approximately half of one CPU's time.
+
+A value of:
+
+```text
+100000 100000
+```
+
+represents approximately one CPU's time.
+
+Inspect CPU limits:
+
+```bash
+cat /sys/fs/cgroup/cpu.max
+```
+
+Inspect CPU statistics:
+
+```bash
+cat /sys/fs/cgroup/cpu.stat
+```
+
+Docker provides a simpler interface:
+
+```bash
+docker run -d \
+    --name cpu-limited \
+    --cpus=1 \
+    alpine \
+    sleep infinity
+```
+
+Inspect the container configuration:
+
+```bash
+docker inspect \
+    --format '{{.HostConfig.NanoCpus}}' \
+    cpu-limited
+```
+
+You can also specify CPU quota and period explicitly:
+
+```bash
+docker run -d \
+    --name cpu-quota \
+    --cpu-period=100000 \
+    --cpu-quota=50000 \
+    alpine \
+    sleep infinity
+```
+
+This limits the container to approximately half of one CPU's available time.
+
+**Understanding CPU Shares and Weight**
+
+CPU weight determines relative CPU allocation when competing workloads need CPU time.
+
+In Docker:
+
+```bash
+docker run -d \
+    --name weighted-app \
+    --cpu-shares=512 \
+    alpine \
+    sleep infinity
+```
+
+CPU shares or weights are relative priorities, not fixed CPU limits.
+
+A container with a higher CPU weight can receive a larger share of available CPU time under contention.
+
+#### Understanding Memory Limits
+
+Cgroups can restrict the memory available to a group of processes.
+
+In cgroups v2, `memory.max` defines the maximum memory limit.
+
+Inspect the current memory usage:
+
+```bash
+cat /sys/fs/cgroup/memory.current
+```
+
+Inspect the maximum memory limit:
+
+```bash
+cat /sys/fs/cgroup/memory.max
+```
+
+Inspect detailed memory statistics:
+
+```bash
+cat /sys/fs/cgroup/memory.stat
+```
+
+Set a Docker memory limit:
+
+```bash
+docker run -d \
+    --name memory-limited \
+    --memory=512m \
+    alpine \
+    sleep infinity
+```
+
+Set a memory limit and swap allowance:
+
+```bash
+docker run -d \
+    --name memory-swap \
+    --memory=512m \
+    --memory-swap=1g \
+    alpine \
+    sleep infinity
+```
+
+The precise meaning of Docker's memory and swap options depends on the host's swap configuration and kernel support.
+
+**Understanding Memory Pressure**
+
+When a cgroup approaches its memory limit, the kernel may reclaim memory.
+
+If memory cannot be reclaimed sufficiently, the kernel can invoke the OOM killer.
+
+A container process may then be terminated.
+
+Inspect container memory usage:
+
+```bash
+docker stats memory-limited
+```
+
+Inspect memory-related cgroup events:
+
+```bash
+cat /sys/fs/cgroup/memory.events
+```
+
+For a specific container, inspect its cgroup path and corresponding memory files.
+
+**Important:** A container memory limit is not the same as reserving that amount of physical RAM. It is a maximum constraint on accounted memory usage.
+
+#### Understanding Process Limits with cgroups
+
+The pids controller limits the number of processes and tasks in a cgroup.
+
+This helps prevent a workload from creating an excessive number of processes or threads.
+
+In cgroups v2, the relevant files include:
+
+- `pids.max`
+- `pids.current`
+- `pids.events`
+
+Inspect the current process count:
+
+```bash
+cat /sys/fs/cgroup/pids.current
+```
+
+Inspect the maximum:
+
+```bash
+cat /sys/fs/cgroup/pids.max
+```
+
+Set a process limit in Docker:
+
+```bash
+docker run -d \
+    --name process-limited \
+    --pids-limit=100 \
+    alpine \
+    sleep infinity
+```
+
+This limits the number of tasks in the container's cgroup.
+
+The pids controller counts tasks, including threads, rather than only traditional process IDs.
+
+#### Understanding Block I/O Limits
+
+Cgroups can control and account for block device I/O.
+
+In cgroups v2, important files include:
+
+- `io.max`
+- `io.stat`
+- `io.weight`
+
+The `io.max` interface can limit read and write bandwidth or IOPS for specific devices.
+
+Docker supports block I/O controls through options such as:
+
+```bash
+docker run -d \
+    --name io-limited \
+    --device-read-bps=/dev/sda:10mb \
+    --device-write-bps=/dev/sda:10mb \
+    alpine \
+    sleep infinity
+```
+
+The device must exist and be supported by the host configuration.
+
+Block I/O controls depend on kernel support, cgroup version, storage configuration, and the actual block device used by the workload.
+
+#### Understanding CPU Sets
+
+The cpuset controller allows administrators to restrict processes to specific CPU cores and memory nodes.
+
+For example:
+
+```bash
+docker run -d \
+    --name cpu-pinned \
+    --cpuset-cpus="0,1" \
+    alpine \
+    sleep infinity
+```
+
+This restricts the container to CPU cores 0 and 1.
+
+Inspect the container's configuration:
+
+```bash
+docker inspect \
+    --format '{{.HostConfig.CpusetCpus}}' \
+    cpu-pinned
+```
+
+CPU pinning can be useful for workloads requiring predictable CPU placement.
+
+However, pinning containers to specific cores should be planned carefully because it can reduce scheduling flexibility.
+
+#### Inspecting Container cgroups
+
+Docker exposes container resource usage through its management interface.
+
+Display running containers:
+
+```bash
+docker ps
+```
+
+Monitor resource usage:
+
+```bash
+docker stats
+```
+
+Inspect one container:
+
+```bash
+docker stats limited-app
+```
+
+Display detailed container configuration:
+
+```bash
+docker inspect limited-app
+```
+
+Inspect the container's host PID:
+
+```bash
+docker inspect \
+    --format '{{.State.Pid}}' \
+    limited-app
+```
+
+Inspect the process cgroup membership:
+
+```bash
+PID=$(docker inspect \
+    --format '{{.State.Pid}}' limited-app)
+
+sudo cat "/proc/$PID/cgroup"
+```
+
+On a cgroups v2 system, the output commonly includes a unified hierarchy path.
+
+Use that path to locate the relevant cgroup directory under `/sys/fs/cgroup`.
+
+**Important:** Docker and systemd manage cgroup hierarchies. Avoid manually modifying runtime-managed cgroup files for active containers unless you fully understand the implications.
+
+#### Understanding systemd and cgroups
+
+Systemd uses cgroups to organize and manage system services.
+
+For example, services are commonly placed inside:
+
+```text
+/system.slice/
+```
+
+Inspect a service's cgroup:
+
+```bash
+systemctl status docker
+```
+
+Display the cgroup tree:
+
+```bash
+systemd-cgls
+```
+
+Inspect resource usage:
+
+```bash
+systemd-cgtop
+```
+
+Inspect the cgroup path for a service:
+
+```bash
+systemctl show docker \
+    --property=ControlGroup
+```
+
+Systemd also provides resource-control properties.
+
+For example, configure a service's CPU quota:
+
+```bash
+sudo systemctl set-property docker.service CPUQuota=50%
+```
+
+This applies a runtime resource-control property to the service.
+
+Persistent configuration can be managed using systemd drop-in files.
+
+**Important:** Changing resource limits for critical services can affect system stability and application performance. Test changes before applying them to production services.
+
+#### Understanding cgroups Best Practices
+
+1. Set memory limits for containers with predictable resource requirements.
+2. Use CPU limits for workloads that should not consume unlimited CPU time.
+3. Apply PID limits to reduce fork-bomb and process-exhaustion risks.
+4. Monitor resource usage with `docker stats`.
+5. Understand the difference between CPU weight and CPU quota.
+6. Monitor memory pressure and OOM events.
+7. Use cgroups v2 when supported and appropriate.
+8. Understand how systemd and the container runtime manage cgroups.
+9. Avoid manually modifying active runtime-managed cgroups.
+10. Test resource limits under realistic workload conditions.
 
 ### Understanding Capabilities
 
+#### Understanding Linux Capabilities
+
+Traditionally, Linux grants extensive privileges to the root user.
+
+A process running as root can perform many privileged operations that ordinary users cannot.
+
+Linux capabilities divide these traditional root privileges into smaller, independently assignable permissions.
+
+This allows administrators to grant a process only the privileges required for its operation.
+
+For example, a container may need permission to bind to a privileged network port without requiring unrestricted root privileges.
+
+Linux capabilities help implement this principle of least privilege.
+
+#### Understanding Capability Sets
+
+Linux processes can have several capability sets.
+
+Important capability sets include:
+
+| Capability Set | Purpose |
+|---|---|
+| Permitted | Capabilities the process is allowed to possess. |
+| Effective | Capabilities currently used for permission checks. |
+| Inheritable | Capabilities that can be inherited across certain execution transitions. |
+| Bounding | Limits capabilities that can be acquired through certain privilege transitions. |
+| Ambient | Capabilities preserved across execution of programs under specific conditions. |
+
+These sets influence how a process gains and uses privileged permissions.
+
+Inspect the capabilities of the current shell:
+
+```bash
+grep '^Cap' /proc/self/status
+```
+
+Example output:
+
+```text
+CapInh: 0000000000000000
+CapPrm: 00000000a80425fb
+CapEff: 00000000a80425fb
+CapBnd: 00000000a80425fb
+CapAmb: 0000000000000000
+```
+
+The values are hexadecimal bitmasks representing capability sets.
+
+#### Understanding Common Linux Capabilities
+
+Linux provides many individual capabilities.
+
+Some important examples include:
+
+| Capability | Purpose |
+|---|---|
+| `CAP_CHOWN` | Change file ownership. |
+| `CAP_DAC_OVERRIDE` | Bypass certain discretionary access-control checks. |
+| `CAP_DAC_READ_SEARCH` | Bypass certain file read and directory search permissions. |
+| `CAP_FOWNER` | Bypass certain ownership checks. |
+| `CAP_FSETID` | Preserve or set file set-user-ID and set-group-ID bits under specified conditions. |
+| `CAP_KILL` | Send signals without ordinary ownership restrictions. |
+| `CAP_SETGID` | Manipulate process group IDs and supplementary groups. |
+| `CAP_SETUID` | Manipulate process user IDs. |
+| `CAP_NET_BIND_SERVICE` | Bind to privileged Internet ports. |
+| `CAP_NET_RAW` | Use raw and packet sockets. |
+| `CAP_NET_ADMIN` | Perform various network administration operations. |
+| `CAP_SYS_ADMIN` | Perform a broad set of system administration operations. |
+| `CAP_SYS_CHROOT` | Use the `chroot` system call. |
+| `CAP_SYS_PTRACE` | Trace and inspect other processes under specified conditions. |
+| `CAP_SYS_RESOURCE` | Override certain resource limits. |
+| `CAP_SYS_TIME` | Change system clocks. |
+| `CAP_MKNOD` | Create special files using `mknod`. |
+| `CAP_AUDIT_WRITE` | Write records to the kernel auditing system. |
+| `CAP_SYSLOG` | Perform certain privileged kernel logging operations. |
+
+**Important:** `CAP_SYS_ADMIN` is extremely broad and should not be granted casually.
+
+#### Understanding Capability Names and Values
+
+Capabilities have numeric identifiers in the Linux kernel.
+
+The `capsh` utility can display capability information in a readable format.
+
+Install it on Debian or Ubuntu:
+
+```bash
+sudo apt install libcap2-bin
+```
+
+On Fedora:
+
+```bash
+sudo dnf install libcap
+```
+
+Display current capabilities:
+
+```bash
+capsh --print
+```
+
+Convert a capability name into a numeric representation:
+
+```bash
+capsh --supports=cap_net_raw
+```
+
+Check whether the current process has a capability:
+
+```bash
+capsh --has-p=cap_net_raw
+```
+
+Inspect capabilities using `getcap`:
+
+```bash
+getcap /usr/bin/ping
+```
+
+The exact output depends on the installed binary and distribution configuration.
+
+#### Understanding File Capabilities
+
+Linux supports assigning capabilities directly to executable files.
+
+This allows a program to perform specific privileged operations without requiring the entire program to run with full root privileges.
+
+The `setcap` command assigns file capabilities.
+
+Example:
+
+```bash
+sudo setcap cap_net_raw+ep /path/to/program
+```
+
+This assigns `CAP_NET_RAW` with effective and permitted flags to the executable.
+
+Inspect the assigned capability:
+
+```bash
+getcap /path/to/program
+```
+
+Remove file capabilities:
+
+```bash
+sudo setcap -r /path/to/program
+```
+
+**Important:** File capabilities can increase the security impact of executable files. Only assign them to trusted programs and review their requirements carefully.
+
+#### Understanding Docker Container Capabilities
+
+Docker uses Linux capabilities to restrict the privileges available to container processes.
+
+By default, Docker applies a predefined capability set rather than granting every capability available to the host root user.
+
+This reduces the potential impact of container compromise.
+
+Inspect the capability configuration of a container:
+
+```bash
+docker inspect \
+    --format '{{json .HostConfig.CapAdd}}' \
+    my-container
+```
+
+Inspect capabilities inside a running container:
+
+```bash
+docker exec my-container sh -c \
+    'grep "^Cap" /proc/self/status'
+```
+
+The actual capability values depend on the Docker configuration, user settings, and runtime environment.
+
+#### Adding Capabilities to Containers
+
+Docker allows administrators to add specific capabilities.
+
+For example:
+
+```bash
+docker run -d \
+    --name network-monitor \
+    --cap-add=NET_RAW \
+    alpine \
+    sleep infinity
+```
+
+The container receives `CAP_NET_RAW`.
+
+This capability may be required by networking tools that use raw sockets.
+
+Another example:
+
+```bash
+docker run -d \
+    --name bind-service \
+    --cap-add=NET_BIND_SERVICE \
+    alpine \
+    sleep infinity
+```
+
+This grants permission to bind to privileged network ports.
+
+Add multiple capabilities:
+
+```bash
+docker run -d \
+    --name custom-container \
+    --cap-add=NET_RAW \
+    --cap-add=NET_BIND_SERVICE \
+    alpine \
+    sleep infinity
+```
+
+Grant only the capabilities required by the application.
+
+#### Dropping Capabilities
+
+Docker also supports removing capabilities.
+
+Example:
+
+```bash
+docker run -d \
+    --name restricted-app \
+    --cap-drop=ALL \
+    alpine \
+    sleep infinity
+```
+
+This drops all capabilities from the container's default capability set.
+
+You can then add back only the required capabilities:
+
+```bash
+docker run -d \
+    --name restricted-web \
+    --cap-drop=ALL \
+    --cap-add=NET_BIND_SERVICE \
+    nginx
+```
+
+This approach follows the principle of least privilege.
+
+However, some applications require additional capabilities for normal operation. Test the workload before applying restrictive settings in production.
+
+#### Understanding Privileged Containers
+
+Docker supports privileged containers:
+
+```bash
+docker run --privileged alpine
+```
+
+Privileged containers receive significantly broader access to host devices and kernel capabilities than ordinary containers.
+
+Depending on the Docker version and configuration, privileged mode also relaxes or changes other security restrictions.
+
+Potential consequences include:
+
+- Increased device access.
+- Broader Linux capabilities.
+- Weaker isolation boundaries.
+- Increased risk of host compromise.
+
+**Warning:** Avoid using `--privileged` for ordinary applications. It should only be used when a workload genuinely requires the additional access and the security implications are understood.
+
+#### Understanding the Principle of Least Privilege
+
+The principle of least privilege means giving a process only the permissions required to perform its intended tasks.
+
+For container workloads:
+
+1. Avoid running applications as root when possible.
+2. Drop unnecessary capabilities.
+3. Add only explicitly required capabilities.
+4. Avoid `--privileged`.
+5. Restrict access to host devices.
+6. Use read-only filesystem mounts when practical.
+7. Combine capabilities with Seccomp and AppArmor or SELinux.
+8. Review permissions whenever an application is updated.
+
 ### Understanding Seccomp and Security Profiles
+
+#### Understanding Seccomp
+
+Seccomp (Secure Computing Mode) is a Linux kernel security feature that restricts the system calls a process can execute.
+
+Applications interact with the Linux kernel through system calls.
+
+Examples include:
+
+- `openat`
+- `read`
+- `write`
+- `socket`
+- `connect`
+- `clone`
+- `execve`
+- `mount`
+- `ptrace`
+
+A process normally has access to a large collection of system calls.
+
+Seccomp can reduce this attack surface by restricting which calls are allowed.
+
+For example, a containerized application that does not need to modify mount points should not necessarily have access to the `mount` system call.
+
+Seccomp filters are commonly implemented using Berkeley Packet Filter (BPF) programs.
+
+These filters inspect system call information and determine what action the kernel should take.
+
+#### Understanding Seccomp Modes
+
+Linux supports different seccomp operating modes.
+
+**Strict Mode**
+
+Strict seccomp mode permits only a very limited set of system calls.
+
+Historically, this includes a small group of calls such as:
+
+- `read`
+- `write`
+- `_exit`
+- `sigreturn`
+
+This mode is highly restrictive and is unsuitable for most general-purpose applications.
+
+**Filter Mode**
+
+Seccomp filter mode allows administrators to define custom rules.
+
+Filters can evaluate:
+
+- System call numbers.
+- System call arguments.
+- Other supported syscall metadata.
+
+Based on the filter result, the kernel can:
+
+- Allow the system call.
+- Return an error.
+- Send a signal.
+- Terminate the process.
+- Log the attempted operation.
+- Notify a userspace supervisor.
+
+Filter mode is the primary mechanism used by modern container security profiles.
+
+#### Understanding Seccomp Actions
+
+Seccomp filters can return different actions.
+
+| Action | Behavior |
+|---|---|
+| `SECCOMP_RET_ALLOW` | Allows the system call. |
+| `SECCOMP_RET_ERRNO` | Returns an error instead of executing the call. |
+| `SECCOMP_RET_KILL_PROCESS` | Terminates the process. |
+| `SECCOMP_RET_KILL_THREAD` | Terminates the calling thread. |
+| `SECCOMP_RET_TRAP` | Sends a SIGSYS signal. |
+| `SECCOMP_RET_LOG` | Allows the call while requesting logging when supported. |
+| `SECCOMP_RET_TRACE` | Notifies a ptrace tracer when configured. |
+| `SECCOMP_RET_USER_NOTIF` | Notifies a userspace listener for handling the request. |
+
+The exact behavior depends on the kernel version and the configured seccomp filter.
+
+#### Understanding Docker Seccomp Profiles
+
+Docker supports Seccomp profiles to restrict container system calls.
+
+Docker uses a default Seccomp profile unless configured otherwise.
+
+The default profile blocks or restricts certain system calls that are unnecessary or potentially dangerous for common container workloads.
+
+Run a container with the default Seccomp profile:
+
+```bash
+docker run -d \
+    --name seccomp-default \
+    alpine \
+    sleep infinity
+```
+
+Disable Seccomp filtering:
+
+```bash
+docker run -d \
+    --name seccomp-unconfined \
+    --security-opt seccomp=unconfined \
+    alpine \
+    sleep infinity
+```
+
+**Warning:** Disabling Seccomp removes an important security layer. Avoid `seccomp=unconfined` unless there is a specific, justified requirement.
+
+Inspect container security configuration:
+
+```bash
+docker inspect seccomp-default
+```
+
+The effective profile may be inherited from Docker's defaults or explicitly supplied by the administrator.
+
+#### Understanding Custom Seccomp Profiles
+
+Docker supports custom Seccomp profiles written in JSON.
+
+A profile defines:
+
+- Default action.
+- Architectures.
+- System call rules.
+- System call names.
+- Argument filters.
+- Rule-specific actions.
+
+A simplified example:
+
+```json
+{
+  "defaultAction": "SCMP_ACT_ERRNO",
+  "architectures": [
+    "SCMP_ARCH_X86_64"
+  ],
+  "syscalls": [
+    {
+      "names": [
+        "read",
+        "write",
+        "openat",
+        "close",
+        "fstat",
+        "mmap",
+        "mprotect",
+        "munmap",
+        "brk",
+        "exit_group"
+      ],
+      "action": "SCMP_ACT_ALLOW"
+    }
+  ]
+}
+```
+
+This is an illustrative restrictive profile, not a general-purpose Docker profile.
+
+Real applications require many additional system calls. An incomplete profile can prevent applications from starting or functioning correctly.
+
+Run a container with a custom profile:
+
+```bash
+docker run -d \
+    --name custom-seccomp \
+    --security-opt seccomp=/path/to/profile.json \
+    alpine \
+    sleep infinity
+```
+
+The profile must exist on the Docker daemon host and must be valid for the runtime.
+
+**Important:** Seccomp filters restrict system calls but do not replace filesystem permissions, namespaces, capabilities, or mandatory access controls.
+
+#### Understanding AppArmor
+
+AppArmor is a Linux Security Module (LSM) that provides mandatory access control.
+
+It restricts what programs can access based on security profiles.
+
+An AppArmor profile can control access to:
+
+- Files and directories.
+- Network operations.
+- Capabilities.
+- Mount operations.
+- Other supported system resources.
+
+AppArmor commonly uses path-based rules.
+
+For example, a profile can allow an application to read files under `/etc/myapp/` while denying access to unrelated directories.
+
+Check whether AppArmor is available:
+
+```bash
+sudo aa-status
+```
+
+Check its service:
+
+```bash
+sudo systemctl status apparmor
+```
+
+List loaded profiles:
+
+```bash
+sudo aa-status --verbose
+```
+
+On systems using AppArmor, Docker can apply an AppArmor profile to a container.
+
+For example:
+
+```bash
+docker run -d \
+    --name apparmor-container \
+    --security-opt apparmor=docker-default \
+    alpine \
+    sleep infinity
+```
+
+The profile must be available and supported by the host.
+
+#### Understanding AppArmor Modes
+
+AppArmor commonly supports two important profile modes:
+
+| Mode | Description |
+|---|---|
+| Enforce | Enforces profile restrictions and blocks disallowed operations. |
+| Complain | Reports policy violations without enforcing most restrictions. |
+
+Check profile status:
+
+```bash
+sudo aa-status
+```
+
+Set a profile to enforce mode:
+
+```bash
+sudo aa-enforce /etc/apparmor.d/example-profile
+```
+
+Set a profile to complain mode:
+
+```bash
+sudo aa-complain /etc/apparmor.d/example-profile
+```
+
+Reload profiles:
+
+```bash
+sudo systemctl reload apparmor
+```
+
+The exact commands and profile paths depend on the distribution.
+
+Complain mode is useful when developing or troubleshooting policies, but it should not be treated as equivalent to enforcing security.
+
+#### Understanding SELinux
+
+SELinux (Security-Enhanced Linux) is another Linux Security Module that provides mandatory access control.
+
+It was originally developed by the United States National Security Agency and is now maintained as part of the Linux security ecosystem.
+
+SELinux uses labels and security policies to control access between processes and resources.
+
+Unlike traditional discretionary access control, SELinux can restrict access even when ordinary Unix file permissions would allow it.
+
+SELinux is commonly used by:
+
+- Fedora.
+- Red Hat Enterprise Linux.
+- CentOS Stream.
+- Rocky Linux.
+- AlmaLinux.
+
+Check SELinux status:
+
+```bash
+getenforce
+```
+
+Possible output:
+
+```text
+Enforcing
+```
+
+Other possible states include:
+
+- `Permissive`
+- `Disabled`
+
+Display detailed status:
+
+```bash
+sestatus
+```
+
+#### Understanding SELinux Security Contexts
+
+SELinux assigns security contexts to processes and objects.
+
+A context commonly contains:
+
+```text
+user:role:type:level
+```
+
+For example:
+
+```text
+system_u:system_r:container_t:s0
+```
+
+Inspect file security contexts:
+
+```bash
+ls -Z
+```
+
+Inspect process security contexts:
+
+```bash
+ps -eZ
+```
+
+Inspect a specific file:
+
+```bash
+ls -Z /etc/passwd
+```
+
+SELinux policies use these contexts to determine which operations are permitted.
+
+#### Understanding SELinux and Containers
+
+Container runtimes can use SELinux to isolate container processes and restrict access to host resources.
+
+Container processes commonly run with container-specific SELinux types.
+
+For example:
+
+```text
+container_t
+```
+
+Docker supports SELinux-related security options for bind mounts.
+
+Example:
+
+```bash
+docker run -d \
+    --name selinux-container \
+    -v /srv/app-data:/app/data:Z \
+    nginx
+```
+
+The `:Z` option requests a private SELinux label for the mounted content.
+
+Another option is:
+
+```bash
+docker run -d \
+    --name shared-container \
+    -v /srv/shared-data:/app/data:z \
+    nginx
+```
+
+The `:z` option requests a shared SELinux label suitable for access by multiple containers.
+
+**Important:** SELinux labeling options affect host filesystem security contexts. Use them carefully, especially with directories containing system or application data. Do not apply `:Z` or `:z` indiscriminately to sensitive host directories.
+
+#### Comparing AppArmor and SELinux
+
+Both AppArmor and SELinux provide mandatory access control, but they use different policy models.
+
+| Feature | AppArmor | SELinux |
+|---|---|---|
+| Policy model | Primarily path-based | Label-based |
+| Security contexts | Profile-based restrictions | Security labels and types |
+| Configuration | Generally simpler for common policies | More extensive policy model |
+| Common distributions | Ubuntu and other distributions | Fedora and RHEL-based distributions |
+| Enforcement | Enforce and complain modes | Enforcing, permissive, and disabled modes |
+| Container integration | Supported by Docker and runtimes | Supported by Docker and runtimes |
+
+Both technologies can provide valuable additional protection for container workloads.
+
+The choice depends on the host distribution, operational requirements, and available security infrastructure.
+
+#### Understanding Docker Security Profiles
+
+Docker can apply multiple security restrictions to containers.
+
+Important security mechanisms include:
+
+| Mechanism | Purpose |
+|---|---|
+| Namespaces | Isolate process and system resource visibility. |
+| cgroups | Control and account for resource consumption. |
+| Capabilities | Restrict privileged operations. |
+| Seccomp | Restrict system calls. |
+| AppArmor | Enforce application-specific mandatory access controls. |
+| SELinux | Enforce label-based mandatory access controls. |
+| Read-only root filesystem | Prevent modifications to the container root filesystem. |
+| User namespace remapping | Map container identities to different host identities. |
+
+These mechanisms complement each other.
+
+No single mechanism provides complete container security.
+
+#### Applying Container Security Best Practices
+
+A secure container configuration should minimize privileges and reduce the available attack surface.
+
+**Run Containers as Non-Root Users**
+
+Avoid running applications as root whenever possible.
+
+Example:
+
+```dockerfile
+FROM alpine
+
+RUN addgroup -S appgroup && \
+    adduser -S appuser -G appgroup
+
+USER appuser
+
+CMD ["sh"]
+```
+
+Build and run the image:
+
+```bash
+docker build -t nonroot-app .
+```
+
+```bash
+docker run --rm nonroot-app id
+```
+
+**Drop Unnecessary Capabilities**
+
+Start with a minimal capability set:
+
+```bash
+docker run -d \
+    --name secure-app \
+    --cap-drop=ALL \
+    alpine \
+    sleep infinity
+```
+
+Add only the permissions required by the application.
+
+**Use Read-Only Root Filesystems**
+
+Prevent applications from modifying their root filesystem:
+
+```bash
+docker run -d \
+    --name readonly-app \
+    --read-only \
+    --tmpfs /tmp \
+    alpine \
+    sleep infinity
+```
+
+The application can use `/tmp` for temporary data while the root filesystem remains read-only.
+
+**Set Resource Limits**
+
+Apply memory, CPU, and process limits:
+
+```bash
+docker run -d \
+    --name limited-app \
+    --memory=512m \
+    --cpus=1 \
+    --pids-limit=100 \
+    alpine \
+    sleep infinity
+```
+
+**Use the Default Seccomp Profile**
+
+Avoid disabling Seccomp without a specific reason.
+
+```bash
+docker run -d \
+    --name seccomp-app \
+    alpine \
+    sleep infinity
+```
+
+**Avoid Privileged Containers**
+
+Do not use:
+
+```bash
+docker run --privileged ...
+```
+
+unless the workload requires broad host-level access.
+
+**Restrict Host Filesystem Access**
+
+Avoid unnecessary bind mounts of sensitive host directories.
+
+Prefer explicitly mounting only the application data directories required by the workload.
+
+**Use Trusted Images**
+
+Pull images from trusted registries and verify their provenance when possible.
+
+**Monitor Container Security**
+
+Inspect container configuration:
+
+```bash
+docker inspect secure-app
+```
+
+Monitor resource usage:
+
+```bash
+docker stats secure-app
+```
+
+Review runtime and system logs:
+
+```bash
+sudo journalctl -u docker
+```
+
+#### Understanding Defense in Depth
+
+Container security should use multiple independent protection mechanisms.
+
+A simplified security architecture looks like this:
+
+```text
++--------------------------------+
+|       Container Application    |
++--------------------------------+
+|       Non-Root User            |
++--------------------------------+
+|       Linux Capabilities       |
++--------------------------------+
+|       Seccomp Profile          |
++--------------------------------+
+|       AppArmor / SELinux       |
++--------------------------------+
+|       Linux Namespaces         |
++--------------------------------+
+|       Control Groups           |
++--------------------------------+
+|       Linux Kernel             |
++--------------------------------+
+|       Host Operating System    |
++--------------------------------+
+```
+
+Each layer addresses a different aspect of security.
+
+For example:
+
+- Namespaces isolate resource visibility.
+- cgroups control resource consumption.
+- Capabilities restrict privileged operations.
+- Seccomp limits available system calls.
+- AppArmor and SELinux restrict access to system resources.
+- Non-root execution reduces the privileges of application processes.
+
+This layered approach is known as defense in depth.
+
+#### Summary
+
+Linux container isolation depends on several kernel technologies working together.
+
+Namespaces provide isolation for process IDs, networking, filesystems, hostnames, IPC resources, user IDs, cgroup views, and time views.
+
+Control groups manage and account for resource consumption, allowing administrators to control CPU, memory, process counts, and I/O.
+
+Linux capabilities divide traditional root privileges into smaller permissions, allowing containers to operate with fewer privileges.
+
+Seccomp restricts system calls, while AppArmor and SELinux provide additional mandatory access controls.
+
+Docker and other container platforms combine these mechanisms to create isolated and resource-controlled execution environments.
+
+Understanding these technologies is essential for building secure containers, troubleshooting isolation issues, and managing container workloads safely.
+
+**Additional Resources:**
+
+- Linux Namespaces: https://man7.org/linux/man-pages/man7/namespaces.7.html
+- Linux cgroups v2: https://docs.kernel.org/admin-guide/cgroup-v2.html
+- Linux Capabilities: https://man7.org/linux/man-pages/man7/capabilities.7.html
+- Linux Seccomp: https://man7.org/linux/man-pages/man2/seccomp.2.html
+- Seccomp BPF Documentation: https://docs.kernel.org/userspace-api/seccomp_filter.html
+- AppArmor Documentation: https://apparmor.net/
+- SELinux Project: https://github.com/SELinuxProject
+- Docker Security: https://docs.docker.com/engine/security/
+- Docker Seccomp Profiles: https://docs.docker.com/engine/security/seccomp/
+- Docker AppArmor: https://docs.docker.com/engine/security/apparmor/
+- Docker Runtime Privileges: https://docs.docker.com/engine/containers/run/
 
 ---
 
