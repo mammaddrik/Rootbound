@@ -4843,21 +4843,2223 @@ Finally, proper image management ensures that Docker environments remain organiz
 
 ---
 
+
 ## Docker Containers
+
+Docker Containers are isolated environments created from Docker Images. They provide a way to run applications and their dependencies in a consistent and portable environment.
+
+Containers are one of the core components of Docker. Understanding how they are created, executed, monitored, and managed is essential for working with containerized applications.
+
+In this section, we will explore the container lifecycle, learn how to create and run containers, inspect their status, manage their execution, execute commands inside them, analyze container logs, and remove containers when they are no longer needed.
 
 ### Understanding Container Lifecycle
 
+#### What Is a Docker Container?
+
+A Docker Container is an isolated instance of a Docker Image that runs an application or process.
+
+A container uses the filesystem and configuration provided by its image, together with a writable layer that stores changes made during its lifetime.
+
+Containers provide isolation between applications while sharing the host operating system's kernel.
+
+Unlike traditional virtual machines, containers do not require a separate guest operating system kernel for each instance.
+
+A Docker Container typically includes:
+
+- An isolated filesystem.
+- A running application or process.
+- Environment variables.
+- Network configuration.
+- Resource constraints.
+- Process and user settings.
+- A writable container layer.
+- Runtime configuration inherited from its image.
+
+For example, an Nginx container can run a web server independently of other containers on the same Docker host.
+
+Create an Nginx container:
+
+```bash
+docker run -d --name web-server nginx
+```
+
+In this example:
+
+- Docker uses the `nginx` image.
+- A new container named `web-server` is created.
+- The Nginx process starts inside the container.
+- The container runs in detached mode.
+
+#### Understanding Containers and Images
+
+Docker Images and Containers have different responsibilities.
+
+An image is a read-only template, while a container is an instance created from that template.
+
+When Docker creates a container, it combines the image's read-only layers with a writable container layer.
+
+Conceptually:
+
+```text
++----------------------------------+
+|        Container Layer           |
+|       (Read and Write)            |
++----------------------------------+
+|          Image Layer 3            |
+|            (Read Only)            |
++----------------------------------+
+|          Image Layer 2            |
+|            (Read Only)            |
++----------------------------------+
+|          Image Layer 1            |
+|            (Read Only)            |
++----------------------------------+
+|          Base Image               |
+|            (Read Only)            |
++----------------------------------+
+```
+
+Changes made inside a running container are generally stored in its writable layer.
+
+For example:
+
+```bash
+docker run -it --name test-container ubuntu:24.04 bash
+```
+
+Inside the container:
+
+```bash
+touch /tmp/example.txt
+echo "Hello Docker" > /tmp/example.txt
+cat /tmp/example.txt
+```
+
+The file is stored in the container's writable layer.
+
+Exit the container:
+
+```bash
+exit
+```
+
+Start it again:
+
+```bash
+docker start test-container
+```
+
+The file remains available because the container was stopped, not removed.
+
+However, if you remove the container, its writable layer is removed as well.
+
+For data that must survive container removal, use Docker Volumes or Bind Mounts.
+
+#### Understanding Container States
+
+Docker containers can exist in several lifecycle states.
+
+Common states include:
+
+| State | Description |
+|---|---|
+| `created` | The container has been created but has not started. |
+| `running` | The container's main process is running. |
+| `paused` | The container's processes are temporarily frozen. |
+| `restarting` | Docker is restarting the container. |
+| `exited` | The container's main process has terminated. |
+| `dead` | The container is in a failed or unrecoverable state. |
+
+You can inspect container states using:
+
+```bash
+docker ps -a
+```
+
+You can also retrieve the exact state of a container:
+
+```bash
+docker inspect --format '{{.State.Status}}' web-server
+```
+
+Check whether a container is running:
+
+```bash
+docker inspect --format '{{.State.Running}}' web-server
+```
+
+Check its exit code:
+
+```bash
+docker inspect --format '{{.State.ExitCode}}' web-server
+```
+
+Check its start time:
+
+```bash
+docker inspect --format '{{.State.StartedAt}}' web-server
+```
+
+Check its finish time:
+
+```bash
+docker inspect --format '{{.State.FinishedAt}}' web-server
+```
+
+These commands are useful when investigating containers that fail to start or terminate unexpectedly.
+
+#### Understanding the Container Lifecycle
+
+A typical Docker container lifecycle includes the following stages:
+
+1. **Creation:** Docker creates a container using an image.
+2. **Starting:** Docker starts the container's configured process.
+3. **Running:** The main application process executes.
+4. **Pausing:** The container's processes can temporarily be frozen.
+5. **Stopping:** Docker sends a termination signal to the main process.
+6. **Restarting:** Docker starts the stopped container again.
+7. **Removal:** Docker removes the container and its writable layer.
+
+A simplified lifecycle:
+
+```text
+        docker create
+              |
+              v
+          Created
+              |
+        docker start
+              |
+              v
+          Running
+          /      \
+         /        \
+   docker pause   docker stop
+       |              |
+       v              v
+     Paused         Exited
+       |              |
+  docker unpause      |
+       |              |
+       v              |
+     Running <--------+
+       |
+  docker restart
+       |
+       v
+     Running
+
+     docker rm
+         |
+         v
+      Removed
+```
+
+The actual Docker state model includes additional transitions and failure states, but this diagram illustrates the most common operations.
+
+#### Understanding the Main Process
+
+A container's lifecycle is strongly connected to its main process.
+
+When the main process starts, the container enters the running state.
+
+When the main process terminates, the container generally stops.
+
+For example:
+
+```bash
+docker run ubuntu:24.04 echo "Hello Docker"
+```
+
+The `echo` command prints the message and exits.
+
+Because the main process has finished, the container also exits.
+
+Check the container:
+
+```bash
+docker ps -a
+```
+
+You should see the container with an `Exited` status.
+
+Compare this with:
+
+```bash
+docker run -d --name web-server nginx
+```
+
+Nginx runs as the main process and remains active, so the container continues running.
+
+**Important:** A container is not a virtual machine that automatically stays alive. Its lifecycle is normally determined by the process running as PID 1 inside the container.
+
+#### Understanding PID 1 Inside Containers
+
+The main process inside a Linux container normally runs as PID 1 within that container's PID namespace.
+
+You can inspect the process:
+
+```bash
+docker exec web-server ps -ef
+```
+
+Or inspect its process information:
+
+```bash
+docker exec web-server sh -c 'cat /proc/1/status'
+```
+
+PID 1 has special responsibilities in Linux, including handling orphaned child processes.
+
+Applications running directly as PID 1 should handle termination signals correctly and properly manage child processes.
+
+Some applications do not handle signals or child processes correctly when running directly as PID 1.
+
+A small init process, such as `tini`, can help with signal forwarding and child-process reaping.
+
+Docker supports an init process through the `--init` option:
+
+```bash
+docker run -d --init --name my-app my-image
+```
+
+This is useful for applications that spawn child processes and do not manage them properly.
+
+#### Understanding Container Isolation
+
+Docker uses Linux kernel features to isolate containers.
+
+Important mechanisms include:
+
+**1. Namespaces**
+
+Namespaces provide isolation for different system resources.
+
+Common namespaces include:
+
+- PID namespace: Isolates process IDs.
+- Network namespace: Isolates network interfaces, routes, and network configuration.
+- Mount namespace: Isolates filesystem mount points.
+- UTS namespace: Isolates hostname and domain name information.
+- IPC namespace: Isolates inter-process communication resources.
+- User namespace: Provides user and group ID isolation.
+
+**2. Control Groups (cgroups)**
+
+Control groups manage and account for resource usage.
+
+They can limit or monitor resources such as:
+
+- CPU.
+- Memory.
+- Block I/O.
+- Process counts.
+
+**3. Linux Capabilities**
+
+Capabilities divide traditional root privileges into smaller permission units.
+
+Docker can remove unnecessary capabilities from a container to reduce its privileges.
+
+**4. Security Mechanisms**
+
+Docker can use security mechanisms such as:
+
+- Seccomp.
+- AppArmor.
+- SELinux.
+- Linux capabilities.
+- User namespaces.
+
+These mechanisms help restrict container access to host resources.
+
+**Important:** Containers share the host kernel. They provide process and resource isolation, but they are not equivalent to a complete virtual machine security boundary.
+
 ### Creating and Running Containers
+
+Docker provides several commands for creating and starting containers.
+
+The most commonly used commands are:
+
+- `docker run`
+- `docker create`
+- `docker start`
+
+Understanding their differences is important for container management.
+
+#### Understanding docker run
+
+The `docker run` command creates and starts a new container from an image.
+
+Syntax:
+
+```bash
+docker run [OPTIONS] IMAGE [COMMAND] [ARG...]
+```
+
+Example:
+
+```bash
+docker run nginx
+```
+
+This command:
+
+1. Checks whether the Nginx image exists locally.
+2. Downloads it if necessary.
+3. Creates a container.
+4. Starts the container.
+5. Attaches the terminal to the container's standard output and error by default.
+
+The command normally remains attached to the container's output until the container stops or the attachment is interrupted.
+
+#### Running Containers in Detached Mode
+
+Detached mode runs a container in the background.
+
+Use the `-d` option:
+
+```bash
+docker run -d nginx
+```
+
+Example with a custom name:
+
+```bash
+docker run -d --name web-server nginx
+```
+
+The command returns the container ID.
+
+List running containers:
+
+```bash
+docker ps
+```
+
+Detached mode is commonly used for long-running services such as:
+
+- Web servers.
+- Databases.
+- Caches.
+- Message brokers.
+- Application backends.
+
+#### Running Containers in Interactive Mode
+
+Interactive mode allows you to interact with a process inside the container.
+
+Use:
+
+- `-i`: Keeps standard input open.
+- `-t`: Allocates a pseudo-terminal.
+
+Example:
+
+```bash
+docker run -it ubuntu:24.04 bash
+```
+
+You now have an interactive Bash shell inside the container.
+
+Try:
+
+```bash
+whoami
+hostname
+pwd
+ls /
+```
+
+Exit the container:
+
+```bash
+exit
+```
+
+When the shell is the container's main process, exiting it terminates that process and the container stops.
+
+#### Running Containers with Custom Names
+
+Docker automatically assigns a name if you do not specify one.
+
+You can assign a custom name using `--name`:
+
+```bash
+docker run -d --name my-nginx nginx
+```
+
+Container names must be unique among existing containers.
+
+If a container with the same name already exists, Docker returns an error.
+
+Custom names make container management easier because you do not need to remember long container IDs.
+
+For example:
+
+```bash
+docker stop my-nginx
+docker start my-nginx
+docker logs my-nginx
+```
+
+#### Running Containers with Port Mapping
+
+Containers can run network services that need to be accessed from the host or other systems.
+
+Docker uses the `-p` or `--publish` option to publish container ports.
+
+Syntax:
+
+```bash
+docker run -p HOST_PORT:CONTAINER_PORT IMAGE
+```
+
+Example:
+
+```bash
+docker run -d \
+    --name web-server \
+    -p 8080:80 \
+    nginx
+```
+
+In this example:
+
+- `8080` is the host port.
+- `80` is the container port.
+
+Access the application:
+
+```bash
+curl http://localhost:8080
+```
+
+You can publish multiple ports:
+
+```bash
+docker run -d \
+    --name web-app \
+    -p 8080:80 \
+    -p 8443:443 \
+    nginx
+```
+
+You can also bind a published port to a specific host address:
+
+```bash
+docker run -d \
+    --name local-web \
+    -p 127.0.0.1:8080:80 \
+    nginx
+```
+
+This makes the published port accessible through the host's loopback interface rather than all host interfaces.
+
+To publish a UDP port:
+
+```bash
+docker run -d \
+    --name dns-service \
+    -p 5353:53/udp \
+    dns-image
+```
+
+**Important:** Publishing a port without specifying a host IP generally binds it to all host interfaces. This may expose the service beyond the local machine, depending on host networking and firewall configuration.
+
+Also, `EXPOSE` in a Dockerfile does not publish a port by itself.
+
+#### Running Containers with Environment Variables
+
+Environment variables are commonly used to configure containerized applications.
+
+Use the `-e` or `--env` option:
+
+```bash
+docker run -d \
+    --name app \
+    -e APP_ENV=production \
+    -e APP_PORT=8080 \
+    my-app
+```
+
+You can pass variables from the host environment:
+
+```bash
+export APP_ENV=development
+
+docker run -d \
+    --name app \
+    -e APP_ENV \
+    my-app
+```
+
+You can also load variables from a file:
+
+```bash
+docker run -d \
+    --name app \
+    --env-file .env \
+    my-app
+```
+
+Example `.env` file:
+
+```text
+APP_ENV=production
+APP_PORT=8080
+DEBUG=false
+```
+
+Environment variables are useful for separating application configuration from image construction.
+
+**Security Note:** Environment variables are not a secure secret-management mechanism. Their values may be visible through container inspection or process environments. Avoid using them for highly sensitive credentials when a dedicated secrets mechanism is available.
+
+#### Running Containers with Volume Mounts
+
+Containers have writable layers, but data stored only in those layers is lost when the container is removed.
+
+Docker supports volumes and bind mounts for persistent storage.
+
+Example using a named volume:
+
+```bash
+docker volume create web-data
+```
+
+Run a container with the volume:
+
+```bash
+docker run -d \
+    --name web-server \
+    -v web-data:/usr/share/nginx/html \
+    nginx
+```
+
+The volume stores data independently of the container's writable layer.
+
+Example using a bind mount:
+
+```bash
+docker run -d \
+    --name web-server \
+    --mount type=bind,source="$PWD/html",target=/usr/share/nginx/html \
+    nginx
+```
+
+The `html` directory on the host is mounted into the container.
+
+**Important:** Mounting a volume over a directory in the container hides the files that were previously visible at that location. Plan mount points carefully.
+
+#### Running Containers with Resource Limits
+
+Docker allows administrators to limit container resource consumption.
+
+For example, limit memory:
+
+```bash
+docker run -d \
+    --name limited-app \
+    --memory=512m \
+    nginx
+```
+
+Limit CPU usage:
+
+```bash
+docker run -d \
+    --name cpu-limited-app \
+    --cpus=1.5 \
+    nginx
+```
+
+Limit the number of processes:
+
+```bash
+docker run -d \
+    --name process-limited-app \
+    --pids-limit=100 \
+    nginx
+```
+
+Set a memory reservation:
+
+```bash
+docker run -d \
+    --name reserved-app \
+    --memory=512m \
+    --memory-reservation=256m \
+    nginx
+```
+
+Resource limits are important when multiple containers share the same host.
+
+The actual behavior depends on kernel and cgroup support.
+
+#### Understanding docker create
+
+The `docker create` command creates a container without starting it.
+
+Syntax:
+
+```bash
+docker create [OPTIONS] IMAGE
+```
+
+Example:
+
+```bash
+docker create --name my-container nginx
+```
+
+The container is created but remains in the `created` state.
+
+Check its status:
+
+```bash
+docker ps -a
+```
+
+Start it later:
+
+```bash
+docker start my-container
+```
+
+This separation is useful when you want to configure or prepare a container before starting it.
+
+#### Running Containers with Restart Policies
+
+Docker supports restart policies that determine whether containers should restart after stopping.
+
+Common policies include:
+
+| Policy | Description |
+|---|---|
+| `no` | Do not automatically restart the container. |
+| `on-failure` | Restart when the container exits with a non-zero status. |
+| `always` | Always restart the container after it stops, subject to Docker daemon behavior. |
+| `unless-stopped` | Restart unless the container was explicitly stopped by the user or Docker API. |
+
+Example:
+
+```bash
+docker run -d \
+    --name web-server \
+    --restart unless-stopped \
+    nginx
+```
+
+Another example:
+
+```bash
+docker run -d \
+    --name app \
+    --restart on-failure:5 \
+    my-app
+```
+
+This allows up to five restart attempts following failures.
+
+You can inspect the configured restart policy:
+
+```bash
+docker inspect --format '{{.HostConfig.RestartPolicy.Name}}' web-server
+```
+
+Update the restart policy of an existing container:
+
+```bash
+docker update --restart unless-stopped web-server
+```
+
+**Important:** Restart policies are not health checks. A container can remain running even if its application is unhealthy. Restart policies also do not replace application-level recovery and monitoring.
+
+#### Running Containers with a Specific User
+
+By default, a container runs using the user configured by its image.
+
+You can override the user using `--user`:
+
+```bash
+docker run -d \
+    --name app \
+    --user 1000:1000 \
+    my-app
+```
+
+You can also use a username when it exists inside the image:
+
+```bash
+docker run -it --user appuser my-app sh
+```
+
+Running containers with non-root users reduces the impact of certain security vulnerabilities.
+
+Ensure that the selected user has permission to access the required files and directories.
+
+#### Running Containers with a Read-Only Filesystem
+
+Docker supports read-only container root filesystems.
+
+Example:
+
+```bash
+docker run -d \
+    --name secure-web \
+    --read-only \
+    nginx
+```
+
+The container cannot modify its root filesystem.
+
+Some applications need writable temporary directories. You can provide a temporary filesystem:
+
+```bash
+docker run -d \
+    --name secure-app \
+    --read-only \
+    --tmpfs /tmp \
+    my-app
+```
+
+This approach can reduce the risk of unwanted filesystem modifications.
+
+However, applications that need writable configuration, cache, or data directories must be configured with appropriate mounts.
 
 ### Listing and Inspecting Containers
 
+Docker provides commands for listing containers and examining their configuration, state, processes, and resource usage.
+
+These commands are essential for monitoring and troubleshooting.
+
+#### Listing Running Containers
+
+Use `docker ps` to list running containers:
+
+```bash
+docker ps
+```
+
+Example output:
+
+```text
+CONTAINER ID   IMAGE   COMMAND                  CREATED        STATUS        PORTS                  NAMES
+a1b2c3d4e5f6   nginx   "/docker-entrypoint..."  5 minutes ago  Up 5 minutes  0.0.0.0:8080->80/tcp   web-server
+```
+
+The output includes:
+
+- **CONTAINER ID:** Unique container identifier.
+- **IMAGE:** Image used to create the container.
+- **COMMAND:** Main command executed by the container.
+- **CREATED:** Container creation time.
+- **STATUS:** Current container status.
+- **PORTS:** Published ports and network mappings.
+- **NAMES:** Container name.
+
+#### Listing All Containers
+
+By default, `docker ps` displays only running containers.
+
+To display all containers, including stopped ones:
+
+```bash
+docker ps -a
+```
+
+Equivalent command:
+
+```bash
+docker container ls -a
+```
+
+You can list only container IDs:
+
+```bash
+docker ps -q
+```
+
+List all container IDs:
+
+```bash
+docker ps -aq
+```
+
+These options are useful in shell scripts and automation.
+
+#### Filtering Containers
+
+Docker supports filters to narrow down container listings.
+
+List containers by name:
+
+```bash
+docker ps -a --filter "name=web-server"
+```
+
+List containers by status:
+
+```bash
+docker ps -a --filter "status=exited"
+```
+
+List running containers:
+
+```bash
+docker ps --filter "status=running"
+```
+
+List containers created from a specific image:
+
+```bash
+docker ps -a --filter "ancestor=nginx"
+```
+
+List containers that exited with a specific exit code:
+
+```bash
+docker ps -a --filter "exited=1"
+```
+
+List containers created after another container:
+
+```bash
+docker ps -a --filter "since=web-server"
+```
+
+Filters are particularly useful when managing many containers.
+
+#### Displaying Container IDs and Names
+
+Display only container IDs:
+
+```bash
+docker ps -q
+```
+
+Display container names:
+
+```bash
+docker ps --format '{{.Names}}'
+```
+
+Display IDs, names, images, and status:
+
+```bash
+docker ps -a --format 'table {{.ID}}\t{{.Names}}\t{{.Image}}\t{{.Status}}'
+```
+
+Format output as JSON:
+
+```bash
+docker ps --format '{{json .}}'
+```
+
+Formatted output is useful for automation and reporting.
+
+#### Inspecting Container Details
+
+The `docker inspect` command provides detailed information about a container.
+
+Syntax:
+
+```bash
+docker inspect CONTAINER
+```
+
+Example:
+
+```bash
+docker inspect web-server
+```
+
+The output contains detailed JSON metadata, including:
+
+- Container ID.
+- Image ID.
+- Creation timestamp.
+- Container state.
+- Process configuration.
+- Environment variables.
+- Network settings.
+- Mounted volumes.
+- Port bindings.
+- Restart policy.
+- Resource configuration.
+- Security options.
+
+Inspect multiple containers:
+
+```bash
+docker inspect web-server database
+```
+
+Display only the container's IP address:
+
+```bash
+docker inspect --format '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' web-server
+```
+
+Display the container's hostname:
+
+```bash
+docker inspect --format '{{.Config.Hostname}}' web-server
+```
+
+Display the container's image:
+
+```bash
+docker inspect --format '{{.Config.Image}}' web-server
+```
+
+Display its configured command:
+
+```bash
+docker inspect --format '{{json .Config.Cmd}}' web-server
+```
+
+Display its environment variables:
+
+```bash
+docker inspect --format '{{json .Config.Env}}' web-server
+```
+
+Display its restart policy:
+
+```bash
+docker inspect --format '{{json .HostConfig.RestartPolicy}}' web-server
+```
+
+Display its mount information:
+
+```bash
+docker inspect --format '{{json .Mounts}}' web-server
+```
+
+These commands are useful when troubleshooting configuration and networking problems.
+
+**Security Note:** Container inspection can reveal environment variables and other configuration details. Protect access to the Docker daemon and its API.
+
+#### Checking Container Processes
+
+Use `docker top` to display processes running inside a container.
+
+Syntax:
+
+```bash
+docker top CONTAINER
+```
+
+Example:
+
+```bash
+docker top web-server
+```
+
+You can also specify process options:
+
+```bash
+docker top web-server -ef
+```
+
+This is useful for understanding which processes are running inside a container.
+
+Another option is to execute process-listing commands inside the container:
+
+```bash
+docker exec web-server ps aux
+```
+
+The second approach requires the relevant process-listing utility to exist in the image.
+
+#### Monitoring Container Resource Usage
+
+Use `docker stats` to monitor resource consumption.
+
+Display statistics for running containers:
+
+```bash
+docker stats
+```
+
+Example output:
+
+```text
+CONTAINER ID   NAME         CPU %   MEM USAGE / LIMIT   MEM %   NET I/O       BLOCK I/O
+a1b2c3d4e5f6   web-server   0.20%   30MiB / 2GiB        1.46%   1.2kB / 0B    0B / 8kB
+```
+
+The output provides information such as:
+
+- CPU usage.
+- Memory consumption.
+- Memory limits.
+- Network input and output.
+- Block device input and output.
+- Process count.
+
+Monitor a specific container:
+
+```bash
+docker stats web-server
+```
+
+Display a single snapshot instead of continuous updates:
+
+```bash
+docker stats --no-stream
+```
+
+Monitor multiple containers:
+
+```bash
+docker stats web-server database
+```
+
+Resource monitoring helps identify:
+
+- High CPU consumption.
+- Memory pressure.
+- Unexpected network traffic.
+- Excessive disk I/O.
+- Resource-intensive applications.
+
+**Important:** Docker's displayed resource metrics are not identical to application-level performance measurements. Interpret them together with host and application monitoring.
+
+#### Inspecting Container Changes
+
+The `docker diff` command displays filesystem changes made inside a container compared with its image.
+
+Syntax:
+
+```bash
+docker diff CONTAINER
+```
+
+Example:
+
+```bash
+docker diff web-server
+```
+
+The output uses the following markers:
+
+| Marker | Meaning |
+|---|---|
+| `A` | A file or directory was added. |
+| `C` | A file or directory was changed. |
+| `D` | A file or directory was deleted. |
+
+For example:
+
+```text
+A /tmp/example.txt
+C /etc
+D /etc/old-config.conf
+```
+
+This is useful when investigating unexpected filesystem changes.
+
+The command primarily reports changes in the container's writable layer. It does not provide a complete audit of all runtime activity or changes made through mounted volumes.
+
 ### Starting, Stopping, and Restarting Containers
+
+Docker provides commands to control the execution state of containers.
+
+These commands are essential for application maintenance, troubleshooting, and deployment operations.
+
+#### Starting a Container
+
+Use `docker start` to start an existing stopped container.
+
+Syntax:
+
+```bash
+docker start CONTAINER
+```
+
+Example:
+
+```bash
+docker start web-server
+```
+
+Start multiple containers:
+
+```bash
+docker start web-server database
+```
+
+Start a container and attach the terminal to its standard input and output:
+
+```bash
+docker start -ai my-container
+```
+
+The `-a` option attaches output, while `-i` keeps standard input open.
+
+Starting a container does not create a new container. It reuses the existing container and its writable layer.
+
+#### Stopping a Container
+
+Use `docker stop` to gracefully stop a running container.
+
+Syntax:
+
+```bash
+docker stop [OPTIONS] CONTAINER
+```
+
+Example:
+
+```bash
+docker stop web-server
+```
+
+Docker normally sends `SIGTERM` to the container's main process.
+
+If the process does not stop within the configured timeout, Docker sends `SIGKILL`.
+
+Specify a custom timeout:
+
+```bash
+docker stop --time 30 web-server
+```
+
+This allows up to 30 seconds for graceful termination before Docker forcefully terminates the process.
+
+Stop multiple containers:
+
+```bash
+docker stop web-server database cache
+```
+
+You can also stop all running containers:
+
+```bash
+docker stop $(docker ps -q)
+```
+
+If there are no running containers, the command substitution may produce an empty argument list. For scripts, handle this case explicitly.
+
+For example:
+
+```bash
+containers=$(docker ps -q)
+
+if [ -n "$containers" ]; then
+    docker stop $containers
+fi
+```
+
+This simple example assumes the container IDs returned by Docker and should be handled carefully in more complex scripts.
+
+#### Understanding Graceful Shutdown
+
+Graceful shutdown allows an application to finish ongoing work before terminating.
+
+When Docker stops a container, it sends a termination signal to its main process.
+
+Applications should use this opportunity to:
+
+- Stop accepting new requests.
+- Complete or safely cancel ongoing operations.
+- Close database connections.
+- Flush buffered data.
+- Release resources.
+- Save required state.
+- Terminate child processes.
+
+For example, a web application should stop accepting new requests and allow active requests to finish when possible.
+
+The application must handle the termination signal correctly.
+
+If the application ignores the signal or takes longer than the configured timeout, Docker eventually sends `SIGKILL`.
+
+`SIGKILL` cannot be caught or handled by the application.
+
+#### Killing a Container
+
+The `docker kill` command sends a signal to the main process of a container.
+
+Syntax:
+
+```bash
+docker kill CONTAINER
+```
+
+Example:
+
+```bash
+docker kill web-server
+```
+
+By default, Docker sends `SIGKILL`.
+
+You can specify another signal:
+
+```bash
+docker kill --signal SIGTERM web-server
+```
+
+Another example:
+
+```bash
+docker kill --signal SIGHUP web-server
+```
+
+Unlike `docker stop`, `docker kill` does not provide the same graceful timeout-and-escalation sequence.
+
+Use it when immediate termination is necessary or when a process is not responding to normal shutdown.
+
+#### Restarting a Container
+
+Use `docker restart` to stop and start an existing container.
+
+Syntax:
+
+```bash
+docker restart CONTAINER
+```
+
+Example:
+
+```bash
+docker restart web-server
+```
+
+Restart multiple containers:
+
+```bash
+docker restart web-server database
+```
+
+Specify a timeout:
+
+```bash
+docker restart --time 20 web-server
+```
+
+Docker attempts to stop the container gracefully before starting it again.
+
+Restarting a container does not create a new container. Its writable layer and configuration are preserved.
+
+However, restarting a container does not necessarily fix the underlying cause of an application failure.
+
+Investigate logs and application health before using repeated restarts as a troubleshooting strategy.
+
+#### Pausing and Unpausing Containers
+
+Docker can temporarily freeze processes inside a container.
+
+Pause a container:
+
+```bash
+docker pause web-server
+```
+
+Resume it:
+
+```bash
+docker unpause web-server
+```
+
+Pause multiple containers:
+
+```bash
+docker pause web-server database
+```
+
+Check the container state:
+
+```bash
+docker inspect --format '{{.State.Status}}' web-server
+```
+
+A paused container remains present, but its processes are suspended.
+
+This can be useful for temporary inspection or administrative operations.
+
+However, pausing a container is not the same as stopping it. The container's processes do not perform a graceful shutdown.
+
+#### Understanding Container Exit Codes
+
+When a container stops, Docker records the exit status of its main process.
+
+Check the exit code:
+
+```bash
+docker inspect --format '{{.State.ExitCode}}' web-server
+```
+
+Common exit codes include:
+
+| Exit Code | Meaning |
+|---|---|
+| `0` | The process completed successfully. |
+| `1` | A general application error. |
+| `2` | Commonly indicates incorrect usage or invalid arguments, depending on the application. |
+| `126` | A command was found but could not be executed. |
+| `127` | A command was not found. |
+| `137` | Commonly associated with termination by `SIGKILL`. |
+| `143` | Commonly associated with termination by `SIGTERM`. |
+
+These values provide useful clues, but they do not always reveal the exact reason for a failure.
+
+For example, exit code `137` can result from an OOM kill or another source of `SIGKILL`.
+
+Inspect additional state information:
+
+```bash
+docker inspect --format '{{json .State}}' web-server
+```
+
+Look for:
+
+- `ExitCode`
+- `Error`
+- `OOMKilled`
+- `StartedAt`
+- `FinishedAt`
 
 ### Executing Commands Inside Containers
 
+Docker allows administrators to execute commands inside running containers without creating a new container.
+
+This is useful for debugging, inspecting configuration, testing connectivity, and performing administrative operations.
+
+The primary command for this purpose is `docker exec`.
+
+#### Understanding docker exec
+
+The `docker exec` command executes a new process inside an existing running container.
+
+Syntax:
+
+```bash
+docker exec [OPTIONS] CONTAINER COMMAND [ARG...]
+```
+
+Example:
+
+```bash
+docker exec web-server ls /
+```
+
+This command executes `ls /` inside the `web-server` container.
+
+You can execute commands without opening an interactive shell:
+
+```bash
+docker exec web-server hostname
+docker exec web-server whoami
+docker exec web-server pwd
+```
+
+The container must be running when `docker exec` is used.
+
+It does not work with stopped containers.
+
+#### Opening an Interactive Shell
+
+One of the most common uses of `docker exec` is opening a shell inside a running container.
+
+Example:
+
+```bash
+docker exec -it web-server bash
+```
+
+If Bash is not installed, use `sh`:
+
+```bash
+docker exec -it web-server sh
+```
+
+The `-i` option keeps standard input open.
+
+The `-t` option allocates a pseudo-terminal.
+
+Inside the container, you can execute commands such as:
+
+```bash
+whoami
+hostname
+pwd
+ls -la
+cat /etc/os-release
+```
+
+Exit the shell:
+
+```bash
+exit
+```
+
+Exiting the interactive shell does not normally stop the container because the shell started by `docker exec` is a separate process from the container's main process.
+
+#### Executing Commands as a Different User
+
+Docker allows you to specify which user should execute a command.
+
+Use `--user` or `-u`:
+
+```bash
+docker exec -u root web-server whoami
+```
+
+Execute a command using a specific UID:
+
+```bash
+docker exec -u 1000 web-server id
+```
+
+Specify both UID and GID:
+
+```bash
+docker exec -u 1000:1000 web-server id
+```
+
+This is useful when:
+
+- Inspecting files with different permissions.
+- Troubleshooting permission problems.
+- Running administrative commands.
+- Testing application access restrictions.
+
+Use elevated privileges only when necessary.
+
+#### Setting Environment Variables for Executed Commands
+
+You can define environment variables for a process started with `docker exec`.
+
+Example:
+
+```bash
+docker exec \
+    -e APP_ENV=debug \
+    web-server \
+    printenv APP_ENV
+```
+
+The variable is available to the process started by this `docker exec` command.
+
+It does not permanently modify the container's original environment configuration.
+
+#### Setting a Working Directory
+
+Use `--workdir` or `-w` to specify the working directory for the executed command.
+
+Example:
+
+```bash
+docker exec -w /var/log web-server pwd
+```
+
+Another example:
+
+```bash
+docker exec -w /tmp web-server ls -la
+```
+
+This is useful when working with applications that store files in specific directories.
+
+#### Running Background Commands
+
+You can execute a command without attaching to its output.
+
+For example:
+
+```bash
+docker exec -d web-server touch /tmp/test-file
+```
+
+The `-d` option runs the command in detached mode.
+
+Verify the file:
+
+```bash
+docker exec web-server ls -l /tmp/test-file
+```
+
+This can be useful for short administrative tasks.
+
+However, avoid using `docker exec` as a replacement for a proper service-management or application orchestration mechanism.
+
+#### Inspecting Processes Inside a Container
+
+Execute process-listing commands:
+
+```bash
+docker exec web-server ps aux
+```
+
+Display process IDs:
+
+```bash
+docker exec web-server ps -ef
+```
+
+Inspect PID 1:
+
+```bash
+docker exec web-server sh -c 'cat /proc/1/cmdline'
+```
+
+The availability of commands such as `ps`, `bash`, and `top` depends on the image.
+
+Minimal images may not include common troubleshooting utilities.
+
+For example, Alpine-based images commonly use BusyBox utilities and may not include Bash.
+
+#### Understanding docker exec vs. docker attach
+
+Both commands allow interaction with a running container, but they work differently.
+
+| Command | Description |
+|---|---|
+| `docker exec` | Starts a new process inside a running container. |
+| `docker attach` | Attaches to the existing main process's standard input and output streams. |
+
+Example using `exec`:
+
+```bash
+docker exec -it web-server sh
+```
+
+This starts a new shell process.
+
+Example using `attach`:
+
+```bash
+docker attach web-server
+```
+
+This connects to the container's main process streams.
+
+**Important:** Detaching from an attached container without stopping it can be done using the default key sequence `Ctrl+P`, followed by `Ctrl+Q`, when supported by the client configuration.
+
+Pressing `Ctrl+C` may send an interrupt signal to the attached process and can stop the container if that process is its main process.
+
+For most administrative tasks, `docker exec -it` is safer and more convenient.
+
 ### Viewing Container Logs
 
+Container logs provide information about application activity, errors, warnings, and runtime behavior.
+
+Docker captures the standard output and standard error streams of the container's main process through its configured logging mechanism.
+
+The primary command for viewing these logs is `docker logs`.
+
+#### Understanding Container Logging
+
+Linux processes commonly use three standard streams:
+
+| Stream | Description |
+|---|---|
+| `stdin` | Standard input, usually file descriptor `0`. |
+| `stdout` | Standard output, usually file descriptor `1`. |
+| `stderr` | Standard error, usually file descriptor `2`. |
+
+Docker's logging system can collect the output written to standard output and standard error.
+
+Applications should generally write operational logs to these streams when running inside containers.
+
+For example, an application can write normal messages to standard output and errors to standard error.
+
+Docker can then collect these messages through its logging driver.
+
+**Important:** Docker does not automatically capture every application log file. If an application writes logs only to an internal file, those messages may not appear in `docker logs`.
+
+#### Displaying Container Logs
+
+Use `docker logs` to display a container's logs.
+
+Syntax:
+
+```bash
+docker logs CONTAINER
+```
+
+Example:
+
+```bash
+docker logs web-server
+```
+
+Display logs from another container:
+
+```bash
+docker logs database
+```
+
+You can inspect logs from running or stopped containers, as long as the relevant log data remains available through the logging system.
+
+#### Following Logs in Real Time
+
+Use `-f` or `--follow` to continuously display new log messages.
+
+Example:
+
+```bash
+docker logs -f web-server
+```
+
+This is similar to using:
+
+```bash
+tail -f
+```
+
+Press `Ctrl+C` to stop following the logs.
+
+Following logs is useful when:
+
+- Starting a new application.
+- Troubleshooting startup failures.
+- Monitoring incoming requests.
+- Investigating application errors.
+- Testing configuration changes.
+
+Stopping the log-following command does not normally stop the container.
+
+#### Displaying Recent Log Entries
+
+Use `--tail` to display only the most recent log lines.
+
+Example:
+
+```bash
+docker logs --tail 50 web-server
+```
+
+This displays the last 50 log entries.
+
+Display the last 100 lines:
+
+```bash
+docker logs --tail 100 web-server
+```
+
+Display all available log entries:
+
+```bash
+docker logs --tail all web-server
+```
+
+This is useful when containers generate large amounts of log output.
+
+#### Displaying Logs with Timestamps
+
+Use `-t` or `--timestamps` to include timestamps.
+
+Example:
+
+```bash
+docker logs -t web-server
+```
+
+Follow logs with timestamps:
+
+```bash
+docker logs -f -t web-server
+```
+
+Timestamps are useful for correlating application events with:
+
+- System logs.
+- Network events.
+- Database activity.
+- Monitoring alerts.
+- Other container logs.
+
+#### Filtering Logs by Time
+
+Docker supports time-based log filtering.
+
+Display logs generated since a specific duration:
+
+```bash
+docker logs --since 30m web-server
+```
+
+Display logs from the last hour:
+
+```bash
+docker logs --since 1h web-server
+```
+
+Display logs since a specific timestamp:
+
+```bash
+docker logs --since "2026-12-01T10:00:00" web-server
+```
+
+Display logs before a specific timestamp:
+
+```bash
+docker logs --until "2026-12-01T12:00:00" web-server
+```
+
+Combine time filtering with a line limit:
+
+```bash
+docker logs --since 1h --tail 100 web-server
+```
+
+The time values are interpreted according to Docker's supported timestamp and duration formats.
+
+#### Searching Container Logs
+
+You can combine Docker logs with standard Linux text-processing commands.
+
+Search for errors:
+
+```bash
+docker logs web-server 2>&1 | grep -i error
+```
+
+Search for warnings:
+
+```bash
+docker logs web-server 2>&1 | grep -i warning
+```
+
+Count error messages:
+
+```bash
+docker logs web-server 2>&1 | grep -ic error
+```
+
+Display the last 20 lines containing errors:
+
+```bash
+docker logs web-server 2>&1 | grep -i error | tail -n 20
+```
+
+Search for a specific IP address:
+
+```bash
+docker logs web-server 2>&1 | grep "192.0.2.10"
+```
+
+The `2>&1` redirection combines standard error and standard output for the pipeline.
+
+#### Understanding Docker Logging Drivers
+
+Docker uses logging drivers to collect and manage container logs.
+
+Common logging drivers include:
+
+| Driver | Description |
+|---|---|
+| `json-file` | Stores container logs as JSON files. |
+| `local` | Stores logs using Docker's optimized local format. |
+| `journald` | Sends logs to systemd journal. |
+| `syslog` | Sends logs to a syslog server. |
+| `fluentd` | Sends logs to Fluentd. |
+| `gelf` | Sends logs using the Graylog Extended Log Format. |
+| `awslogs` | Sends logs to Amazon CloudWatch Logs. |
+| `splunk` | Sends logs to Splunk. |
+| `none` | Disables Docker logging for the container. |
+
+Check the default logging driver:
+
+```bash
+docker info --format '{{.LoggingDriver}}'
+```
+
+Inspect a container's logging configuration:
+
+```bash
+docker inspect --format '{{json .HostConfig.LogConfig}}' web-server
+```
+
+You can configure the default logging driver in Docker's daemon configuration.
+
+A common configuration file is:
+
+```text
+/etc/docker/daemon.json
+```
+
+Example:
+
+```json
+{
+  "log-driver": "local"
+}
+```
+
+After changing daemon-level configuration, Docker may need to be restarted.
+
+**Important:** Changing the default logging driver generally affects newly created containers. Existing containers retain their own logging configuration.
+
+#### Configuring Log Rotation
+
+Container logs can consume large amounts of disk space.
+
+The `json-file` and `local` logging drivers support log rotation configuration.
+
+Example Docker daemon configuration:
+
+```json
+{
+  "log-driver": "local",
+  "log-opts": {
+    "max-size": "10m",
+    "max-file": "3"
+  }
+}
+```
+
+This configures the local logging driver to rotate log files based on the configured size and file count.
+
+Another example using `json-file`:
+
+```json
+{
+  "log-driver": "json-file",
+  "log-opts": {
+    "max-size": "10m",
+    "max-file": "5"
+  }
+}
+```
+
+The logging options are strings in the daemon configuration.
+
+You can also configure logging options for an individual container:
+
+```bash
+docker run -d \
+    --name web-server \
+    --log-driver local \
+    --log-opt max-size=10m \
+    --log-opt max-file=3 \
+    nginx
+```
+
+**Important:** Logging configuration should be planned before deploying containers in production. Uncontrolled logs can consume significant disk space and affect host availability.
+
+#### Understanding Limitations of docker logs
+
+The `docker logs` command depends on the container's logging configuration and logging driver.
+
+Some remote logging configurations may not provide the same local log retrieval behavior as the default local drivers.
+
+Also, applications that write logs only to files inside their containers may not appear in Docker's log output.
+
+For reliable logging:
+
+- Prefer application logs written to standard output and standard error.
+- Configure appropriate logging drivers.
+- Implement log rotation or centralized log collection.
+- Include timestamps and useful context.
+- Avoid logging passwords, tokens, and sensitive personal information.
+
 ### Removing Containers
+
+Docker containers can be removed when they are no longer needed.
+
+Removing unnecessary containers helps maintain an organized environment and frees storage resources.
+
+However, container removal can permanently delete data stored in the container's writable layer.
+
+#### Removing a Stopped Container
+
+Use `docker rm` to remove a stopped container.
+
+Syntax:
+
+```bash
+docker rm CONTAINER
+```
+
+Example:
+
+```bash
+docker rm web-server
+```
+
+Remove multiple containers:
+
+```bash
+docker rm web-server database cache
+```
+
+List containers before removing them:
+
+```bash
+docker ps -a
+```
+
+Docker normally refuses to remove a running container.
+
+Stop it first:
+
+```bash
+docker stop web-server
+docker rm web-server
+```
+
+You can also use:
+
+```bash
+docker container rm web-server
+```
+
+This is the longer form of the same command.
+
+#### Removing a Running Container
+
+Docker provides the `-f` or `--force` option to forcefully remove a running container.
+
+Example:
+
+```bash
+docker rm -f web-server
+```
+
+Docker stops the container and removes it.
+
+This operation can interrupt application activity and may cause unfinished operations to fail.
+
+Prefer graceful shutdown and normal removal when possible.
+
+#### Removing Containers Automatically
+
+Use the `--rm` option when creating a container to automatically remove it after its main process exits.
+
+Example:
+
+```bash
+docker run --rm ubuntu:24.04 echo "Temporary Container"
+```
+
+The container is created, executes the command, and is automatically removed after the process finishes.
+
+This is useful for:
+
+- Temporary testing.
+- One-time commands.
+- Build utilities.
+- Short-lived diagnostic tasks.
+- Simple automation jobs.
+
+**Important:** The `--rm` option removes the container after it exits. Do not use it when you need to preserve the container for later inspection or when you expect to restart it.
+
+#### Removing All Stopped Containers
+
+Use:
+
+```bash
+docker container prune
+```
+
+Docker asks for confirmation before removing all stopped containers.
+
+Skip confirmation:
+
+```bash
+docker container prune -f
+```
+
+You can also remove stopped containers that meet a filter condition.
+
+For example, remove stopped containers created more than 24 hours ago:
+
+```bash
+docker container prune --filter "until=24h"
+```
+
+This is useful for routine cleanup on development systems.
+
+#### Removing All Containers
+
+To remove every container, including running containers, first stop them:
+
+```bash
+docker stop $(docker ps -q)
+```
+
+Then remove all containers:
+
+```bash
+docker rm $(docker ps -aq)
+```
+
+A safer script should handle empty container lists:
+
+```bash
+containers=$(docker ps -aq)
+
+if [ -n "$containers" ]; then
+    docker rm -f $containers
+else
+    echo "No containers found."
+fi
+```
+
+**Warning:** These commands can remove important application containers. Never run them blindly on production hosts.
+
+#### Removing Containers with Volumes
+
+Docker containers can use anonymous volumes and named volumes.
+
+By default, removing a container does not remove its associated named volumes.
+
+To remove anonymous volumes associated with a container, use:
+
+```bash
+docker rm -v web-server
+```
+
+The `-v` option removes anonymous volumes associated with the container.
+
+It does not automatically remove named volumes.
+
+To remove a named volume explicitly:
+
+```bash
+docker volume rm web-data
+```
+
+Before removing a volume, inspect its contents and verify that the data is no longer needed.
+
+**Important:** Volumes may contain databases, application files, backups, and other persistent data. Removing a volume can permanently destroy that data.
+
+#### Understanding Container Removal and Data Persistence
+
+It is important to distinguish between the container writable layer and persistent storage.
+
+| Storage Type | Behavior After Container Removal |
+|---|---|
+| Container writable layer | Removed with the container. |
+| Named volume | Normally remains available. |
+| Bind mount | Host files remain unless separately deleted. |
+| Anonymous volume | Usually remains unless explicitly removed or managed by another cleanup operation. |
+
+For example, create a named volume:
+
+```bash
+docker volume create app-data
+```
+
+Create a container using that volume:
+
+```bash
+docker run -d \
+    --name app \
+    -v app-data:/data \
+    nginx
+```
+
+Remove the container:
+
+```bash
+docker rm -f app
+```
+
+The named volume still exists:
+
+```bash
+docker volume ls
+```
+
+The volume can be reused by another container.
+
+This separation is important when managing stateful applications such as databases.
+
+#### Understanding Container Cleanup Commands
+
+Docker provides several cleanup commands.
+
+| Command | Description |
+|---|---|
+| `docker container prune` | Removes all stopped containers. |
+| `docker rm CONTAINER` | Removes a specific stopped container. |
+| `docker rm -f CONTAINER` | Forcefully removes a container. |
+| `docker rm -v CONTAINER` | Also removes associated anonymous volumes. |
+| `docker system prune` | Removes several categories of unused Docker resources. |
+| `docker system df` | Displays Docker disk usage. |
+
+Before cleaning up Docker resources, inspect the current environment:
+
+```bash
+docker ps -a
+docker image ls
+docker volume ls
+docker network ls
+docker system df
+```
+
+This helps prevent accidental deletion of important resources.
+
+#### Best Practices for Container Management
+
+Follow these practices when managing Docker containers:
+
+1. Give containers meaningful names.
+2. Use explicit image versions for predictable deployments.
+3. Use restart policies for services that require automatic recovery.
+4. Configure resource limits where appropriate.
+5. Monitor container status and resource consumption.
+6. Use `docker inspect` when troubleshooting configuration issues.
+7. Review container logs regularly.
+8. Prefer graceful shutdown over forced termination.
+9. Use non-root users whenever possible.
+10. Store persistent data in volumes or bind mounts.
+11. Avoid storing important data only in the container writable layer.
+12. Use `--rm` for temporary containers when appropriate.
+13. Remove unused containers after reviewing their purpose.
+14. Protect access to the Docker daemon.
+15. Avoid broad cleanup commands on production systems without reviewing their impact.
+
+#### Common Docker Container Commands
+
+| Command | Description |
+|---|---|
+| `docker run IMAGE` | Create and start a container. |
+| `docker create IMAGE` | Create a container without starting it. |
+| `docker start CONTAINER` | Start a stopped container. |
+| `docker stop CONTAINER` | Gracefully stop a container. |
+| `docker restart CONTAINER` | Restart a container. |
+| `docker kill CONTAINER` | Send a signal to the main process. |
+| `docker pause CONTAINER` | Pause container processes. |
+| `docker unpause CONTAINER` | Resume paused processes. |
+| `docker ps` | List running containers. |
+| `docker ps -a` | List all containers. |
+| `docker inspect CONTAINER` | Display container metadata. |
+| `docker top CONTAINER` | Display container processes. |
+| `docker stats` | Monitor resource usage. |
+| `docker diff CONTAINER` | Display filesystem changes. |
+| `docker exec CONTAINER COMMAND` | Execute a command inside a running container. |
+| `docker logs CONTAINER` | Display container logs. |
+| `docker attach CONTAINER` | Attach to a container's main process streams. |
+| `docker rm CONTAINER` | Remove a stopped container. |
+| `docker rm -f CONTAINER` | Forcefully remove a container. |
+| `docker container prune` | Remove stopped containers. |
+
+#### Summary
+
+Docker Containers are isolated runtime environments created from Docker Images. Their lifecycle is controlled by the main process running inside them, and Docker provides commands for creating, starting, stopping, restarting, inspecting, and removing containers.
+
+The `docker run` command is used to create and start containers, while `docker create` and `docker start` separate these operations. Commands such as `docker ps`, `docker inspect`, and `docker stats` provide valuable information about container state, configuration, and resource consumption.
+
+The `docker exec` command allows administrators to execute additional processes inside running containers, while `docker logs` provides access to application output captured by Docker's logging system.
+
+Finally, proper container cleanup and persistent storage management help maintain reliable Docker environments without accidentally losing important application data.
+
+**Additional Resources:**
+
+- Docker Containers Documentation: https://docs.docker.com/get-started/docker-concepts/running-containers/
+- Docker CLI Reference: https://docs.docker.com/reference/cli/docker/container/
+- Docker Run Reference: https://docs.docker.com/reference/cli/docker/container/run/
+- Docker Exec Reference: https://docs.docker.com/reference/cli/docker/container/exec/
+- Docker Logs Reference: https://docs.docker.com/reference/cli/docker/container/logs/
+- Docker Logging Documentation: https://docs.docker.com/engine/logging/
 
 ---
 
