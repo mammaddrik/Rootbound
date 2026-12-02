@@ -30,7 +30,7 @@ The goal is to develop a solid understanding of Linux through structured study a
 | [Day 12](./Day-12/) | **Networking**<br>&nbsp;&nbsp;TCP/IP Stack<br>&nbsp;&nbsp;Subnetting<br>&nbsp;&nbsp;Ethernet and ARP / RARP<br>&nbsp;&nbsp;DHCP<br>&nbsp;&nbsp;IP Routing<br>&nbsp;&nbsp;DNS Resolution<br>&nbsp;&nbsp;Netfilter<br>&nbsp;&nbsp;SSH<br>&nbsp;&nbsp;File Transfer | Under Review |
 | [Day 13](./Day-13/) | **Shell Programming**<br>&nbsp;&nbsp;Literals<br>&nbsp;&nbsp;Variables<br>&nbsp;&nbsp;Loops<br>&nbsp;&nbsp;Conditionals<br>&nbsp;&nbsp;Debugging | Under Review |
 | [Day 14](./Day-14/) | **Troubleshooting**<br>&nbsp;&nbsp;ICMP<br>&nbsp;&nbsp;ping<br>&nbsp;&nbsp;traceroute<br>&nbsp;&nbsp;netstat<br>&nbsp;&nbsp;Packet Analysis | Under Review |
-| [Day 15](./Day-15/) | **Containerization**<br>&nbsp;&nbsp;Docker<br>&nbsp;&nbsp;Container Runtime<br>&nbsp;&nbsp;ulimits<br>&nbsp;&nbsp;cgroups | Planned |
+| [Day 15](./Day-15/) | **Containerization**<br>&nbsp;&nbsp;Docker<br>&nbsp;&nbsp;Container Runtime<br>&nbsp;&nbsp;ulimits<br>&nbsp;&nbsp;cgroups | Under Review |
 
 ---
 
