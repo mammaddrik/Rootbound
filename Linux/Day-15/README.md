@@ -551,9 +551,50 @@
       - [Summary](#summary-7)
   - [Container Security and Best Practices](#container-security-and-best-practices)
     - [Understanding Container Security Risks](#understanding-container-security-risks)
+      - [Understanding the Container Security Model](#understanding-the-container-security-model)
+      - [Understanding Container Escape](#understanding-container-escape)
+      - [Understanding Privileged Container Risks](#understanding-privileged-container-risks)
+      - [Understanding Excessive Container Permissions](#understanding-excessive-container-permissions)
+      - [Understanding Insecure Container Images](#understanding-insecure-container-images)
+      - [Understanding Sensitive Data Exposure](#understanding-sensitive-data-exposure)
+      - [Understanding Container Network Security Risks](#understanding-container-network-security-risks)
+      - [Understanding Resource Exhaustion Attacks](#understanding-resource-exhaustion-attacks)
+      - [Understanding Supply Chain Security](#understanding-supply-chain-security)
     - [Managing Container Privileges](#managing-container-privileges)
+      - [Understanding the Principle of Least Privilege](#understanding-the-principle-of-least-privilege-1)
+      - [Running Containers as Non-Root Users](#running-containers-as-non-root-users)
+      - [Understanding Linux Capabilities](#understanding-linux-capabilities-1)
+      - [Dropping Unnecessary Capabilities](#dropping-unnecessary-capabilities)
+      - [Managing Container Privileges with Docker](#managing-container-privileges-with-docker)
+      - [Preventing Privilege Escalation](#preventing-privilege-escalation)
+      - [Restricting Container Filesystem Access](#restricting-container-filesystem-access)
+      - [Understanding User Namespace Remapping](#understanding-user-namespace-remapping)
     - [Securing Docker Images and Containers](#securing-docker-images-and-containers)
+      - [Using Trusted Base Images](#using-trusted-base-images)
+      - [Minimizing Container Images](#minimizing-container-images)
+      - [Understanding Multi-Stage Builds](#understanding-multi-stage-builds-1)
+      - [Using .dockerignore](#using-dockerignore)
+      - [Avoiding Secrets in Docker Images](#avoiding-secrets-in-docker-images)
+      - [Managing Docker Secrets](#managing-docker-secrets)
+      - [Scanning Container Images for Vulnerabilities](#scanning-container-images-for-vulnerabilities)
+      - [Verifying Image Integrity](#verifying-image-integrity)
+      - [Using Read-Only Container Filesystems](#using-read-only-container-filesystems)
+      - [Applying Seccomp Security Profiles](#applying-seccomp-security-profiles)
+      - [Applying AppArmor and SELinux](#applying-apparmor-and-selinux)
+      - [Securing Container Networks](#securing-container-networks)
+      - [Protecting Docker Daemon Access](#protecting-docker-daemon-access)
+      - [Monitoring Container Security](#monitoring-container-security)
     - [Applying Containerization Best Practices](#applying-containerization-best-practices)
+      - [Following a Defense-in-Depth Strategy](#following-a-defense-in-depth-strategy)
+      - [Keeping Images and Dependencies Updated](#keeping-images-and-dependencies-updated)
+      - [Using Minimal and Reproducible Images](#using-minimal-and-reproducible-images)
+      - [Applying Resource Restrictions](#applying-resource-restrictions)
+      - [Managing Persistent Data Securely](#managing-persistent-data-securely)
+      - [Managing Secrets Securely](#managing-secrets-securely)
+      - [Securing Container Build Pipelines](#securing-container-build-pipelines)
+      - [Applying a Container Security Checklist](#applying-a-container-security-checklist)
+      - [Understanding Common Container Security Mistakes](#understanding-common-container-security-mistakes)
+      - [Summary](#summary-8)
   - [Practical Exercises](#practical-exercises)
 
 ---
@@ -19635,15 +19676,1405 @@ Understanding Docker Compose is essential for managing development environments,
 
 ---
 
+
 ## Container Security and Best Practices
+
+Container security is the practice of protecting containerized applications, images, runtimes, infrastructure, and their underlying host systems from security threats.
+
+Although containers provide isolation between applications, they share the host operating system kernel. This means that a security weakness in the container runtime, kernel, configuration, or application can potentially affect other containers or the host system.
+
+Securing containerized environments requires multiple layers of protection, including:
+
+- Secure container images.
+- Least-privilege execution.
+- Linux namespaces and control groups.
+- Linux capabilities.
+- Seccomp and security profiles.
+- Network isolation.
+- Resource restrictions.
+- Secret management.
+- Image vulnerability scanning.
+- Runtime monitoring.
+- Regular updates and maintenance.
+
+Container security should be considered throughout the entire container lifecycle, from building images to deploying, running, monitoring, and removing containers.
 
 ### Understanding Container Security Risks
 
+#### Understanding the Container Security Model
+
+Containers provide process isolation using Linux kernel features such as namespaces and control groups.
+
+However, containers are not completely independent operating systems.
+
+Unlike virtual machines, containers share the host kernel.
+
+This creates a security model in which multiple components must work together to maintain isolation.
+
+The main components of container security include:
+
+| Component | Security Responsibility |
+|---|---|
+| Host Operating System | Protects the underlying kernel and system resources. |
+| Container Runtime | Creates and manages isolated containers. |
+| Namespaces | Isolate processes, networks, mounts, and other resources. |
+| Control Groups | Control and account for resource consumption. |
+| Linux Capabilities | Divide root privileges into smaller permissions. |
+| Seccomp | Restricts available system calls. |
+| AppArmor and SELinux | Apply mandatory access control policies. |
+| Container Images | Provide the application filesystem and dependencies. |
+| Network Configuration | Controls communication between containers and external systems. |
+
+A weakness in any of these components can introduce security risks.
+
+#### Understanding Container Escape
+
+Container escape occurs when a process inside a container gains access to resources outside its intended isolation boundary.
+
+In severe cases, an attacker may gain access to the host operating system.
+
+Possible causes include:
+
+- Vulnerabilities in the Linux kernel.
+- Container runtime vulnerabilities.
+- Insecure privileged containers.
+- Excessive Linux capabilities.
+- Dangerous host filesystem mounts.
+- Misconfigured namespaces.
+- Exposed runtime sockets.
+- Incorrect security policies.
+
+For example, mounting the Docker socket inside a container can provide access to Docker Engine operations.
+
+Consider this configuration:
+
+```bash
+docker run -d \
+    -v /var/run/docker.sock:/var/run/docker.sock \
+    nginx
+```
+
+The container now has access to the Docker daemon's Unix socket.
+
+If an attacker gains control of a process that can communicate with this socket, they may be able to create containers with extensive host access.
+
+**Important:** Access to the Docker daemon socket is highly privileged. It should not be exposed to untrusted containers.
+
+#### Understanding Privileged Container Risks
+
+Docker supports privileged containers through the `--privileged` option.
+
+Example:
+
+```bash
+docker run --privileged ubuntu
+```
+
+A privileged container receives significantly expanded access to host resources and Linux capabilities.
+
+Depending on the environment and configuration, it may gain access to devices, kernel interfaces, and operations normally restricted in ordinary containers.
+
+Privileged containers weaken the isolation boundary between the container and the host.
+
+Potential risks include:
+
+- Access to sensitive host devices.
+- Increased kernel attack surface.
+- Ability to perform dangerous system operations.
+- Potential modification of host resources.
+- Greater impact if the container is compromised.
+
+Avoid privileged containers unless a specific, justified requirement exists.
+
+Prefer granting only the capabilities and device access required by the application.
+
+#### Understanding Excessive Container Permissions
+
+Containers may run processes as the root user by default.
+
+For example:
+
+```bash
+docker run ubuntu id
+```
+
+The output may show:
+
+```text
+uid=0(root) gid=0(root) groups=0(root)
+```
+
+Running as root inside a container does not automatically mean that the process has unrestricted root access to the host.
+
+However, container root can still access resources available inside the container and may become dangerous when combined with:
+
+- Excessive capabilities.
+- Writable host mounts.
+- Privileged mode.
+- Runtime socket access.
+- Kernel vulnerabilities.
+- Weak security profiles.
+
+A compromised root process can have a much greater impact than a process running with restricted permissions.
+
+Use a non-root user whenever possible.
+
+#### Understanding Insecure Container Images
+
+Container images may contain outdated packages, vulnerable libraries, unnecessary utilities, or malicious components.
+
+Common image-related security problems include:
+
+1. Using outdated base images.
+2. Installing unnecessary packages.
+3. Using untrusted image registries.
+4. Running applications as root.
+5. Including credentials in image layers.
+6. Using mutable image tags without verification.
+7. Failing to scan images for vulnerabilities.
+8. Including development tools in production images.
+
+For example:
+
+```dockerfile
+FROM ubuntu:latest
+
+RUN apt update && apt install -y \
+    curl \
+    wget \
+    net-tools \
+    vim \
+    git
+
+COPY . /app
+
+CMD ["./app"]
+```
+
+This image may contain more software than the application actually needs.
+
+Every additional package can increase the image's attack surface.
+
+Prefer minimal, maintained base images and install only necessary dependencies.
+
+#### Understanding Sensitive Data Exposure
+
+Containerized applications frequently require credentials and other sensitive information.
+
+Examples include:
+
+- Database passwords.
+- API keys.
+- Access tokens.
+- SSH private keys.
+- TLS private keys.
+- Cloud provider credentials.
+- Encryption keys.
+
+Placing these values directly inside a Dockerfile is dangerous.
+
+For example:
+
+```dockerfile
+FROM alpine
+
+ENV DATABASE_PASSWORD=mysecretpassword
+```
+
+This is insecure because the value may remain visible through image configuration, image history, or other inspection mechanisms.
+
+Similarly, copying a secret into an image and deleting it in a later build step does not reliably remove it from previous image layers.
+
+Use appropriate secret-management mechanisms instead.
+
+#### Understanding Container Network Security Risks
+
+Containers frequently communicate with other containers, host services, and external systems.
+
+Poor network configuration can expose internal services to unauthorized access.
+
+Common risks include:
+
+- Publishing unnecessary container ports.
+- Exposing database services publicly.
+- Allowing unrestricted container-to-container communication.
+- Using insecure application protocols.
+- Exposing administrative interfaces.
+- Connecting sensitive services to unnecessary networks.
+- Running containers with access to host networking.
+
+For example:
+
+```bash
+docker run -d \
+    -p 5432:5432 \
+    postgres
+```
+
+This publishes PostgreSQL's port on the host's network interfaces by default.
+
+If external access is not required, avoid publishing the database port.
+
+A safer local-only example is:
+
+```bash
+docker run -d \
+    -p 127.0.0.1:5432:5432 \
+    postgres
+```
+
+For internal application communication, use a dedicated Docker network without publishing the database port.
+
+#### Understanding Resource Exhaustion Attacks
+
+A compromised or malfunctioning container can consume excessive host resources.
+
+This can affect other containers and potentially make the host system unavailable.
+
+Common resource exhaustion scenarios include:
+
+- Excessive CPU consumption.
+- Memory exhaustion.
+- Creating too many processes.
+- Opening excessive file descriptors.
+- Generating excessive network traffic.
+- Consuming large amounts of disk space.
+- Producing uncontrolled application logs.
+
+For example, a container without suitable resource restrictions may consume a large portion of the host's available memory.
+
+Use resource limits and monitor container activity.
+
+#### Understanding Supply Chain Security
+
+Container images are often built using third-party base images and external dependencies.
+
+This introduces supply chain risks.
+
+For example, an application image may depend on:
+
+- A base operating system image.
+- Language runtimes.
+- Third-party libraries.
+- Package repositories.
+- External build tools.
+- Container registry infrastructure.
+
+A compromised dependency or malicious upstream image can introduce vulnerabilities into the final application.
+
+Important supply chain security practices include:
+
+1. Use trusted image publishers.
+2. Verify image digests.
+3. Scan dependencies and images.
+4. Generate and review Software Bills of Materials (SBOMs).
+5. Use image signatures and verification mechanisms.
+6. Pin dependency versions.
+7. Protect build pipelines and registry credentials.
+8. Rebuild images when security updates become available.
+
 ### Managing Container Privileges
+
+#### Understanding the Principle of Least Privilege
+
+The principle of least privilege means that every process, container, and service should receive only the permissions necessary to perform its intended tasks.
+
+This principle reduces the potential impact of compromised applications.
+
+For example, a simple web server usually does not need:
+
+- Access to all host devices.
+- Unrestricted Linux capabilities.
+- Host filesystem access.
+- Docker daemon access.
+- Privileged execution.
+- Root user privileges.
+
+A restricted container should have only the permissions required to run its application.
+
+#### Running Containers as Non-Root Users
+
+One of the simplest security improvements is running application processes as a non-root user.
+
+Docker provides the `--user` option.
+
+Example:
+
+```bash
+docker run --rm \
+    --user 1000:1000 \
+    alpine \
+    id
+```
+
+The output should identify the process as UID 1000 and GID 1000.
+
+You can also configure a non-root user inside a Dockerfile.
+
+Example:
+
+```dockerfile
+FROM alpine
+
+RUN addgroup -S appgroup && \
+    adduser -S appuser -G appgroup
+
+WORKDIR /app
+
+COPY --chown=appuser:appgroup . /app
+
+USER appuser
+
+CMD ["./application"]
+```
+
+The `USER` instruction specifies the user that executes subsequent commands and the container's default runtime process.
+
+Inspect the configured user:
+
+```bash
+docker image inspect \
+    --format '{{.Config.User}}' \
+    myapp:1.0
+```
+
+A non-root user should have appropriate permissions for application files, directories, and required resources.
+
+**Important:** Running as a non-root user does not eliminate all security risks, but it reduces the permissions available to a compromised application.
+
+#### Understanding Linux Capabilities
+
+Linux capabilities divide traditional root privileges into smaller independent permissions.
+
+Instead of granting a process unrestricted root privileges, administrators can grant only the capabilities required by the application.
+
+Some common capabilities include:
+
+| Capability | Description |
+|---|---|
+| `CAP_CHOWN` | Allows changing file ownership. |
+| `CAP_DAC_OVERRIDE` | Bypasses certain file permission checks. |
+| `CAP_NET_ADMIN` | Allows network administration operations. |
+| `CAP_NET_RAW` | Allows using raw and packet sockets. |
+| `CAP_NET_BIND_SERVICE` | Allows binding to privileged network ports. |
+| `CAP_SYS_ADMIN` | Grants a broad collection of system administration privileges. |
+| `CAP_SYS_PTRACE` | Allows process tracing operations. |
+| `CAP_SETUID` | Allows changing process user IDs. |
+| `CAP_SETGID` | Allows changing process group IDs. |
+| `CAP_MKNOD` | Allows creating special files using `mknod`. |
+
+Docker provides options for controlling capabilities.
+
+Display the default capabilities:
+
+```bash
+docker run --rm alpine sh -c \
+    'grep Cap /proc/self/status'
+```
+
+Inspect a container's capability configuration:
+
+```bash
+docker inspect container-name
+```
+
+#### Dropping Unnecessary Capabilities
+
+The `--cap-drop` option removes capabilities from a container.
+
+Example:
+
+```bash
+docker run -d \
+    --cap-drop=ALL \
+    nginx:alpine
+```
+
+This removes all capabilities from the container.
+
+However, some applications require specific capabilities to function correctly.
+
+You can add only the necessary capabilities using `--cap-add`.
+
+Example:
+
+```bash
+docker run -d \
+    --cap-drop=ALL \
+    --cap-add=NET_BIND_SERVICE \
+    nginx:alpine
+```
+
+This grants the container the capability to bind to privileged network ports while dropping the other capabilities.
+
+**Important:** Do not blindly remove or add capabilities without understanding application requirements. Test the resulting configuration before deploying it.
+
+#### Managing Container Privileges with Docker
+
+Docker provides several options for reducing container privileges.
+
+| Option | Purpose |
+|---|---|
+| `--user` | Runs the process using a specified UID and GID. |
+| `--cap-drop` | Removes Linux capabilities. |
+| `--cap-add` | Adds selected Linux capabilities. |
+| `--security-opt` | Configures security-related runtime options. |
+| `--read-only` | Makes the container root filesystem read-only. |
+| `--no-new-privileges` | Prevents processes from gaining additional privileges through mechanisms such as setuid and setgid execution. |
+| `--device` | Exposes a specific host device to the container. |
+| `--privileged` | Grants extensive additional privileges and should generally be avoided. |
+
+Example of a restricted container:
+
+```bash
+docker run -d \
+    --name secure-nginx \
+    --user 101:101 \
+    --cap-drop=ALL \
+    --security-opt=no-new-privileges:true \
+    --read-only \
+    nginx:alpine
+```
+
+This configuration introduces several security restrictions.
+
+However, Nginx may require writable directories, additional capabilities, or configuration changes depending on its image and execution mode.
+
+A read-only root filesystem can also require writable temporary filesystems or explicitly mounted writable directories.
+
+Always test the configuration against the actual application.
+
+#### Preventing Privilege Escalation
+
+Privilege escalation occurs when a process gains permissions beyond those originally assigned to it.
+
+Docker provides the `no-new-privileges` security option.
+
+Example:
+
+```bash
+docker run --rm \
+    --security-opt=no-new-privileges:true \
+    alpine \
+    id
+```
+
+This prevents processes from gaining additional privileges through mechanisms such as setuid and setgid execution.
+
+It is a useful defense-in-depth measure.
+
+However, it does not replace correct user permissions, capability restrictions, or security profiles.
+
+#### Restricting Container Filesystem Access
+
+A container can be configured with a read-only root filesystem.
+
+Example:
+
+```bash
+docker run -d \
+    --name readonly-container \
+    --read-only \
+    nginx:alpine
+```
+
+This prevents ordinary writes to the container's root filesystem.
+
+Some applications require writable directories for temporary files, caches, or runtime state.
+
+Docker supports temporary filesystems through `--tmpfs`.
+
+Example:
+
+```bash
+docker run -d \
+    --read-only \
+    --tmpfs /tmp:rw,noexec,nosuid,size=64m \
+    nginx:alpine
+```
+
+This creates a temporary writable filesystem mounted at `/tmp`.
+
+Data stored in a tmpfs filesystem is not persistent across container removal.
+
+For persistent application data, use appropriately configured volumes.
+
+#### Understanding User Namespace Remapping
+
+User namespaces allow Linux to map user IDs inside a container to different user IDs on the host.
+
+This can reduce the impact of container root privileges.
+
+For example, a process running as UID 0 inside a container can be mapped to an unprivileged UID on the host.
+
+Docker supports user namespace remapping through daemon configuration.
+
+Example:
+
+```json
+{
+  "userns-remap": "default"
+}
+```
+
+This configuration belongs in the Docker daemon configuration file, commonly:
+
+```text
+/etc/docker/daemon.json
+```
+
+After configuring user namespace remapping, Docker must be restarted for the change to take effect.
+
+User namespace remapping introduces additional considerations:
+
+- File ownership on bind mounts.
+- Volume permissions.
+- Compatibility with certain applications.
+- Access to host resources.
+- Runtime configuration.
+
+Do not assume all existing container workloads will work without changes.
 
 ### Securing Docker Images and Containers
 
+#### Using Trusted Base Images
+
+The base image is the starting point for building a container image.
+
+An insecure or outdated base image can introduce vulnerabilities into every image built from it.
+
+Prefer maintained images from trusted publishers and official repositories.
+
+For example:
+
+```dockerfile
+FROM alpine:3.22
+```
+
+Or:
+
+```dockerfile
+FROM python:3.13-slim
+```
+
+The exact versions should be selected according to application compatibility and current security maintenance.
+
+Avoid relying on mutable tags such as:
+
+```dockerfile
+FROM ubuntu:latest
+```
+
+A mutable tag can point to different image contents over time.
+
+For stronger reproducibility, use an image digest:
+
+```dockerfile
+FROM alpine:3.22@sha256:<verified-digest>
+```
+
+Replace the placeholder with a real, verified digest.
+
+A digest identifies a specific image manifest or image index and helps ensure that the expected image content is used.
+
+#### Minimizing Container Images
+
+Smaller images generally contain fewer packages and components that could introduce vulnerabilities.
+
+For example, instead of installing unnecessary utilities in a production image:
+
+```dockerfile
+FROM ubuntu:24.04
+
+RUN apt-get update && \
+    apt-get install -y \
+        curl \
+        wget \
+        vim \
+        git \
+        net-tools
+```
+
+Use a smaller image with only the required runtime dependencies.
+
+Example:
+
+```dockerfile
+FROM python:3.13-slim
+
+WORKDIR /app
+
+COPY requirements.txt .
+
+RUN pip install --no-cache-dir -r requirements.txt
+
+COPY app.py .
+
+CMD ["python", "app.py"]
+```
+
+This example is smaller than a typical full development environment, although the exact image size depends on dependencies and build configuration.
+
+Further image optimization can include:
+
+- Removing unnecessary build dependencies.
+- Using multi-stage builds.
+- Avoiding unnecessary package installations.
+- Cleaning package manager caches.
+- Excluding development files.
+- Using `.dockerignore`.
+
+#### Understanding Multi-Stage Builds
+
+Multi-stage builds separate build dependencies from the final runtime image.
+
+This helps reduce image size and avoids including unnecessary compilers and development tools in production.
+
+Example:
+
+```dockerfile
+FROM golang:1.24 AS builder
+
+WORKDIR /app
+
+COPY . .
+
+RUN go build -o application .
+
+FROM alpine:3.22
+
+WORKDIR /app
+
+COPY --from=builder /app/application .
+
+RUN addgroup -S appgroup && \
+    adduser -S appuser -G appgroup
+
+USER appuser
+
+CMD ["./application"]
+```
+
+The first stage builds the application.
+
+The second stage contains only the compiled application and its runtime environment.
+
+This reduces the number of tools and dependencies available inside the final container.
+
+The base image versions should be checked against the project's compatibility and security requirements.
+
+#### Using .dockerignore
+
+The `.dockerignore` file prevents unnecessary files from being included in the Docker build context.
+
+Create:
+
+```text
+.dockerignore
+```
+
+Example:
+
+```dockerignore
+.git
+.gitignore
+.env
+.env.*
+*.log
+*.tmp
+node_modules
+__pycache__
+.pytest_cache
+.venv
+venv
+```
+
+This prevents matching files and directories from being sent as part of the build context.
+
+It can help prevent accidental inclusion of:
+
+- Credentials.
+- Local development files.
+- Git metadata.
+- Temporary files.
+- Dependency directories.
+- Logs and caches.
+
+Be careful when writing ignore patterns so that files required by the build are not excluded.
+
+#### Avoiding Secrets in Docker Images
+
+Never place sensitive credentials directly inside Dockerfiles.
+
+Avoid:
+
+```dockerfile
+ENV API_KEY=secret123
+```
+
+Also avoid:
+
+```dockerfile
+COPY private-key.pem /app/
+```
+
+Even if a file is deleted in a later build instruction, it may remain recoverable from an earlier image layer.
+
+Docker BuildKit supports build secrets.
+
+Example:
+
+```dockerfile
+# syntax=docker/dockerfile:1
+
+FROM alpine
+
+RUN --mount=type=secret,id=api_key \
+    API_KEY="$(cat /run/secrets/api_key)" && \
+    ./build-script
+```
+
+Build the image:
+
+```bash
+docker build \
+    --secret id=api_key,src=./api_key.txt \
+    -t secure-app .
+```
+
+Build secrets are intended for temporary access during image builds and are not automatically stored in the resulting image layers.
+
+For runtime secrets, use an appropriate secret-management system or supported runtime secret mechanism.
+
+#### Managing Docker Secrets
+
+Docker supports secrets for providing sensitive information to services.
+
+For example, with Docker Compose:
+
+```yaml
+services:
+  app:
+    image: myapp:1.0
+    secrets:
+      - database_password
+
+secrets:
+  database_password:
+    file: ./secrets/database_password.txt
+```
+
+The application can access the secret through the mounted file, commonly under:
+
+```text
+/run/secrets/database_password
+```
+
+This is preferable to embedding credentials directly in the image.
+
+However, Compose secrets backed by local files are not automatically equivalent to an encrypted enterprise secret-management system.
+
+Protect the source files with appropriate host permissions and access controls.
+
+For production systems, consider dedicated secret managers or orchestrator-managed secrets.
+
+#### Scanning Container Images for Vulnerabilities
+
+Image scanning identifies known security vulnerabilities in operating system packages and application dependencies.
+
+Common vulnerability scanners include:
+
+- Trivy.
+- Docker Scout.
+- Grype.
+- Clair.
+
+For example, Trivy can scan a local Docker image.
+
+Install Trivy using the appropriate official installation instructions for your Linux distribution.
+
+Scan an image:
+
+```bash
+trivy image nginx:alpine
+```
+
+Scan an application image:
+
+```bash
+trivy image myapp:1.0
+```
+
+Display only selected vulnerability severities:
+
+```bash
+trivy image \
+    --severity HIGH,CRITICAL \
+    myapp:1.0
+```
+
+Generate a JSON report:
+
+```bash
+trivy image \
+    --format json \
+    --output image-report.json \
+    myapp:1.0
+```
+
+Image scanning can help identify:
+
+- Vulnerable operating system packages.
+- Vulnerable application libraries.
+- Known CVEs.
+- Outdated dependencies.
+- Certain configuration and secret-related issues, depending on the scanner and scan mode.
+
+**Important:** A vulnerability scanner does not prove that an image is completely secure. Findings must be reviewed in context, and scans should be repeated as vulnerability databases and dependencies change.
+
+#### Verifying Image Integrity
+
+Image integrity verification helps ensure that images come from trusted sources and have not been unexpectedly modified.
+
+Useful mechanisms include:
+
+- Image digests.
+- Digital signatures.
+- Trusted registries.
+- Signed build artifacts.
+- Software supply chain attestations.
+
+Inspect an image digest:
+
+```bash
+docker image inspect \
+    --format '{{index .RepoDigests 0}}' \
+    nginx:alpine
+```
+
+The output may contain a repository reference and SHA-256 digest when the image has an available repository digest.
+
+A digest provides content identification, but it does not independently prove that the publisher is trustworthy.
+
+Use signature verification and trusted publisher policies where available.
+
+#### Using Read-Only Container Filesystems
+
+Making the root filesystem read-only can prevent an attacker from modifying application files or installing additional tools inside a running container.
+
+Example:
+
+```bash
+docker run -d \
+    --name secure-app \
+    --read-only \
+    --tmpfs /tmp:rw,noexec,nosuid,size=64m \
+    nginx:alpine
+```
+
+The container's root filesystem is read-only, while `/tmp` is writable through a temporary filesystem.
+
+Some applications need additional writable directories.
+
+Identify those requirements before enabling read-only mode.
+
+#### Applying Seccomp Security Profiles
+
+Seccomp is a Linux kernel feature that restricts the system calls a process can use.
+
+Docker applies a default seccomp profile in supported configurations.
+
+This profile restricts a number of potentially dangerous system calls.
+
+You can specify a custom seccomp profile:
+
+```bash
+docker run -d \
+    --security-opt seccomp=/path/to/seccomp.json \
+    nginx:alpine
+```
+
+A custom seccomp profile should be carefully tested because blocking required system calls may prevent the application from starting or functioning correctly.
+
+Avoid using:
+
+```bash
+--security-opt seccomp=unconfined
+```
+
+unless a specific, justified requirement exists.
+
+Disabling seccomp restrictions increases the available kernel attack surface.
+
+#### Applying AppArmor and SELinux
+
+AppArmor and SELinux provide mandatory access control.
+
+They restrict how processes can interact with files, capabilities, devices, and other system resources.
+
+Docker may apply the default AppArmor profile on systems where AppArmor is available and supported.
+
+Inspect AppArmor profiles:
+
+```bash
+sudo aa-status
+```
+
+Inspect SELinux status:
+
+```bash
+getenforce
+```
+
+Check the SELinux context of a process or file:
+
+```bash
+ls -Z
+```
+
+On SELinux-enabled systems, Docker supports security labels for containers and mounts.
+
+Example:
+
+```bash
+docker run -d \
+    --security-opt label=type:container_t \
+    nginx:alpine
+```
+
+Exact SELinux options and policies depend on the host distribution and Docker configuration.
+
+For bind mounts, SELinux labeling options such as `:z` and `:Z` may be required in some environments.
+
+Example:
+
+```bash
+docker run -d \
+    -v ./data:/app/data:Z \
+    myapp:1.0
+```
+
+The `:Z` option requests a private SELinux label for the mount.
+
+Do not disable SELinux or AppArmor simply to resolve a permission problem. Investigate the policy and correct the required access.
+
+#### Securing Container Networks
+
+Network security is an important part of container protection.
+
+Use dedicated networks to separate application components.
+
+Example:
+
+```yaml
+services:
+  frontend:
+    image: nginx:alpine
+    networks:
+      - frontend
+
+  backend:
+    image: myapp:1.0
+    networks:
+      - frontend
+      - backend
+
+  database:
+    image: postgres:16
+    networks:
+      - backend
+
+networks:
+  frontend:
+  backend:
+```
+
+In this configuration:
+
+- The frontend can communicate with the backend.
+- The backend can communicate with the database.
+- The frontend is not directly connected to the database network.
+
+Additional security practices include:
+
+1. Publish only required ports.
+2. Bind administrative interfaces to loopback when appropriate.
+3. Use encrypted communication for sensitive traffic.
+4. Restrict access to internal services.
+5. Avoid unnecessary host networking.
+6. Monitor network traffic.
+7. Protect Docker daemon access.
+8. Apply host firewall policies carefully.
+
+#### Protecting Docker Daemon Access
+
+The Docker daemon is a highly privileged component.
+
+Access to its control socket can provide extensive control over containers and, depending on configuration, the host.
+
+The default Unix socket is commonly:
+
+```text
+/var/run/docker.sock
+```
+
+Inspect its permissions:
+
+```bash
+ls -l /var/run/docker.sock
+```
+
+Avoid exposing the Docker daemon through an unauthenticated TCP endpoint.
+
+If remote Docker management is required, use secure transport and proper authentication, such as SSH-based access or appropriately configured TLS.
+
+Also remember that membership in the Docker group commonly grants privileges equivalent to root on the host.
+
+Treat Docker group membership as a privileged administrative permission.
+
+#### Monitoring Container Security
+
+Security does not end when a container starts.
+
+Running containers should be monitored for unexpected behavior.
+
+Useful Docker commands include:
+
+Inspect running containers:
+
+```bash
+docker ps
+```
+
+Inspect a container:
+
+```bash
+docker inspect container-name
+```
+
+View container logs:
+
+```bash
+docker logs container-name
+```
+
+Inspect resource consumption:
+
+```bash
+docker stats
+```
+
+Inspect container processes:
+
+```bash
+docker top container-name
+```
+
+Check the configured user:
+
+```bash
+docker inspect \
+    --format '{{.Config.User}}' \
+    container-name
+```
+
+Check privileged mode:
+
+```bash
+docker inspect \
+    --format '{{.HostConfig.Privileged}}' \
+    container-name
+```
+
+These commands help administrators identify configuration problems and investigate suspicious container activity.
+
 ### Applying Containerization Best Practices
+
+#### Following a Defense-in-Depth Strategy
+
+Defense in depth means using multiple security controls instead of relying on a single protection mechanism.
+
+For example, a secure application deployment may combine:
+
+- A maintained and scanned base image.
+- A non-root container user.
+- Dropped unnecessary capabilities.
+- Seccomp and AppArmor or SELinux.
+- Read-only root filesystem.
+- Restricted network access.
+- Resource limits.
+- Protected secrets.
+- Runtime monitoring.
+- Regular security updates.
+
+If one security control fails, additional layers can still reduce the impact of an attack.
+
+#### Keeping Images and Dependencies Updated
+
+Outdated images and libraries may contain known vulnerabilities.
+
+Regularly update:
+
+- Base images.
+- Operating system packages.
+- Application dependencies.
+- Container runtime software.
+- Docker Engine.
+- Security profiles.
+- Host kernel packages.
+
+For example, pull an updated image:
+
+```bash
+docker pull nginx:alpine
+```
+
+Rebuild an application image:
+
+```bash
+docker compose build --pull
+```
+
+Recreate services using updated images:
+
+```bash
+docker compose up -d
+```
+
+Updating images should be performed through a controlled process.
+
+Test changes before deploying them to production, and maintain a rollback strategy.
+
+#### Using Minimal and Reproducible Images
+
+Production images should contain only the software required to run the application.
+
+Recommended practices include:
+
+1. Use maintained base images.
+2. Pin dependency versions where appropriate.
+3. Prefer multi-stage builds.
+4. Remove unnecessary build tools.
+5. Use `.dockerignore`.
+6. Avoid mutable tags for critical deployments.
+7. Use image digests when reproducibility is required.
+8. Generate and retain build metadata.
+9. Scan images before deployment.
+10. Rebuild images regularly.
+
+Minimal images reduce attack surface and simplify maintenance.
+
+#### Applying Resource Restrictions
+
+Resource restrictions prevent a container from consuming unlimited host resources.
+
+For example:
+
+```bash
+docker run -d \
+    --name limited-app \
+    --cpus=1.5 \
+    --memory=512m \
+    --memory-swap=512m \
+    --pids-limit=100 \
+    nginx:alpine
+```
+
+This configures:
+
+- A CPU limit of approximately 1.5 CPU cores.
+- A memory limit of 512 MB.
+- A memory-plus-swap limit of 512 MB.
+- A maximum of 100 processes and threads counted by the PID controller.
+
+The exact behavior of memory and swap limits depends on host kernel and Docker configuration.
+
+Resource restrictions are important for both availability and security.
+
+#### Managing Persistent Data Securely
+
+Container data should be stored using appropriate storage mechanisms.
+
+Use named volumes for persistent application data:
+
+```yaml
+services:
+  database:
+    image: postgres:16
+    volumes:
+      - database-data:/var/lib/postgresql/data
+
+volumes:
+  database-data:
+```
+
+Apply suitable host-level permissions and backup policies.
+
+Important practices include:
+
+- Restricting access to volume data.
+- Avoiding unnecessary writable bind mounts.
+- Using read-only mounts where possible.
+- Protecting database backups.
+- Encrypting sensitive data at rest where required.
+- Testing restoration procedures.
+- Avoiding accidental volume deletion.
+
+Remember that deleting a container does not necessarily delete its named volumes.
+
+However, commands such as `docker compose down -v` can remove project volumes.
+
+#### Managing Secrets Securely
+
+Use dedicated secret-management mechanisms rather than storing sensitive values in source code.
+
+Examples include:
+
+- Docker Compose secrets.
+- Docker Swarm secrets.
+- Cloud secret managers.
+- External secret-management systems.
+- Secure CI/CD secret stores.
+
+Follow these practices:
+
+1. Avoid committing secrets to Git.
+2. Restrict access to secret files.
+3. Rotate credentials regularly.
+4. Avoid printing secrets in logs.
+5. Use separate credentials for different environments.
+6. Revoke compromised credentials immediately.
+7. Avoid passing sensitive values through command-line arguments when safer mechanisms are available.
+
+#### Securing Container Build Pipelines
+
+Container security should begin during the image build process.
+
+A secure CI/CD pipeline should include:
+
+1. Source code validation.
+2. Dependency vulnerability scanning.
+3. Dockerfile security checks.
+4. Image building.
+5. Image vulnerability scanning.
+6. Image signing or provenance verification.
+7. Policy validation.
+8. Controlled registry publishing.
+9. Deployment approval.
+10. Runtime monitoring.
+
+Automating these checks reduces the chance of deploying insecure images.
+
+Useful tools include:
+
+- Trivy for vulnerability scanning.
+- Hadolint for Dockerfile linting.
+- Docker Scout for image analysis.
+- Grype for vulnerability scanning.
+- Syft for Software Bill of Materials generation.
+
+Example:
+
+```bash
+hadolint Dockerfile
+```
+
+Generate an SBOM using Syft:
+
+```bash
+syft myapp:1.0 -o spdx-json
+```
+
+An SBOM documents the software components contained in an image.
+
+It helps administrators understand which dependencies may be affected by newly discovered vulnerabilities.
+
+#### Applying a Container Security Checklist
+
+Before deploying a containerized application, review the following checklist:
+
+**Image Security**
+
+- [ ] Use trusted and maintained base images.
+- [ ] Pin important image versions or digests.
+- [ ] Remove unnecessary packages and dependencies.
+- [ ] Scan images for known vulnerabilities.
+- [ ] Avoid embedding credentials in images.
+- [ ] Use `.dockerignore` to exclude sensitive files.
+- [ ] Use multi-stage builds where appropriate.
+
+**Runtime Security**
+
+- [ ] Run containers as non-root users.
+- [ ] Drop unnecessary Linux capabilities.
+- [ ] Avoid privileged containers.
+- [ ] Enable `no-new-privileges` where appropriate.
+- [ ] Use read-only root filesystems where practical.
+- [ ] Apply seccomp and mandatory access control profiles.
+- [ ] Restrict access to host devices and filesystems.
+
+**Network Security**
+
+- [ ] Publish only required ports.
+- [ ] Separate application services using networks.
+- [ ] Avoid unnecessary host networking.
+- [ ] Protect internal services.
+- [ ] Use encrypted communication where required.
+- [ ] Avoid exposing the Docker daemon.
+
+**Resource and Data Security**
+
+- [ ] Configure CPU and memory limits.
+- [ ] Configure process limits.
+- [ ] Protect persistent volumes.
+- [ ] Back up important data.
+- [ ] Manage secrets securely.
+- [ ] Monitor logs and resource consumption.
+
+**Maintenance and Monitoring**
+
+- [ ] Keep Docker Engine and the host kernel updated.
+- [ ] Rebuild images when security updates are available.
+- [ ] Monitor running containers.
+- [ ] Review image scan reports.
+- [ ] Maintain incident response procedures.
+- [ ] Test backups and recovery procedures.
+
+#### Understanding Common Container Security Mistakes
+
+| Mistake | Potential Risk | Recommended Practice |
+|---|---|---|
+| Running every container as root | Excessive privileges | Use non-root users. |
+| Using `--privileged` unnecessarily | Weakened isolation | Grant only required permissions. |
+| Mounting the Docker socket | Host-level administrative access | Avoid exposing the socket. |
+| Using outdated images | Known vulnerabilities | Update and scan images. |
+| Embedding credentials in Dockerfiles | Secret exposure | Use secure secret mechanisms. |
+| Publishing every container port | Unnecessary network exposure | Publish only required ports. |
+| Ignoring resource limits | Resource exhaustion | Apply CPU, memory, and PID limits. |
+| Disabling security profiles | Increased attack surface | Keep appropriate restrictions enabled. |
+| Using writable host mounts unnecessarily | Host filesystem modification | Prefer restricted or read-only mounts. |
+| Ignoring logs and monitoring | Delayed incident detection | Monitor container behavior. |
+
+#### Summary
+
+Container security requires protecting every layer of the container environment, including the host operating system, runtime, images, application processes, storage, and networks.
+
+Running containers with minimal privileges, using trusted images, restricting Linux capabilities, applying security profiles, protecting secrets, and monitoring runtime behavior significantly reduce security risks.
+
+The most important principle is to treat every container as a potentially vulnerable application and limit the damage it can cause if compromised.
+
+**Additional Resources:**
+
+- Docker Security: https://docs.docker.com/engine/security/
+- Docker Security Best Practices: https://docs.docker.com/build/building/best-practices/
+- Docker Engine Security: https://docs.docker.com/engine/security/
+- Linux Capabilities: https://man7.org/linux/man-pages/man7/capabilities.7.html
+- Linux Namespaces: https://man7.org/linux/man-pages/man7/namespaces.7.html
+- Linux Seccomp: https://man7.org/linux/man-pages/man2/seccomp.2.html
+- OWASP Docker Security Cheat Sheet: https://cheatsheetseries.owasp.org/cheatsheets/Docker_Security_Cheat_Sheet.html
+- Trivy Documentation: https://trivy.dev/
+- Hadolint: https://github.com/hadolint/hadolint
+- Open Container Initiative: https://opencontainers.org/
 
 ---
 
