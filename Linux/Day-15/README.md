@@ -2880,17 +2880,1966 @@ Docker CLI provides the foundation for day-to-day container administration. Unde
 
 ---
 
+
 ## Docker Images
+
+Docker Images are the foundation of containerized applications. They provide the filesystem, application code, dependencies, libraries, configuration files, and metadata required to create and run containers.
+
+Understanding how Docker Images work is essential for building, deploying, distributing, and maintaining containerized applications. In this section, we will explore how images are structured, how to find and download them, how to inspect their contents and metadata, how to build custom images using Dockerfiles, and how to manage image storage.
 
 ### Understanding Docker Images
 
+#### What Is a Docker Image?
+
+A Docker Image is a read-only template used to create Docker containers. It contains everything required to start an application, including:
+
+- Application source code or executable files.
+- Required libraries and dependencies.
+- A base filesystem.
+- Runtime environments.
+- Configuration files.
+- Environment variables.
+- Default commands and entrypoints.
+- Metadata describing the image.
+
+An image provides the initial filesystem and configuration for a container. When Docker creates a container from an image, it adds a writable container layer on top of the image's read-only layers.
+
+For example, an image containing an Nginx web server may include:
+
+- A Linux-based filesystem.
+- The Nginx executable.
+- Nginx configuration files.
+- Required system libraries.
+- Default startup instructions.
+- Metadata describing exposed ports and the default command.
+
+You can create multiple containers from the same image without duplicating the original image layers.
+
+#### Docker Images vs. Docker Containers
+
+Images and containers are closely related, but they serve different purposes.
+
+| Docker Image | Docker Container |
+|---|---|
+| Read-only template. | Running or stopped instance of an image. |
+| Used to create containers. | Executes an application or process. |
+| Contains application files and dependencies. | Uses the image filesystem with a writable layer. |
+| Can be shared through registries. | Usually exists on a specific Docker host. |
+| Changes require building or obtaining another image. | Its writable layer can change during execution. |
+| Can be used to create multiple containers. | Represents one particular container instance. |
+
+For example, the following command creates a container from the Nginx image:
+
+```bash
+docker run -d --name web-server nginx
+```
+
+In this example:
+
+- `docker run` creates and starts a container.
+- `-d` runs it in detached mode.
+- `--name web-server` assigns a name.
+- `nginx` specifies the image.
+
+The image is the template, while `web-server` is the container created from that template.
+
+You can list images and containers separately:
+
+```bash
+docker image ls
+docker container ls
+docker container ls -a
+```
+
+The first command lists local images, the second lists running containers, and the third lists all containers, including stopped ones.
+
+#### Understanding Docker Image Layers
+
+Docker Images are built using a layered filesystem.
+
+Each image consists of multiple read-only layers stacked on top of one another. These layers represent filesystem changes introduced during image construction.
+
+For example, consider an image built with the following instructions:
+
+```dockerfile
+FROM ubuntu:24.04
+
+RUN apt-get update
+
+RUN apt-get install -y nginx
+
+COPY index.html /var/www/html/index.html
+
+CMD ["nginx", "-g", "daemon off;"]
+```
+
+Docker creates filesystem layers from instructions that modify the image filesystem.
+
+Conceptually, the image contains:
+
+1. The base Ubuntu filesystem.
+2. A layer containing package metadata changes.
+3. A layer containing the installed Nginx files.
+4. A layer containing the copied application file.
+5. Image configuration describing the default command.
+
+Not every Dockerfile instruction creates a filesystem layer. Instructions such as `CMD`, `ENTRYPOINT`, `ENV`, and `EXPOSE` generally modify image configuration rather than creating filesystem layers.
+
+The exact internal representation is more complex, but this model is useful for understanding image construction.
+
+**Benefits of Image Layers:**
+
+- **Reusability:** Multiple images can share common layers.
+- **Storage Efficiency:** Shared layers do not need to be stored repeatedly within the same image store.
+- **Faster Builds:** Docker can reuse unchanged build steps through its build cache.
+- **Faster Distribution:** Only missing layers usually need to be downloaded.
+- **Version Management:** Different image versions can reuse existing layers.
+
+#### Understanding Layer Caching
+
+Docker uses a build cache to avoid repeating instructions whose inputs have not changed.
+
+For example:
+
+```dockerfile
+FROM python:3.12-slim
+
+WORKDIR /app
+
+COPY requirements.txt .
+
+RUN pip install --no-cache-dir -r requirements.txt
+
+COPY . .
+
+CMD ["python", "app.py"]
+```
+
+If you modify only `app.py`, Docker can generally reuse the cached layers for:
+
+- The base image.
+- The working directory.
+- The dependency file.
+- The installed Python packages.
+
+Docker then rebuilds the layers affected by the changed application files.
+
+However, if `requirements.txt` changes, the dependency installation step must be executed again.
+
+This is why Dockerfile instruction order matters.
+
+A common best practice is to copy dependency files and install dependencies before copying frequently modified application source code.
+
+**Important:** Cache reuse depends on the instruction, its inputs, the build context, and the builder's cache rules. Build arguments, external resources, and other changing inputs can also affect cache validity.
+
+#### Understanding Image Tags and Digests
+
+Docker uses tags and digests to identify image versions.
+
+A tag is a human-readable label associated with an image.
+
+For example:
+
+```text
+nginx:latest
+nginx:1.27
+nginx:stable
+ubuntu:24.04
+python:3.12-slim
+```
+
+The general image reference format is:
+
+```text
+[REGISTRY[:PORT]/][NAMESPACE/]REPOSITORY[:TAG]
+```
+
+Examples:
+
+```text
+nginx:latest
+ubuntu:24.04
+python:3.12-slim
+docker.io/library/nginx:latest
+ghcr.io/owner/application:v1.0.0
+```
+
+If you omit the registry, Docker normally uses Docker Hub. If you omit the tag, Docker uses `latest`.
+
+A tag is a mutable reference. It can point to a different image after an image publisher updates it.
+
+A digest identifies a specific image manifest or image index by its content hash.
+
+Example:
+
+```text
+nginx@sha256:<digest>
+```
+
+You can use a digest when you need a more precise and reproducible image reference.
+
+**Important:** The `latest` tag does not necessarily represent the newest stable or production-ready release. It is simply a tag named `latest`.
+
+For production environments, prefer explicitly selected versions and, when stronger reproducibility is required, verified digests.
+
+#### Understanding Multi-Architecture Images
+
+Docker Images can support different CPU architectures and operating systems.
+
+Common architectures include:
+
+- `amd64`: 64-bit x86 processors.
+- `arm64`: 64-bit ARM processors.
+- `arm/v7`: 32-bit ARM processors.
+
+A registry may provide a multi-platform image index, sometimes called a manifest list, that references different platform-specific image manifests.
+
+For example:
+
+```bash
+docker pull nginx
+```
+
+Docker normally selects a compatible platform for the current environment.
+
+You can inspect the platforms supported by an image using:
+
+```bash
+docker buildx imagetools inspect nginx
+```
+
+You can also request a specific platform:
+
+```bash
+docker pull --platform linux/arm64 nginx
+```
+
+When building multi-platform images, Docker Buildx provides platform-aware build capabilities.
+
+This is particularly useful when building applications for different environments, such as:
+
+- AMD64 Linux servers.
+- ARM64 cloud instances.
+- Raspberry Pi devices.
+- Apple Silicon development machines.
+
+**Important:** Pulling an image for another architecture does not guarantee that its binaries can run natively on your current machine. Emulation or a compatible execution environment may be required.
+
 ### Finding and Downloading Images
+
+Docker Images are commonly distributed through container registries.
+
+A registry stores and distributes images so developers and administrators can download and share them.
+
+#### Understanding Docker Registries
+
+A Docker Registry is a service that stores container images and makes them available to Docker clients.
+
+Common registries include:
+
+- **Docker Hub:** The default public registry for many Docker images.
+- **GitHub Container Registry (GHCR):** A registry integrated with GitHub.
+- **Amazon Elastic Container Registry (ECR):** A managed registry provided by AWS.
+- **Google Artifact Registry:** A managed registry provided by Google Cloud.
+- **Azure Container Registry (ACR):** A managed registry provided by Microsoft Azure.
+- **Private Registries:** Registries hosted and managed by organizations.
+
+A registry organizes images into repositories.
+
+For example:
+
+```text
+docker.io/library/nginx:latest
+```
+
+This reference contains:
+
+- Registry: `docker.io`
+- Namespace: `library`
+- Repository: `nginx`
+- Tag: `latest`
+
+The `library` namespace is commonly used for official Docker Hub images.
+
+A private registry may use a custom hostname and port:
+
+```text
+registry.example.com:5000/myapp:1.0
+```
+
+#### Finding Images on Docker Hub
+
+Docker Hub is one of the most widely used public container registries.
+
+Website:
+
+https://hub.docker.com/
+
+You can search for images using the Docker CLI:
+
+```bash
+docker search nginx
+```
+
+This command searches Docker Hub for repositories matching `nginx`.
+
+You can also search for other applications:
+
+```bash
+docker search ubuntu
+docker search redis
+docker search mysql
+docker search python
+```
+
+To limit the number of results:
+
+```bash
+docker search --limit 10 nginx
+```
+
+To display only results marked as official:
+
+```bash
+docker search --filter is-official=true nginx
+```
+
+To search for automated builds:
+
+```bash
+docker search --filter is-automated=true nginx
+```
+
+The Docker CLI search functionality is more limited than the Docker Hub website. For detailed information, inspect the repository page directly.
+
+When selecting an image, consider:
+
+- Whether it is an official or trusted publisher image.
+- Whether the image is actively maintained.
+- The available version tags.
+- The supported architectures.
+- The image size.
+- Its security and vulnerability information.
+- Its documentation and configuration requirements.
+- Whether it is appropriate for production use.
+
+**Security Note:** An image being publicly available or marked as official does not automatically guarantee that it is free from vulnerabilities. Always evaluate image provenance, maintenance, and security.
+
+#### Downloading Images with docker pull
+
+The `docker pull` command downloads an image from a registry to the local Docker image store.
+
+Syntax:
+
+```bash
+docker pull [OPTIONS] IMAGE[:TAG|@DIGEST]
+```
+
+Download the latest-tagged Nginx image:
+
+```bash
+docker pull nginx
+```
+
+Download a specific Nginx version:
+
+```bash
+docker pull nginx:1.27
+```
+
+Download Ubuntu:
+
+```bash
+docker pull ubuntu:24.04
+```
+
+Download a Python image:
+
+```bash
+docker pull python:3.12-slim
+```
+
+Download Redis:
+
+```bash
+docker pull redis:7
+```
+
+Download from a specific registry:
+
+```bash
+docker pull ghcr.io/owner/application:v1.0.0
+```
+
+During the download, Docker retrieves the required image metadata and layers.
+
+If some layers already exist locally, Docker can reuse them instead of downloading them again.
+
+After downloading an image, verify that it is available locally:
+
+```bash
+docker image ls
+```
+
+You can also inspect a specific repository and tag:
+
+```bash
+docker image ls nginx
+```
+
+#### Downloading Images for a Specific Platform
+
+Sometimes you need to download an image for a platform different from your current machine.
+
+Use the `--platform` option:
+
+```bash
+docker pull --platform linux/amd64 nginx
+```
+
+Another example:
+
+```bash
+docker pull --platform linux/arm64 ubuntu:24.04
+```
+
+You can inspect your machine's architecture using:
+
+```bash
+uname -m
+```
+
+You can also inspect Docker's platform information:
+
+```bash
+docker info
+```
+
+Platform selection is useful when preparing images for deployment to different hardware architectures.
+
+#### Working with Private Registries
+
+Some organizations store their images in private registries.
+
+To authenticate with a registry, use:
+
+```bash
+docker login
+```
+
+For a specific registry:
+
+```bash
+docker login registry.example.com
+```
+
+Docker prompts for the required authentication information.
+
+For automated environments, you can use a username and an access token:
+
+```bash
+docker login registry.example.com -u USERNAME
+```
+
+The CLI prompts for the password or token.
+
+Avoid putting passwords or tokens directly into shell commands because they may be exposed through shell history or process information.
+
+After authentication, download a private image:
+
+```bash
+docker pull registry.example.com/team/application:1.0
+```
+
+To log out:
+
+```bash
+docker logout registry.example.com
+```
+
+**Important Security Considerations:**
+
+- Use access tokens with limited permissions.
+- Avoid sharing registry credentials.
+- Do not store passwords in Dockerfiles.
+- Use secret-management mechanisms for CI/CD pipelines.
+- Protect Docker credential files.
+- Prefer short-lived credentials when supported.
+
+#### Understanding Docker Image Naming
+
+Image names follow a structured naming convention.
+
+Examples:
+
+```bash
+docker pull ubuntu
+docker pull ubuntu:24.04
+docker pull library/nginx:latest
+docker pull docker.io/library/redis:7
+docker pull registry.example.com/backend/api:v2.0
+```
+
+When no registry is specified, Docker normally resolves the image reference through Docker Hub.
+
+When no namespace is specified for a Docker Hub image, the default namespace is generally `library`.
+
+When no tag is specified, Docker uses the `latest` tag.
+
+These defaults make commands shorter, but explicit references are often easier to understand and reproduce.
 
 ### Inspecting Docker Images
 
+Inspecting Docker Images helps administrators understand their metadata, configuration, layers, size, architecture, and other properties.
+
+Docker provides several commands for examining images without creating containers.
+
+#### Listing Local Images
+
+Use `docker image ls` to list images available on the local machine.
+
+```bash
+docker image ls
+```
+
+Example output:
+
+```text
+REPOSITORY   TAG       IMAGE ID       CREATED        SIZE
+nginx        latest    a1b2c3d4e5f6   2 weeks ago    192MB
+ubuntu       24.04     b2c3d4e5f6a1   3 weeks ago    78MB
+redis        7         c3d4e5f6a1b2   1 month ago    117MB
+```
+
+The output contains:
+
+- **REPOSITORY:** The image repository name.
+- **TAG:** The image tag.
+- **IMAGE ID:** The local image identifier.
+- **CREATED:** The image creation time reported by Docker.
+- **SIZE:** The image's reported local size.
+
+You can use the shorter command:
+
+```bash
+docker images
+```
+
+It is an alias for the image listing command.
+
+List all images, including intermediate images:
+
+```bash
+docker image ls -a
+```
+
+List only image IDs:
+
+```bash
+docker image ls -q
+```
+
+List dangling images:
+
+```bash
+docker image ls --filter dangling=true
+```
+
+A dangling image is an image that has no repository or tag reference. Dangling images can be created when an image is rebuilt and an older image reference is replaced.
+
+**Important:** Dangling images are not necessarily useless. They may still be needed by existing containers or other workflows.
+
+#### Inspecting Image Metadata
+
+The `docker image inspect` command displays detailed metadata about an image.
+
+Syntax:
+
+```bash
+docker image inspect IMAGE
+```
+
+Example:
+
+```bash
+docker image inspect nginx
+```
+
+The command returns JSON data containing information such as:
+
+- Image ID.
+- Repository tags.
+- Repository digests.
+- Creation timestamp.
+- Architecture.
+- Operating system.
+- Image configuration.
+- Environment variables.
+- Default command.
+- Entrypoint.
+- Exposed ports.
+- Working directory.
+- User.
+- Layer information.
+
+You can inspect multiple images:
+
+```bash
+docker image inspect nginx ubuntu:24.04
+```
+
+The output can be large, so Docker supports formatted output using Go templates.
+
+Display only the image ID:
+
+```bash
+docker image inspect --format '{{.Id}}' nginx
+```
+
+Display the image architecture:
+
+```bash
+docker image inspect --format '{{.Architecture}}' nginx
+```
+
+Display the operating system:
+
+```bash
+docker image inspect --format '{{.Os}}' nginx
+```
+
+Display the image creation time:
+
+```bash
+docker image inspect --format '{{.Created}}' nginx
+```
+
+Display environment variables:
+
+```bash
+docker image inspect --format '{{json .Config.Env}}' nginx
+```
+
+Display the default command:
+
+```bash
+docker image inspect --format '{{json .Config.Cmd}}' nginx
+```
+
+Display the entrypoint:
+
+```bash
+docker image inspect --format '{{json .Config.Entrypoint}}' nginx
+```
+
+Display exposed ports:
+
+```bash
+docker image inspect --format '{{json .Config.ExposedPorts}}' nginx
+```
+
+Display the working directory:
+
+```bash
+docker image inspect --format '{{.Config.WorkingDir}}' nginx
+```
+
+These commands are useful when troubleshooting application startup problems or understanding how an image is configured.
+
+**Note:** Image configuration describes defaults inherited by containers. Container creation options can override some of these settings.
+
+#### Understanding Image History
+
+The `docker image history` command displays the history of image layers and build instructions.
+
+Syntax:
+
+```bash
+docker image history IMAGE
+```
+
+Example:
+
+```bash
+docker image history nginx
+```
+
+The output commonly includes:
+
+- Image layer identifier.
+- Creation time.
+- Creating instruction.
+- Layer size.
+- Additional metadata.
+
+For example:
+
+```text
+IMAGE          CREATED        CREATED BY                  SIZE
+a1b2c3d4e5f6   2 weeks ago    CMD ["nginx" "-g" ...]       0B
+b2c3d4e5f6a1   2 weeks ago    COPY index.html ...          2kB
+c3d4e5f6a1b2   2 weeks ago    RUN apt-get install ...      45MB
+```
+
+The exact output depends on the image and builder.
+
+Display all history entries, including intermediate and empty layers:
+
+```bash
+docker image history --no-trunc nginx
+```
+
+Display only the commands and sizes:
+
+```bash
+docker image history --format '{{.CreatedBy}} {{.Size}}' nginx
+```
+
+This command is particularly useful for:
+
+- Understanding how an image was built.
+- Identifying large image layers.
+- Investigating unnecessary build steps.
+- Reviewing image construction history.
+
+**Important:** Image history is not a complete or guaranteed reconstruction of the original Dockerfile. Build metadata may be missing, simplified, or unavailable.
+
+#### Understanding Image Size
+
+Image size is important because large images require more storage and may take longer to transfer.
+
+List image sizes:
+
+```bash
+docker image ls
+```
+
+Inspect image disk usage:
+
+```bash
+docker system df
+```
+
+For more detailed information:
+
+```bash
+docker system df -v
+```
+
+The verbose output provides additional information about image, container, and volume storage.
+
+Image size can be reduced by:
+
+- Choosing smaller base images when appropriate.
+- Removing unnecessary packages.
+- Avoiding unnecessary files.
+- Using `.dockerignore`.
+- Combining related package-management operations.
+- Using multi-stage builds.
+- Avoiding unnecessary build dependencies in the final image.
+- Cleaning package caches when appropriate.
+
+**Important:** The image size shown by Docker is not necessarily equal to the amount of additional disk space consumed by that image. Images can share layers, and the actual storage cost depends on what is already present in the local image store.
+
+#### Understanding Image Digests
+
+Docker can display repository digests associated with an image.
+
+Use:
+
+```bash
+docker image ls --digests
+```
+
+A digest generally has the following format:
+
+```text
+sha256:<64-character-hash>
+```
+
+Digests provide content-based identifiers for image manifests and related registry objects.
+
+You can use a digest to pull a specific image reference:
+
+```bash
+docker pull nginx@sha256:<digest>
+```
+
+Replace the placeholder with an actual digest obtained from a trusted registry or image inspection process.
+
+Digest-based references are useful when you need to ensure that deployments use a specific image artifact instead of relying on a mutable tag.
+
 ### Building Images with Dockerfile
 
+Docker allows developers to create custom images using a file called `Dockerfile`.
+
+A Dockerfile contains instructions that describe how an image should be constructed.
+
+It defines the base image, application files, dependencies, configuration, and startup behavior.
+
+#### What Is a Dockerfile?
+
+A Dockerfile is a plain-text file containing a sequence of instructions used by Docker to build an image.
+
+The conventional filename is:
+
+```text
+Dockerfile
+```
+
+A basic Dockerfile might look like this:
+
+```dockerfile
+FROM ubuntu:24.04
+
+RUN apt-get update && apt-get install -y nginx
+
+COPY index.html /var/www/html/index.html
+
+EXPOSE 80
+
+CMD ["nginx", "-g", "daemon off;"]
+```
+
+Each instruction describes a specific part of the image.
+
+A Dockerfile is typically stored in the application's project directory.
+
+Example project structure:
+
+```text
+my-web-app/
+├── Dockerfile
+├── index.html
+└── assets/
+    └── style.css
+```
+
+#### Understanding the Docker Build Process
+
+Docker builds images using a build context and a Dockerfile.
+
+The build context is the set of files available to the builder during the build process.
+
+For example:
+
+```bash
+docker build -t my-web-app:1.0 .
+```
+
+In this command:
+
+- `docker build` starts the image build process.
+- `-t my-web-app:1.0` assigns a repository name and tag.
+- `.` specifies the current directory as the build context.
+
+The build process generally follows these steps:
+
+1. Docker reads the Dockerfile.
+2. The build context is made available to the builder.
+3. Docker processes Dockerfile instructions.
+4. The builder executes instructions and creates filesystem changes when required.
+5. Reusable build cache entries are used when possible.
+6. Docker produces the resulting image.
+
+The final image can then be used to create containers.
+
+#### Understanding Important Dockerfile Instructions
+
+Dockerfiles support several instructions that control how images are built.
+
+**1. FROM**
+
+The `FROM` instruction specifies the base image.
+
+Syntax:
+
+```dockerfile
+FROM IMAGE[:TAG]
+```
+
+Example:
+
+```dockerfile
+FROM ubuntu:24.04
+```
+
+Another example:
+
+```dockerfile
+FROM python:3.12-slim
+```
+
+Every regular build stage generally begins with a `FROM` instruction.
+
+A Dockerfile can contain multiple `FROM` instructions when using multi-stage builds.
+
+**2. WORKDIR**
+
+The `WORKDIR` instruction sets the working directory for subsequent instructions.
+
+Syntax:
+
+```dockerfile
+WORKDIR /path
+```
+
+Example:
+
+```dockerfile
+WORKDIR /app
+```
+
+If the directory does not exist, Docker creates it.
+
+Subsequent relative paths in instructions such as `RUN`, `COPY`, and `ADD` are interpreted relative to the working directory where applicable.
+
+Using `WORKDIR` is generally clearer than repeatedly using `cd` inside shell commands.
+
+**3. RUN**
+
+The `RUN` instruction executes commands during image construction.
+
+Syntax:
+
+```dockerfile
+RUN COMMAND
+```
+
+Example:
+
+```dockerfile
+RUN apt-get update && apt-get install -y nginx
+```
+
+Another example:
+
+```dockerfile
+RUN mkdir -p /app/logs
+```
+
+You can use multiple `RUN` instructions:
+
+```dockerfile
+RUN apt-get update
+
+RUN apt-get install -y curl
+```
+
+However, combining related operations can reduce the number of filesystem layers and prevent package-manager cache files from remaining in the resulting layer.
+
+For example:
+
+```dockerfile
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends curl \
+    && rm -rf /var/lib/apt/lists/*
+```
+
+Combining package installation and cache cleanup in the same instruction is important because deleting files in a later layer does not remove their contents from earlier image layers.
+
+**4. COPY**
+
+The `COPY` instruction copies files or directories from the build context into the image.
+
+Syntax:
+
+```dockerfile
+COPY SOURCE DESTINATION
+```
+
+Example:
+
+```dockerfile
+COPY index.html /var/www/html/index.html
+```
+
+Copy an entire directory:
+
+```dockerfile
+COPY ./src /app/src
+```
+
+Copy multiple files:
+
+```dockerfile
+COPY package.json package-lock.json /app/
+```
+
+`COPY` is generally preferred when copying local application files into an image.
+
+**5. ADD**
+
+The `ADD` instruction also copies files into an image, but provides additional functionality.
+
+Example:
+
+```dockerfile
+ADD application.tar.gz /app/
+```
+
+Depending on the source and format, Docker can automatically extract supported local archives.
+
+`ADD` also supports remote URL sources in certain build configurations.
+
+However, `COPY` is usually preferred for ordinary file copying because its behavior is more explicit.
+
+Use `ADD` when its additional functionality is actually needed.
+
+**6. ENV**
+
+The `ENV` instruction defines environment variables in the image configuration.
+
+Syntax:
+
+```dockerfile
+ENV VARIABLE=value
+```
+
+Example:
+
+```dockerfile
+ENV APP_ENV=production
+ENV PORT=8080
+```
+
+Multiple variables can also be defined:
+
+```dockerfile
+ENV APP_ENV=production PORT=8080
+```
+
+These variables are available to subsequent build instructions and are inherited by containers created from the image unless overridden.
+
+Do not use `ENV` to store passwords, API keys, or other secrets because image metadata and layers may expose them.
+
+**7. ARG**
+
+The `ARG` instruction defines build-time variables.
+
+Syntax:
+
+```dockerfile
+ARG VARIABLE
+```
+
+Example:
+
+```dockerfile
+ARG APP_VERSION=1.0.0
+```
+
+You can override an argument during the build:
+
+```bash
+docker build --build-arg APP_VERSION=2.0.0 -t my-app:2.0.0 .
+```
+
+Build arguments are useful for parameterizing image construction.
+
+Unlike `ENV`, an `ARG` variable is not automatically available in the final container environment.
+
+However, build arguments are not secret storage. Their values may appear in build metadata, logs, or other artifacts. Use dedicated build secrets for sensitive information.
+
+**8. EXPOSE**
+
+The `EXPOSE` instruction documents the network port on which the application listens.
+
+Example:
+
+```dockerfile
+EXPOSE 80
+```
+
+For TCP:
+
+```dockerfile
+EXPOSE 8080/tcp
+```
+
+For UDP:
+
+```dockerfile
+EXPOSE 53/udp
+```
+
+`EXPOSE` does not publish a port to the host.
+
+To publish a port, use the `-p` option when creating a container:
+
+```bash
+docker run -d -p 8080:80 nginx
+```
+
+**9. CMD**
+
+The `CMD` instruction defines the default command or arguments for a container.
+
+Example using exec form:
+
+```dockerfile
+CMD ["python", "app.py"]
+```
+
+Another example:
+
+```dockerfile
+CMD ["nginx", "-g", "daemon off;"]
+```
+
+Docker supports shell and exec forms.
+
+Exec form is generally preferred for application startup commands because it avoids an additional shell process and usually provides better signal handling.
+
+A Dockerfile should normally have only one effective `CMD` instruction. If multiple `CMD` instructions exist, the last one takes effect.
+
+**10. ENTRYPOINT**
+
+The `ENTRYPOINT` instruction defines the executable that runs when a container starts.
+
+Example:
+
+```dockerfile
+ENTRYPOINT ["python", "app.py"]
+```
+
+Unlike `CMD`, `ENTRYPOINT` is generally intended to define the main executable.
+
+You can combine `ENTRYPOINT` and `CMD`:
+
+```dockerfile
+ENTRYPOINT ["python"]
+CMD ["app.py"]
+```
+
+The resulting default command is:
+
+```bash
+python app.py
+```
+
+Arguments supplied when starting the container can replace the default `CMD` arguments.
+
+**11. USER**
+
+The `USER` instruction specifies the user used by subsequent `RUN` instructions and the default user for runtime commands.
+
+Example:
+
+```dockerfile
+RUN useradd --create-home appuser
+
+USER appuser
+```
+
+Using a non-root user is an important container security practice.
+
+However, the application must have appropriate permissions to access its required files and directories.
+
+**12. VOLUME**
+
+The `VOLUME` instruction declares a mount point for persistent or externally managed data.
+
+Example:
+
+```dockerfile
+VOLUME ["/var/lib/app"]
+```
+
+This declares a location intended for external storage.
+
+It does not create a named volume with a specific name. Docker may create an anonymous volume when a container is created without an explicit mount for that location.
+
+**13. LABEL**
+
+The `LABEL` instruction adds metadata to an image.
+
+Example:
+
+```dockerfile
+LABEL maintainer="DevOps Team"
+LABEL version="1.0"
+LABEL description="Example web application"
+```
+
+Labels are useful for identifying, organizing, and managing images.
+
+You can inspect labels using:
+
+```bash
+docker image inspect --format '{{json .Config.Labels}}' my-app
+```
+
+**14. HEALTHCHECK**
+
+The `HEALTHCHECK` instruction defines a command used to test whether a containerized application is healthy.
+
+Example:
+
+```dockerfile
+HEALTHCHECK --interval=30s --timeout=5s --retries=3 \
+    CMD curl -f http://localhost/ || exit 1
+```
+
+Docker uses the result to report container health status.
+
+A health check does not automatically restart an unhealthy container. Restart policies and health status are separate mechanisms.
+
+The health-check command also requires the relevant executable to exist in the image.
+
+**15. STOPSIGNAL**
+
+The `STOPSIGNAL` instruction specifies the signal Docker sends to the container's main process when stopping it.
+
+Example:
+
+```dockerfile
+STOPSIGNAL SIGTERM
+```
+
+`SIGTERM` is a common default for Linux containers.
+
+Applications should handle termination signals correctly to allow graceful shutdown.
+
+#### Building Your First Custom Docker Image
+
+Let's build a simple Nginx image containing a custom HTML page.
+
+First, create a project directory:
+
+```bash
+mkdir docker-web
+cd docker-web
+```
+
+Create an HTML file:
+
+```bash
+nano index.html
+```
+
+Add the following content:
+
+```html
+<!DOCTYPE html>
+<html>
+<head>
+    <title>RootBound Docker Lab</title>
+</head>
+<body>
+    <h1>Welcome to RootBound!</h1>
+    <p>This page is running inside a Docker container.</p>
+</body>
+</html>
+```
+
+Create a Dockerfile:
+
+```bash
+nano Dockerfile
+```
+
+Add the following instructions:
+
+```dockerfile
+FROM nginx:stable
+
+COPY index.html /usr/share/nginx/html/index.html
+
+EXPOSE 80
+
+CMD ["nginx", "-g", "daemon off;"]
+```
+
+Build the image:
+
+```bash
+docker build -t rootbound-web:1.0 .
+```
+
+Verify the image:
+
+```bash
+docker image ls
+```
+
+Run a container:
+
+```bash
+docker run -d \
+    --name rootbound-web \
+    -p 8080:80 \
+    rootbound-web:1.0
+```
+
+Test the application:
+
+```bash
+curl http://localhost:8080
+```
+
+You should receive the HTML content created earlier.
+
+You can also open the following address in a browser:
+
+```text
+http://localhost:8080
+```
+
+Inspect the image:
+
+```bash
+docker image inspect rootbound-web:1.0
+```
+
+Inspect the image history:
+
+```bash
+docker image history rootbound-web:1.0
+```
+
+Stop and remove the test container:
+
+```bash
+docker stop rootbound-web
+docker rm rootbound-web
+```
+
+The image remains available after removing the container.
+
+#### Understanding the Docker Build Context
+
+The build context is the directory or set of files supplied to the Docker builder.
+
+For example:
+
+```bash
+docker build -t my-app:1.0 .
+```
+
+The final `.` specifies the current directory as the build context.
+
+Files inside the context can be referenced by `COPY` and local `ADD` instructions.
+
+Files outside the build context cannot normally be copied using a relative path that escapes the context.
+
+For example:
+
+```dockerfile
+COPY ../config.json /app/config.json
+```
+
+This is not a valid way to access a file outside the build context.
+
+You should organize your project so that required build files are available within the selected context.
+
+**Important:** A large build context can slow down builds and may accidentally include sensitive or unnecessary files.
+
+#### Understanding .dockerignore
+
+The `.dockerignore` file specifies files and directories that should be excluded from the build context.
+
+It is placed in the root of the build context.
+
+Example project:
+
+```text
+my-app/
+├── Dockerfile
+├── .dockerignore
+├── package.json
+├── package-lock.json
+├── node_modules/
+├── .git/
+├── .env
+└── src/
+```
+
+Example `.dockerignore`:
+
+```text
+node_modules/
+.git/
+.env
+*.log
+.DS_Store
+```
+
+This prevents matching files from being sent as part of the build context.
+
+Benefits include:
+
+- Smaller build contexts.
+- Faster builds.
+- Reduced unnecessary file transfers.
+- Lower risk of accidentally including sensitive files.
+- More predictable build behavior.
+
+**Security Note:** Excluding `.env` from the build context does not replace proper secret management. Avoid copying credentials into image layers or embedding them in image metadata.
+
+#### Understanding Multi-Stage Builds
+
+Multi-stage builds allow you to use multiple build stages in a single Dockerfile.
+
+They are useful when an application requires compilers, development tools, or build dependencies that should not be included in the final image.
+
+Example:
+
+```dockerfile
+FROM golang:1.24 AS builder
+
+WORKDIR /app
+
+COPY . .
+
+RUN go build -o application .
+
+FROM debian:bookworm-slim
+
+WORKDIR /app
+
+COPY --from=builder /app/application /app/application
+
+CMD ["/app/application"]
+```
+
+The first stage:
+
+- Uses a Go development image.
+- Copies the application source code.
+- Compiles the application.
+
+The second stage:
+
+- Uses a smaller runtime image.
+- Copies only the compiled application.
+- Starts the application.
+
+Build the image:
+
+```bash
+docker build -t my-go-app:1.0 .
+```
+
+You can also build a specific stage:
+
+```bash
+docker build --target builder -t my-go-app:builder .
+```
+
+Multi-stage builds provide several advantages:
+
+- Smaller final images.
+- Fewer unnecessary packages.
+- Reduced attack surface.
+- Separation of build and runtime dependencies.
+- More efficient distribution.
+
+**Important:** The final image must still contain all runtime libraries and files required by the application. A smaller image is not useful if the application cannot run correctly.
+
+#### Improving Dockerfile Efficiency
+
+A well-designed Dockerfile improves build performance, image size, security, and maintainability.
+
+Consider the following example:
+
+```dockerfile
+FROM python:3.12-slim
+
+WORKDIR /app
+
+COPY requirements.txt .
+
+RUN pip install --no-cache-dir -r requirements.txt
+
+COPY . .
+
+RUN useradd --create-home appuser
+
+USER appuser
+
+CMD ["python", "app.py"]
+```
+
+This example follows several useful practices:
+
+- Uses a relatively small base image.
+- Copies dependency definitions before application source code.
+- Separates dependency installation from frequently changing source files.
+- Avoids retaining pip's download cache.
+- Runs the application as a non-root user.
+
+Additional best practices:
+
+1. Prefer trusted and maintained base images.
+2. Use explicit image tags or verified digests.
+3. Use `.dockerignore`.
+4. Avoid unnecessary packages and files.
+5. Use multi-stage builds when appropriate.
+6. Avoid embedding secrets in image layers.
+7. Run applications as non-root users whenever possible.
+8. Keep image construction instructions understandable.
+9. Review image vulnerabilities regularly.
+10. Rebuild images when important security updates become available.
+
+#### Building Images with BuildKit and Buildx
+
+Modern Docker builds commonly use BuildKit, an improved image-building backend.
+
+BuildKit provides capabilities such as:
+
+- More efficient build execution.
+- Improved caching.
+- Parallel execution of independent build steps.
+- Build secrets.
+- SSH forwarding.
+- Multi-platform builds.
+- Build cache export and import.
+
+Docker Buildx provides an extended build interface.
+
+Check Buildx:
+
+```bash
+docker buildx version
+```
+
+List available builders:
+
+```bash
+docker buildx ls
+```
+
+Build an image:
+
+```bash
+docker buildx build -t my-app:1.0 .
+```
+
+Build and load an image into the local Docker image store:
+
+```bash
+docker buildx build --load -t my-app:1.0 .
+```
+
+Build for multiple platforms:
+
+```bash
+docker buildx build \
+    --platform linux/amd64,linux/arm64 \
+    -t my-app:1.0 \
+    --push .
+```
+
+The `--push` option publishes the resulting image to a registry.
+
+For multi-platform publishing, the builder must support the requested platforms. This may require emulation or native builder nodes.
+
+**Important:** Buildx output behavior depends on the selected builder and output configuration. For example, a build using a non-default BuildKit driver may not automatically load the result into the local image store.
+
 ### Managing and Removing Images
+
+Docker provides commands for tagging, saving, loading, pruning, and removing images.
+
+Understanding image management is important for controlling disk usage and maintaining organized image repositories.
+
+#### Tagging Docker Images
+
+The `docker image tag` command creates another reference to an existing local image.
+
+Syntax:
+
+```bash
+docker image tag SOURCE_IMAGE[:TAG] TARGET_IMAGE[:TAG]
+```
+
+Example:
+
+```bash
+docker image tag nginx:latest nginx:stable
+```
+
+You can now list the image references:
+
+```bash
+docker image ls nginx
+```
+
+Tag a custom image with another version:
+
+```bash
+docker image tag rootbound-web:1.0 rootbound-web:latest
+```
+
+Tag an image for a private registry:
+
+```bash
+docker image tag rootbound-web:1.0 \
+    registry.example.com/team/rootbound-web:1.0
+```
+
+Tagging does not rebuild the image or create an independent copy of its filesystem layers. It creates another image reference to the same underlying image content.
+
+This is useful when preparing images for publishing or managing different release references.
+
+#### Pushing Images to a Registry
+
+The `docker push` command uploads an image to a registry.
+
+Syntax:
+
+```bash
+docker push IMAGE[:TAG]
+```
+
+Before pushing, make sure:
+
+- The image has the correct registry and repository name.
+- You are authenticated with the registry.
+- You have permission to publish to the repository.
+- The image has the intended tag.
+
+Example:
+
+```bash
+docker login
+```
+
+Tag the image for Docker Hub:
+
+```bash
+docker image tag rootbound-web:1.0 \
+    YOUR_DOCKERHUB_USERNAME/rootbound-web:1.0
+```
+
+Push the image:
+
+```bash
+docker push YOUR_DOCKERHUB_USERNAME/rootbound-web:1.0
+```
+
+You can then pull it from another Docker host:
+
+```bash
+docker pull YOUR_DOCKERHUB_USERNAME/rootbound-web:1.0
+```
+
+Replace `YOUR_DOCKERHUB_USERNAME` with your actual Docker Hub username.
+
+For a private registry:
+
+```bash
+docker login registry.example.com
+```
+
+Tag the image:
+
+```bash
+docker image tag rootbound-web:1.0 \
+    registry.example.com/team/rootbound-web:1.0
+```
+
+Push it:
+
+```bash
+docker push registry.example.com/team/rootbound-web:1.0
+```
+
+**Important:** Publishing an image makes it available according to the registry repository's visibility and access settings. Check that the image does not contain credentials, private keys, or confidential files before pushing it.
+
+#### Removing a Specific Image
+
+Use `docker image rm` to remove an image reference from the local image store.
+
+Syntax:
+
+```bash
+docker image rm IMAGE
+```
+
+Example:
+
+```bash
+docker image rm nginx:latest
+```
+
+You can also use the image ID:
+
+```bash
+docker image rm IMAGE_ID
+```
+
+Remove multiple images:
+
+```bash
+docker image rm nginx ubuntu:24.04 redis:7
+```
+
+Docker may refuse to remove an image if it is referenced by existing containers.
+
+In that case, inspect the containers using the image:
+
+```bash
+docker container ls -a
+```
+
+If the containers are no longer needed, remove them first:
+
+```bash
+docker container rm CONTAINER_NAME
+```
+
+Then remove the image:
+
+```bash
+docker image rm IMAGE_NAME
+```
+
+**Important:** Removing an image does not remove containers that were already created from it. Existing containers can continue using their image layers.
+
+#### Understanding Forced Image Removal
+
+Docker provides the `-f` or `--force` option:
+
+```bash
+docker image rm -f nginx:latest
+```
+
+Forced removal can remove an image reference even when it is associated with stopped containers.
+
+However, this does not mean that all image data required by existing containers is immediately deleted.
+
+Use forced removal carefully, especially on systems hosting important workloads.
+
+#### Removing Dangling Images
+
+Dangling images are images that are not currently associated with a repository or tag reference.
+
+List dangling images:
+
+```bash
+docker image ls --filter dangling=true
+```
+
+Remove dangling images:
+
+```bash
+docker image prune
+```
+
+Docker asks for confirmation before removing eligible dangling images.
+
+Skip the confirmation prompt:
+
+```bash
+docker image prune -f
+```
+
+This command is useful for reclaiming storage from unused image layers and references.
+
+#### Removing Unused Images
+
+To remove images that are not referenced by any existing container, use:
+
+```bash
+docker image prune -a
+```
+
+This removes unused images beyond only dangling images.
+
+To avoid the confirmation prompt:
+
+```bash
+docker image prune -a -f
+```
+
+You can also apply filters.
+
+For example, remove unused images older than 24 hours:
+
+```bash
+docker image prune -a --filter "until=24h"
+```
+
+**Important:** An image that is not currently used by a container may still be needed for a future deployment. Review cleanup targets before removing them.
+
+#### Removing Images and Other Docker Resources
+
+Docker also provides commands for cleaning up multiple types of unused resources.
+
+Check current Docker disk usage:
+
+```bash
+docker system df
+```
+
+Display detailed usage:
+
+```bash
+docker system df -v
+```
+
+Remove unused resources:
+
+```bash
+docker system prune
+```
+
+This generally removes:
+
+- Stopped containers.
+- Unused networks.
+- Dangling images.
+- Build cache that is eligible for pruning.
+
+To remove all unused images as well:
+
+```bash
+docker system prune -a
+```
+
+To include unused volumes:
+
+```bash
+docker system prune --volumes
+```
+
+**Warning:** Docker cleanup commands can permanently remove resources and data.
+
+In particular, volumes may contain application databases, uploaded files, or other persistent data.
+
+Do not run broad cleanup commands on production systems without first inspecting what will be removed and confirming that important data is backed up.
+
+#### Saving Docker Images to a File
+
+Docker can export an image into an archive file.
+
+Use:
+
+```bash
+docker image save -o image-backup.tar nginx:latest
+```
+
+The `docker image save` command stores the image and its associated layers and tags in an archive.
+
+You can save multiple images:
+
+```bash
+docker image save -o images.tar nginx:latest ubuntu:24.04 redis:7
+```
+
+This is useful when transferring images between machines without directly accessing a registry.
+
+#### Loading Docker Images from a File
+
+Use `docker image load` to import an image archive created with `docker image save`.
+
+Example:
+
+```bash
+docker image load -i image-backup.tar
+```
+
+Verify that the image was imported:
+
+```bash
+docker image ls
+```
+
+The loaded image can then be used to create containers.
+
+**Important:** `docker image save` and `docker image load` operate on images. They are different from `docker export` and `docker import`, which deal with container filesystem exports and do not preserve image metadata in the same way.
+
+#### Exporting and Importing Images: Understanding the Difference
+
+Docker provides two pairs of commands that are easy to confuse.
+
+| Commands | Purpose |
+|---|---|
+| `docker image save` | Saves an image, including image layers and metadata. |
+| `docker image load` | Loads a saved image archive. |
+| `docker container export` | Exports a container's filesystem as a tar archive. |
+| `docker image import` | Creates a new image from a filesystem archive. |
+
+For normal image backup and transfer, use:
+
+```bash
+docker image save
+docker image load
+```
+
+For exporting a container filesystem, use:
+
+```bash
+docker container export
+```
+
+For creating an image from a filesystem archive, use:
+
+```bash
+docker image import
+```
+
+These commands are not interchangeable.
+
+#### Best Practices for Docker Image Management
+
+Follow these practices to maintain clean, secure, and efficient Docker environments:
+
+1. Use trusted and maintained base images.
+2. Prefer explicit version tags instead of relying on `latest`.
+3. Use image digests when deployment reproducibility requires exact artifacts.
+4. Keep Dockerfiles organized and understandable.
+5. Use `.dockerignore` to exclude unnecessary files.
+6. Apply multi-stage builds when they reduce the final image size.
+7. Avoid including development tools in production images.
+8. Never store secrets inside Dockerfiles or image layers.
+9. Inspect image metadata and build history when troubleshooting.
+10. Remove unused images only after reviewing their dependencies.
+11. Back up important images when registry access is unavailable or unreliable.
+12. Scan images for vulnerabilities before deploying them.
+13. Rebuild images to incorporate important security updates.
+14. Use appropriate tags to organize image versions.
+15. Verify image architecture and compatibility before deployment.
+
+#### Common Docker Image Commands
+
+| Command | Description |
+|---|---|
+| `docker image ls` | List local images. |
+| `docker image pull IMAGE` | Download an image. |
+| `docker image inspect IMAGE` | Display image metadata. |
+| `docker image history IMAGE` | Display image history. |
+| `docker image tag SOURCE TARGET` | Create another image reference. |
+| `docker image push IMAGE` | Upload an image to a registry. |
+| `docker image rm IMAGE` | Remove an image reference. |
+| `docker image prune` | Remove dangling images. |
+| `docker image prune -a` | Remove unused images. |
+| `docker image save` | Save images to an archive. |
+| `docker image load` | Load images from an archive. |
+| `docker build -t NAME .` | Build an image from a Dockerfile. |
+| `docker search TERM` | Search Docker Hub repositories. |
+| `docker system df` | Display Docker disk usage. |
+| `docker buildx imagetools inspect IMAGE` | Inspect image manifest and platform information. |
+
+#### Summary
+
+Docker Images provide the templates used to create containers. They contain application files, dependencies, configuration, and metadata, and are distributed through container registries.
+
+Understanding image layers and caching helps improve build performance and storage efficiency. Registries make it possible to find, download, and publish images, while inspection commands provide valuable information about image configuration and history.
+
+Dockerfiles allow developers to define repeatable image-building processes. By using appropriate base images, build instructions, multi-stage builds, and `.dockerignore`, it is possible to create smaller, more maintainable, and more secure images.
+
+Finally, proper image management ensures that Docker environments remain organized, efficient, and reliable.
+
+**Additional Resources:**
+
+- Docker Images Documentation: https://docs.docker.com/get-started/docker-concepts/building-images/
+- Dockerfile Reference: https://docs.docker.com/reference/dockerfile/
+- Docker Build Documentation: https://docs.docker.com/build/
+- Docker Hub: https://hub.docker.com/
+- Docker CLI Reference: https://docs.docker.com/reference/cli/docker/image/
+- Docker Buildx Documentation: https://docs.docker.com/build/buildx/
 
 ---
 
