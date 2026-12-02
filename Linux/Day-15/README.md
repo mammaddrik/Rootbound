@@ -499,9 +499,56 @@
       - [Summary](#summary-6)
   - [Docker Compose](#docker-compose)
     - [Understanding Docker Compose](#understanding-docker-compose)
+      - [What Is Docker Compose?](#what-is-docker-compose)
+      - [Understanding Docker Compose Architecture](#understanding-docker-compose-architecture)
+      - [Understanding Docker Compose Versions](#understanding-docker-compose-versions)
+      - [Installing Docker Compose](#installing-docker-compose)
+      - [Understanding Compose Projects](#understanding-compose-projects)
+      - [Understanding the Compose File](#understanding-the-compose-file)
+      - [Understanding Docker Compose Commands](#understanding-docker-compose-commands)
     - [Writing Compose Files](#writing-compose-files)
+      - [Understanding YAML Syntax](#understanding-yaml-syntax)
+      - [Defining Services](#defining-services)
+      - [Specifying Container Images](#specifying-container-images)
+      - [Building Images with Docker Compose](#building-images-with-docker-compose)
+      - [Configuring Container Names](#configuring-container-names)
+      - [Configuring Port Mapping](#configuring-port-mapping)
+      - [Configuring Environment Variables](#configuring-environment-variables)
+      - [Using Environment Files](#using-environment-files)
+      - [Configuring Volumes](#configuring-volumes)
+      - [Configuring Restart Policies](#configuring-restart-policies)
+      - [Configuring Health Checks](#configuring-health-checks)
+      - [Understanding Service Dependencies](#understanding-service-dependencies)
+      - [Understanding Compose File Validation](#understanding-compose-file-validation)
     - [Managing Multi-Container Applications](#managing-multi-container-applications)
+      - [Understanding Multi-Container Applications](#understanding-multi-container-applications)
+      - [Building a Multi-Container Application](#building-a-multi-container-application)
+      - [Starting a Compose Application](#starting-a-compose-application)
+      - [Listing Compose Services](#listing-compose-services)
+      - [Understanding Service Scaling](#understanding-service-scaling)
+      - [Understanding Service Communication](#understanding-service-communication)
+      - [Understanding Service Startup and Shutdown Order](#understanding-service-startup-and-shutdown-order)
+      - [Understanding Profiles](#understanding-profiles)
+      - [Understanding Multiple Compose Files](#understanding-multiple-compose-files)
+      - [Understanding One-Off Containers](#understanding-one-off-containers)
     - [Managing Compose Services and Networks](#managing-compose-services-and-networks)
+      - [Managing Compose Services](#managing-compose-services)
+      - [Stopping and Removing Applications](#stopping-and-removing-applications)
+      - [Executing Commands Inside Services](#executing-commands-inside-services)
+      - [Viewing Service Logs](#viewing-service-logs)
+      - [Rebuilding Services](#rebuilding-services)
+      - [Understanding Compose Networks](#understanding-compose-networks)
+      - [Creating Custom Networks](#creating-custom-networks)
+      - [Understanding Network Isolation](#understanding-network-isolation-1)
+      - [Configuring Network Drivers](#configuring-network-drivers)
+      - [Configuring Network Subnets and Gateways](#configuring-network-subnets-and-gateways)
+      - [Configuring External Networks](#configuring-external-networks)
+      - [Inspecting Compose Networks](#inspecting-compose-networks)
+      - [Understanding Network Aliases](#understanding-network-aliases)
+      - [Managing Network Configuration Safely](#managing-network-configuration-safely)
+      - [Troubleshooting Docker Compose Applications](#troubleshooting-docker-compose-applications)
+      - [Understanding Docker Compose Best Practices](#understanding-docker-compose-best-practices)
+      - [Summary](#summary-7)
   - [Container Security and Best Practices](#container-security-and-best-practices)
     - [Understanding Container Security Risks](#understanding-container-security-risks)
     - [Managing Container Privileges](#managing-container-privileges)
@@ -17709,15 +17756,1882 @@ Finally, tools such as `docker stats`, `docker inspect`, `docker top`, and cgrou
 
 ---
 
+
 ## Docker Compose
+
+Docker Compose is a tool for defining, configuring, and managing multi-container Docker applications.
+
+Instead of manually creating and managing each container with separate Docker commands, Docker Compose allows developers and administrators to describe an entire application stack in a single YAML configuration file.
+
+A Compose application can include multiple services, networks, volumes, environment variables, health checks, and other configuration options.
+
+For example, a web application may require:
+
+- A web server running Nginx.
+- An application service running Python or Node.js.
+- A database running PostgreSQL or MySQL.
+- A Redis service for caching.
+- Persistent storage for application data.
+
+Docker Compose makes it possible to define and manage these components together.
 
 ### Understanding Docker Compose
 
+#### What Is Docker Compose?
+
+Docker Compose is a tool that simplifies the management of multi-container applications.
+
+It uses YAML files to describe the desired application configuration.
+
+Instead of running multiple commands such as:
+
+```bash
+docker network create app-network
+
+docker volume create db-data
+
+docker run -d \
+    --name database \
+    --network app-network \
+    -v db-data:/var/lib/postgresql/data \
+    -e POSTGRES_PASSWORD=secret \
+    postgres
+
+docker run -d \
+    --name web \
+    --network app-network \
+    -p 8080:80 \
+    nginx
+```
+
+You can define the same application structure in a Compose file.
+
+```yaml
+services:
+  database:
+    image: postgres
+    environment:
+      POSTGRES_PASSWORD: secret
+    volumes:
+      - db-data:/var/lib/postgresql/data
+
+  web:
+    image: nginx
+    ports:
+      - "8080:80"
+
+volumes:
+  db-data:
+```
+
+Then start the application using:
+
+```bash
+docker compose up -d
+```
+
+Docker Compose automatically creates the required containers, networks, and volumes according to the configuration.
+
+**Important:** Compose is declarative. You describe the desired application state, and Compose uses the Docker Engine API to create or update the required resources.
+
+#### Understanding Docker Compose Architecture
+
+Docker Compose works with Docker Engine to manage application components.
+
+Its main components include:
+
+| Component | Description |
+|---|---|
+| Compose CLI | Provides commands for managing Compose applications. |
+| Compose File | Defines services, networks, volumes, and configurations. |
+| Docker Engine | Creates and manages containers and other resources. |
+| Services | Define the application's containerized components. |
+| Networks | Enable communication between services. |
+| Volumes | Provide persistent storage for container data. |
+
+A simplified architecture looks like this:
+
+```text
++--------------------------------------+
+|          Docker Compose CLI          |
++--------------------------------------+
+                   |
+                   v
++--------------------------------------+
+|          compose.yaml                |
+|                                      |
+|  Services                            |
+|  Networks                            |
+|  Volumes                             |
+|  Configurations                      |
++--------------------------------------+
+                   |
+                   v
++--------------------------------------+
+|             Docker Engine            |
++--------------------------------------+
+          |             |             |
+          v             v             v
+     +---------+   +---------+   +---------+
+     | Web     |   | App     |   | Database|
+     | Service |   | Service |   | Service |
+     +---------+   +---------+   +---------+
+          |             |             |
+          +-------------+-------------+
+                        |
+                   Docker Network
+```
+
+Compose coordinates the lifecycle of the services while Docker Engine manages the underlying containers.
+
+#### Understanding Docker Compose Versions
+
+Docker Compose has evolved through different implementations.
+
+**Docker Compose V1**
+
+The original implementation used the standalone `docker-compose` command.
+
+Example:
+
+```bash
+docker-compose up -d
+```
+
+Compose V1 used Python and is no longer maintained.
+
+**Docker Compose V2**
+
+Compose V2 is integrated into the Docker CLI as a plugin.
+
+It uses the following command format:
+
+```bash
+docker compose up -d
+```
+
+The space between `docker` and `compose` is intentional.
+
+Modern Docker installations generally use Compose V2.
+
+Check the installed version:
+
+```bash
+docker compose version
+```
+
+Inspect available Compose commands:
+
+```bash
+docker compose --help
+```
+
+Throughout this documentation, the modern `docker compose` syntax is used.
+
+#### Installing Docker Compose
+
+Docker Compose V2 is commonly installed as a Docker CLI plugin.
+
+On many Linux systems, installing Docker's Compose plugin can be done using the package manager.
+
+On Ubuntu or Debian:
+
+```bash
+sudo apt update
+
+sudo apt install docker-compose-plugin
+```
+
+On Fedora:
+
+```bash
+sudo dnf install docker-compose-plugin
+```
+
+Package availability depends on the configured repositories and Docker installation method.
+
+Verify the installation:
+
+```bash
+docker compose version
+```
+
+If Docker Compose is unavailable, check the installed Docker CLI plugins:
+
+```bash
+docker info
+```
+
+You can also inspect the plugin directory:
+
+```bash
+docker info --format '{{json .ClientInfo.Plugins}}'
+```
+
+#### Understanding Compose Projects
+
+A Compose project represents an application managed by a Compose file.
+
+A project usually contains:
+
+- One or more services.
+- One or more networks.
+- Zero or more named volumes.
+- Service-specific configurations.
+
+For example, consider a project named `myapp`:
+
+```text
+myapp/
+|
++---- compose.yaml
+|
++---- Dockerfile
+|
++---- app/
+|       |
+|       +---- main.py
+|
++---- nginx/
+|       |
+|       +---- nginx.conf
+|
++---- database/
+        |
+        +---- init.sql
+```
+
+Start the project:
+
+```bash
+docker compose up -d
+```
+
+Compose normally uses the project directory name as the default project name.
+
+You can specify a different project name:
+
+```bash
+docker compose -p production up -d
+```
+
+The project name helps distinguish resources belonging to different Compose applications.
+
+For example, resources may receive names similar to:
+
+```text
+production-web-1
+production-database-1
+production_default
+```
+
+Exact resource names depend on the Compose configuration and naming rules.
+
+#### Understanding the Compose File
+
+The default Compose configuration filename is commonly:
+
+```text
+compose.yaml
+```
+
+Other supported names include:
+
+```text
+compose.yml
+docker-compose.yaml
+docker-compose.yml
+```
+
+A basic Compose file looks like this:
+
+```yaml
+services:
+  web:
+    image: nginx
+    ports:
+      - "8080:80"
+
+  database:
+    image: postgres
+    environment:
+      POSTGRES_PASSWORD: example
+```
+
+The main sections include:
+
+| Section | Purpose |
+|---|---|
+| `services` | Defines application services. |
+| `networks` | Defines custom networks. |
+| `volumes` | Defines named volumes. |
+| `configs` | Defines configuration objects. |
+| `secrets` | Defines sensitive configuration data. |
+
+Some Compose features depend on the Compose implementation and Docker platform.
+
+The top-level `version` field is obsolete in the modern Compose Specification and is generally unnecessary.
+
+#### Understanding Docker Compose Commands
+
+Docker Compose provides commands for managing application lifecycle and configuration.
+
+| Command | Purpose |
+|---|---|
+| `docker compose up` | Creates and starts services. |
+| `docker compose down` | Stops and removes project containers and networks. |
+| `docker compose start` | Starts existing stopped containers. |
+| `docker compose stop` | Stops running services. |
+| `docker compose restart` | Restarts services. |
+| `docker compose ps` | Lists project containers. |
+| `docker compose logs` | Displays service logs. |
+| `docker compose exec` | Executes a command inside a running service container. |
+| `docker compose run` | Creates and runs a one-off service container. |
+| `docker compose build` | Builds or rebuilds service images. |
+| `docker compose pull` | Downloads service images. |
+| `docker compose push` | Pushes service images to registries. |
+| `docker compose config` | Validates and renders the Compose configuration. |
+| `docker compose images` | Lists images used by services. |
+| `docker compose top` | Displays running processes in service containers. |
+
+These commands make it possible to manage an entire application without manually interacting with every container.
+
 ### Writing Compose Files
+
+#### Understanding YAML Syntax
+
+Docker Compose configuration files use YAML.
+
+YAML is a human-readable data serialization format commonly used for configuration files.
+
+YAML relies on indentation to represent nested structures.
+
+For example:
+
+```yaml
+services:
+  web:
+    image: nginx
+    ports:
+      - "8080:80"
+```
+
+This structure represents:
+
+- A top-level `services` section.
+- A service named `web`.
+- An image named `nginx`.
+- A port mapping from host port 8080 to container port 80.
+
+Important YAML rules include:
+
+1. Use consistent indentation.
+2. Spaces are used instead of tabs.
+3. Key-value pairs use a colon.
+4. Lists use hyphens.
+5. Strings can be quoted when necessary.
+6. Indentation determines the configuration hierarchy.
+
+Incorrect indentation can cause YAML parsing errors or unexpected configuration behavior.
+
+#### Defining Services
+
+The `services` section defines the containers that make up an application.
+
+Each service has a unique name within the Compose project.
+
+Example:
+
+```yaml
+services:
+  web:
+    image: nginx
+
+  database:
+    image: postgres
+
+  cache:
+    image: redis
+```
+
+This configuration defines three services:
+
+- `web`
+- `database`
+- `cache`
+
+Each service can have its own image, environment variables, volumes, ports, networks, and other configuration options.
+
+**Important:** A Compose service describes how containers should be created. It is not itself a running container.
+
+#### Specifying Container Images
+
+Use the `image` property to specify the container image.
+
+Example:
+
+```yaml
+services:
+  web:
+    image: nginx:alpine
+```
+
+You can specify an exact version:
+
+```yaml
+services:
+  database:
+    image: postgres:16
+```
+
+You can also use an image from a private registry:
+
+```yaml
+services:
+  app:
+    image: registry.example.com/myapp:1.0
+```
+
+For reproducible deployments, prefer explicitly maintained image versions or immutable image digests rather than relying on a moving `latest` tag.
+
+#### Building Images with Docker Compose
+
+Compose can build images using a Dockerfile.
+
+For example:
+
+```text
+myapp/
+|
++---- compose.yaml
+|
++---- Dockerfile
+|
++---- app/
+        |
+        +---- main.py
+```
+
+Compose file:
+
+```yaml
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+```
+
+The `context` specifies the build context directory.
+
+The `dockerfile` property specifies which Dockerfile to use.
+
+Build the image:
+
+```bash
+docker compose build
+```
+
+Build and start the service:
+
+```bash
+docker compose up -d --build
+```
+
+You can also define an image name:
+
+```yaml
+services:
+  app:
+    build:
+      context: .
+    image: myapp:1.0
+```
+
+This gives the built image a specific name and tag.
+
+#### Configuring Container Names
+
+The `container_name` property allows you to specify a custom container name.
+
+Example:
+
+```yaml
+services:
+  web:
+    image: nginx
+    container_name: my-web-server
+```
+
+This creates a container with the specified name.
+
+However, using `container_name` can prevent Compose from scaling that service to multiple containers.
+
+For scalable services, it is generally better to let Compose generate container names automatically.
+
+#### Configuring Port Mapping
+
+The `ports` property publishes container ports to the host.
+
+Example:
+
+```yaml
+services:
+  web:
+    image: nginx
+    ports:
+      - "8080:80"
+```
+
+The format is:
+
+```text
+HOST_PORT:CONTAINER_PORT
+```
+
+This maps host port 8080 to container port 80.
+
+Access the service through:
+
+```text
+http://localhost:8080
+```
+
+You can also bind the published port to a specific host IP address:
+
+```yaml
+services:
+  web:
+    image: nginx
+    ports:
+      - "127.0.0.1:8080:80"
+```
+
+This restricts publication to the host's loopback interface.
+
+Publishing without a specific host IP commonly binds to all host interfaces, which may expose the service externally depending on host networking and firewall configuration.
+
+**Important:** `expose` and `ports` have different purposes.
+
+Example:
+
+```yaml
+services:
+  app:
+    image: nginx
+    expose:
+      - "80"
+```
+
+`expose` documents or makes the container port available to other connected services, but does not publish it to the host.
+
+#### Configuring Environment Variables
+
+The `environment` property defines environment variables inside a container.
+
+Example:
+
+```yaml
+services:
+  app:
+    image: myapp:1.0
+    environment:
+      APP_ENV: production
+      APP_PORT: 3000
+      LOG_LEVEL: info
+```
+
+You can also use list syntax:
+
+```yaml
+services:
+  app:
+    image: myapp:1.0
+    environment:
+      - APP_ENV=production
+      - APP_PORT=3000
+```
+
+Environment variables are commonly used to configure applications without rebuilding their images.
+
+However, environment variables are not a secure secret-management mechanism.
+
+Avoid placing passwords, API keys, or other sensitive values directly in Compose files committed to source control.
+
+#### Using Environment Files
+
+Docker Compose supports `.env` files for variable interpolation.
+
+Create a file named `.env`:
+
+```env
+APP_ENV=production
+APP_PORT=8080
+DB_NAME=mydatabase
+```
+
+Use these variables inside the Compose file:
+
+```yaml
+services:
+  app:
+    image: myapp:1.0
+    environment:
+      APP_ENV: ${APP_ENV}
+      APP_PORT: ${APP_PORT}
+```
+
+Compose reads the default project `.env` file for interpolation.
+
+You can also specify an environment file for a service:
+
+```yaml
+services:
+  app:
+    image: myapp:1.0
+    env_file:
+      - ./app.env
+```
+
+The distinction is important:
+
+- `.env` is commonly used for Compose file interpolation.
+- `env_file` passes variables from a specified file into the container environment.
+
+An environment file should be protected if it contains sensitive information.
+
+Add sensitive local files to `.gitignore`:
+
+```gitignore
+.env
+app.env
+```
+
+Do not assume `.env` values are automatically injected into every container. They must be referenced or passed through the appropriate service configuration.
+
+#### Configuring Volumes
+
+Volumes allow containers to persist data beyond the lifecycle of an individual container.
+
+Example:
+
+```yaml
+services:
+  database:
+    image: postgres
+    volumes:
+      - db-data:/var/lib/postgresql/data
+
+volumes:
+  db-data:
+```
+
+This creates a named volume called `db-data`.
+
+Docker manages the volume and mounts it into the database container.
+
+You can also use bind mounts:
+
+```yaml
+services:
+  web:
+    image: nginx
+    volumes:
+      - ./html:/usr/share/nginx/html:ro
+```
+
+This maps the local `html` directory into the container as read-only.
+
+Common volume formats include:
+
+| Format | Description |
+|---|---|
+| `volume-name:/container/path` | Named volume. |
+| `./local-path:/container/path` | Relative bind mount. |
+| `/absolute/path:/container/path` | Absolute bind mount. |
+| `./config:/etc/app:ro` | Read-only bind mount. |
+
+Named volumes are generally preferable for application data managed by Docker.
+
+Bind mounts are useful for development, configuration files, and direct access to host files.
+
+#### Configuring Restart Policies
+
+Restart policies determine whether containers should be restarted after stopping or exiting.
+
+Compose supports the `restart` property.
+
+Common values include:
+
+| Policy | Behavior |
+|---|---|
+| `no` | Does not automatically restart the container. |
+| `always` | Always attempts to restart the container. |
+| `on-failure` | Restarts when the container exits with a non-zero status. |
+| `unless-stopped` | Restarts unless the container has been explicitly stopped. |
+
+Example:
+
+```yaml
+services:
+  web:
+    image: nginx
+    restart: unless-stopped
+```
+
+Another example:
+
+```yaml
+services:
+  worker:
+    image: myworker:1.0
+    restart: on-failure
+```
+
+Restart policies help maintain application availability after unexpected container exits.
+
+However, a restart policy is not a complete application recovery strategy.
+
+#### Configuring Health Checks
+
+Health checks allow Docker to determine whether a containerized application is functioning correctly according to a specified command.
+
+Example:
+
+```yaml
+services:
+  web:
+    image: nginx
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost/"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+```
+
+Important properties include:
+
+| Property | Purpose |
+|---|---|
+| `test` | Command used to check application health. |
+| `interval` | Time between health checks. |
+| `timeout` | Maximum time allowed for a check. |
+| `retries` | Number of consecutive failures before unhealthy status. |
+| `start_period` | Initial period during which startup failures receive special treatment. |
+
+The health-check command must exist inside the container image.
+
+For example, a minimal image may not contain `curl`.
+
+Inspect container health:
+
+```bash
+docker compose ps
+```
+
+Inspect detailed health information:
+
+```bash
+docker inspect web-container
+```
+
+A container can be running but unhealthy.
+
+**Important:** A health check does not automatically restart an unhealthy container. Restart policies generally react to process exit, not merely to an unhealthy health status.
+
+#### Understanding Service Dependencies
+
+The `depends_on` property defines dependencies between services.
+
+Example:
+
+```yaml
+services:
+  database:
+    image: postgres
+    environment:
+      POSTGRES_PASSWORD: example
+
+  app:
+    image: myapp:1.0
+    depends_on:
+      - database
+```
+
+This establishes a startup and shutdown dependency relationship.
+
+However, basic `depends_on` does not guarantee that the database is ready to accept connections.
+
+It primarily controls service startup order.
+
+For readiness-aware dependencies, use health checks and the long-form syntax:
+
+```yaml
+services:
+  database:
+    image: postgres
+    environment:
+      POSTGRES_PASSWORD: example
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  app:
+    image: myapp:1.0
+    depends_on:
+      database:
+        condition: service_healthy
+```
+
+Now Compose can wait for the database health check to succeed before starting the dependent application service.
+
+The application should still implement connection retries because dependencies can become unavailable after startup.
+
+#### Understanding Compose File Validation
+
+Before starting an application, validate the Compose configuration.
+
+Run:
+
+```bash
+docker compose config
+```
+
+This command parses and renders the effective configuration.
+
+Validate quietly:
+
+```bash
+docker compose config -q
+```
+
+Inspect the services:
+
+```bash
+docker compose config --services
+```
+
+Inspect the configured volumes:
+
+```bash
+docker compose config --volumes
+```
+
+This is useful for identifying:
+
+- YAML syntax errors.
+- Invalid service properties.
+- Missing variable substitutions.
+- Configuration conflicts.
+- Unexpected merged settings.
+
+Be careful when sharing rendered configuration because interpolated environment variables may reveal sensitive values.
 
 ### Managing Multi-Container Applications
 
+#### Understanding Multi-Container Applications
+
+A multi-container application is an application whose components run in separate containers.
+
+Instead of placing an entire application stack in one container, each component is separated according to its responsibility.
+
+For example, a typical web application may contain:
+
+```text
++--------------------------------------+
+|             Web Application          |
++--------------------------------------+
+|                                      |
+|  +-------------+                     |
+|  |   Nginx     |                     |
+|  | Web Server  |                     |
+|  +-------------+                     |
+|         |                            |
+|         v                            |
+|  +-------------+                     |
+|  | Application |                     |
+|  |   Service   |                     |
+|  +-------------+                     |
+|         |                            |
+|         v                            |
+|  +-------------+                     |
+|  |  Database   |                     |
+|  | PostgreSQL  |                     |
+|  +-------------+                     |
+|                                      |
++--------------------------------------+
+```
+
+Each service can be developed, configured, scaled, and updated independently.
+
+#### Building a Multi-Container Application
+
+Consider a simple application containing:
+
+- Nginx as a web server.
+- PostgreSQL as a database.
+- Redis as a caching service.
+
+Create a project directory:
+
+```bash
+mkdir compose-project
+
+cd compose-project
+```
+
+Create a Compose file:
+
+```bash
+nano compose.yaml
+```
+
+Add the following configuration:
+
+```yaml
+services:
+
+  web:
+    image: nginx:alpine
+    ports:
+      - "8080:80"
+    depends_on:
+      - app
+    networks:
+      - frontend
+
+  app:
+    image: alpine
+    command: ["sh", "-c", "while true; do sleep 3600; done"]
+    networks:
+      - frontend
+      - backend
+
+  database:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: appdb
+      POSTGRES_USER: appuser
+      POSTGRES_PASSWORD: change-me
+    volumes:
+      - database-data:/var/lib/postgresql/data
+    networks:
+      - backend
+
+  cache:
+    image: redis:alpine
+    networks:
+      - backend
+
+volumes:
+  database-data:
+
+networks:
+  frontend:
+  backend:
+```
+
+This configuration defines four services.
+
+The `web` service is connected to the frontend network.
+
+The `app` service connects to both frontend and backend networks.
+
+The database and cache services are connected to the backend network.
+
+The database stores persistent data in a named volume.
+
+The example demonstrates service organization and networking. The application container is intentionally a placeholder rather than a functioning application.
+
+#### Starting a Compose Application
+
+Start all services:
+
+```bash
+docker compose up
+```
+
+Run services in the background:
+
+```bash
+docker compose up -d
+```
+
+Build images before starting:
+
+```bash
+docker compose up -d --build
+```
+
+Pull images before starting:
+
+```bash
+docker compose pull
+```
+
+Start a specific service and its required dependencies:
+
+```bash
+docker compose up -d database
+```
+
+Compose creates the required resources and starts the requested services.
+
+#### Listing Compose Services
+
+Display service containers:
+
+```bash
+docker compose ps
+```
+
+Display all containers, including stopped containers:
+
+```bash
+docker compose ps -a
+```
+
+List configured services:
+
+```bash
+docker compose config --services
+```
+
+Display the project name:
+
+```bash
+docker compose ls
+```
+
+These commands help administrators understand which services belong to a Compose project and their current states.
+
+#### Understanding Service Scaling
+
+Compose supports running multiple container instances of a service.
+
+For example:
+
+```bash
+docker compose up -d --scale app=3
+```
+
+This requests three instances of the `app` service.
+
+List the resulting containers:
+
+```bash
+docker compose ps
+```
+
+Scaling is useful for testing distributed workloads and increasing the number of application workers.
+
+However, scaling requires appropriate application architecture.
+
+For example:
+
+- The application should support multiple instances.
+- Shared state should be stored outside individual containers.
+- Services must be able to handle concurrent requests.
+- Traffic distribution may require a load balancer.
+
+Avoid setting a fixed `container_name` for a service that needs to be scaled.
+
+Also, publishing the same fixed host port from multiple replicas can cause port conflicts.
+
+#### Understanding Service Communication
+
+Services in the same Compose network can communicate using service names.
+
+For example, if a service is named `database`, another service can usually connect to it using:
+
+```text
+database:5432
+```
+
+Example application configuration:
+
+```yaml
+services:
+  app:
+    image: myapp:1.0
+    environment:
+      DATABASE_HOST: database
+      DATABASE_PORT: 5432
+    depends_on:
+      - database
+
+  database:
+    image: postgres:16
+```
+
+Compose provides service-name DNS resolution on its networks.
+
+You generally should not use dynamically assigned container IP addresses in application configuration.
+
+Service names provide a more stable discovery mechanism.
+
+#### Understanding Service Startup and Shutdown Order
+
+Compose uses dependency relationships to determine startup and shutdown order.
+
+For example:
+
+```yaml
+services:
+  database:
+    image: postgres:16
+
+  app:
+    image: myapp:1.0
+    depends_on:
+      - database
+
+  web:
+    image: nginx:alpine
+    depends_on:
+      - app
+```
+
+The dependency chain is:
+
+```text
+database
+    |
+    v
+app
+    |
+    v
+web
+```
+
+Services are started according to their dependencies.
+
+When stopping or removing the application, dependent services are generally handled in reverse dependency order.
+
+Remember that startup order does not automatically guarantee application readiness.
+
+Use health checks and readiness-aware dependencies where supported.
+
+#### Understanding Profiles
+
+Compose profiles allow administrators to enable optional services only when needed.
+
+For example:
+
+```yaml
+services:
+  web:
+    image: nginx:alpine
+
+  database:
+    image: postgres:16
+    environment:
+      POSTGRES_PASSWORD: example
+
+  adminer:
+    image: adminer
+    ports:
+      - "8081:8080"
+    profiles:
+      - debug
+```
+
+The `web` and `database` services are part of the default application.
+
+The `adminer` service is associated with the `debug` profile.
+
+Start the normal application:
+
+```bash
+docker compose up -d
+```
+
+Start the application with the debug profile:
+
+```bash
+docker compose --profile debug up -d
+```
+
+Profiles are useful for:
+
+- Development tools.
+- Debugging services.
+- Optional monitoring components.
+- Administrative interfaces.
+- Testing environments.
+
+#### Understanding Multiple Compose Files
+
+Compose supports merging multiple configuration files.
+
+This allows administrators to maintain a common base configuration and environment-specific overrides.
+
+For example:
+
+```text
+project/
+|
++---- compose.yaml
+|
++---- compose.dev.yaml
+|
++---- compose.prod.yaml
+```
+
+Base configuration:
+
+```yaml
+services:
+  app:
+    image: myapp:latest
+    environment:
+      APP_ENV: development
+```
+
+Development override:
+
+```yaml
+services:
+  app:
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./app:/app
+```
+
+Production override:
+
+```yaml
+services:
+  app:
+    restart: unless-stopped
+    environment:
+      APP_ENV: production
+```
+
+Start the development configuration:
+
+```bash
+docker compose \
+    -f compose.yaml \
+    -f compose.dev.yaml \
+    up -d
+```
+
+Start the production configuration:
+
+```bash
+docker compose \
+    -f compose.yaml \
+    -f compose.prod.yaml \
+    up -d
+```
+
+Later files override or merge with earlier files according to Compose's merge rules.
+
+Relative paths are generally resolved relative to the first Compose file specified.
+
+This approach helps keep common configuration separate from environment-specific settings.
+
+#### Understanding One-Off Containers
+
+The `docker compose run` command starts a one-off container using a service's configuration.
+
+For example:
+
+```bash
+docker compose run --rm app sh
+```
+
+This creates a temporary container using the `app` service configuration and runs a shell.
+
+Another example:
+
+```bash
+docker compose run --rm app python manage.py migrate
+```
+
+This is useful for:
+
+- Database migrations.
+- Administrative tasks.
+- Maintenance commands.
+- Running tests.
+- Debugging application environments.
+
+The `--rm` option removes the one-off container after it exits.
+
+Unlike `docker compose exec`, `docker compose run` creates a new container rather than executing a command in an already-running service container.
+
 ### Managing Compose Services and Networks
+
+#### Managing Compose Services
+
+Compose provides commands for controlling the lifecycle of individual services.
+
+Start all services:
+
+```bash
+docker compose start
+```
+
+Start a specific service:
+
+```bash
+docker compose start web
+```
+
+Stop all services:
+
+```bash
+docker compose stop
+```
+
+Stop one service:
+
+```bash
+docker compose stop database
+```
+
+Restart all services:
+
+```bash
+docker compose restart
+```
+
+Restart one service:
+
+```bash
+docker compose restart web
+```
+
+The `start` and `stop` commands operate on existing containers.
+
+They do not create or remove the containers.
+
+#### Stopping and Removing Applications
+
+The `docker compose down` command stops and removes containers and project networks.
+
+Example:
+
+```bash
+docker compose down
+```
+
+Remove containers, networks, and associated anonymous volumes:
+
+```bash
+docker compose down -v
+```
+
+Remove project containers and images:
+
+```bash
+docker compose down --rmi all
+```
+
+**Important:** The `-v` option removes project-declared named volumes and attached anonymous volumes. This can permanently delete database data.
+
+Use it carefully, especially in production environments.
+
+#### Executing Commands Inside Services
+
+The `docker compose exec` command executes a command inside an existing running service container.
+
+Example:
+
+```bash
+docker compose exec web sh
+```
+
+Inspect application processes:
+
+```bash
+docker compose exec app ps aux
+```
+
+Open a database shell:
+
+```bash
+docker compose exec database psql -U appuser -d appdb
+```
+
+Run a command without allocating a terminal:
+
+```bash
+docker compose exec -T database \
+    pg_isready -U appuser
+```
+
+The `-T` option disables pseudo-terminal allocation.
+
+This is useful in scripts and automated environments.
+
+#### Viewing Service Logs
+
+Use `docker compose logs` to inspect service output.
+
+Display logs from all services:
+
+```bash
+docker compose logs
+```
+
+Follow logs continuously:
+
+```bash
+docker compose logs -f
+```
+
+Display logs from one service:
+
+```bash
+docker compose logs web
+```
+
+Display the latest 100 lines:
+
+```bash
+docker compose logs --tail=100
+```
+
+Display logs with timestamps:
+
+```bash
+docker compose logs -t
+```
+
+Combine options:
+
+```bash
+docker compose logs \
+    --follow \
+    --tail=50 \
+    app
+```
+
+Logs are essential for investigating application startup problems, database connection failures, and unexpected container exits.
+
+#### Rebuilding Services
+
+When application source code or a Dockerfile changes, rebuild the corresponding image.
+
+Build all configured services:
+
+```bash
+docker compose build
+```
+
+Build one service:
+
+```bash
+docker compose build app
+```
+
+Build without using the build cache:
+
+```bash
+docker compose build --no-cache
+```
+
+Rebuild and recreate containers:
+
+```bash
+docker compose up -d --build
+```
+
+A successful image build does not necessarily mean that the application is healthy.
+
+Always inspect the service status and logs after rebuilding.
+
+#### Understanding Compose Networks
+
+Docker Compose automatically creates a default network for a project when no custom network configuration is specified.
+
+Services connected to the same default network can communicate using their service names.
+
+For example:
+
+```yaml
+services:
+  web:
+    image: nginx:alpine
+
+  database:
+    image: postgres:16
+```
+
+Both services are connected to the project's default network.
+
+The web service can resolve the database service using:
+
+```text
+database
+```
+
+Compose handles service discovery through Docker's embedded DNS functionality on user-defined networks.
+
+#### Creating Custom Networks
+
+You can define custom networks in the Compose file.
+
+Example:
+
+```yaml
+services:
+  frontend:
+    image: nginx:alpine
+    networks:
+      - frontend-network
+
+  backend:
+    image: alpine
+    command: ["sh", "-c", "sleep infinity"]
+    networks:
+      - frontend-network
+      - backend-network
+
+  database:
+    image: postgres:16
+    environment:
+      POSTGRES_PASSWORD: example
+    networks:
+      - backend-network
+
+networks:
+  frontend-network:
+  backend-network:
+```
+
+This configuration creates two networks.
+
+The frontend service connects only to the frontend network.
+
+The backend service connects to both networks.
+
+The database service connects only to the backend network.
+
+This provides basic network segmentation between application components.
+
+#### Understanding Network Isolation
+
+Network segmentation can restrict which services can communicate directly.
+
+For example:
+
+```text
++--------------------------------+
+|        Frontend Network        |
+|                                |
+|       +-------------+          |
+|       |    Web      |          |
+|       +-------------+          |
+|              |                 |
++--------------|-----------------+
+               |
+               |
++--------------|-----------------+
+|        Backend Network         |
+|              |                 |
+|       +-------------+          |
+|       | Application |          |
+|       +-------------+          |
+|              |                 |
+|       +-------------+          |
+|       |  Database   |          |
+|       +-------------+          |
+|                                |
++--------------------------------+
+```
+
+In this design:
+
+- The web service can communicate with the application service.
+- The application service can communicate with the database.
+- The web service is not directly connected to the database network.
+
+This reduces unnecessary network exposure.
+
+However, network membership is not a replacement for authentication, firewall rules, or application-level authorization.
+
+#### Configuring Network Drivers
+
+Compose supports Docker network drivers.
+
+For example, configure a bridge network:
+
+```yaml
+services:
+  web:
+    image: nginx
+    networks:
+      - app-network
+
+networks:
+  app-network:
+    driver: bridge
+```
+
+Common Docker network drivers include:
+
+| Driver | Purpose |
+|---|---|
+| bridge | Connects containers on a local Docker host. |
+| host | Uses the host network namespace. |
+| none | Disables ordinary container networking. |
+| overlay | Connects containers across Docker hosts in supported Swarm environments. |
+| macvlan | Assigns containers MAC addresses on an external network. |
+
+Driver availability and behavior depend on the Docker environment.
+
+#### Configuring Network Subnets and Gateways
+
+You can configure IP address management for custom networks.
+
+Example:
+
+```yaml
+services:
+  app:
+    image: alpine
+    command: ["sh", "-c", "sleep infinity"]
+    networks:
+      - app-network
+
+networks:
+  app-network:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.30.0.0/16
+          gateway: 172.30.0.1
+```
+
+This defines a bridge network with a specified subnet and gateway.
+
+Docker allocates container IP addresses from the configured subnet.
+
+Make sure custom subnets do not overlap with existing host, VPN, or external network ranges.
+
+#### Configuring External Networks
+
+A Compose application can connect to a Docker network created outside the project.
+
+Create the network:
+
+```bash
+docker network create shared-network
+```
+
+Reference it in the Compose file:
+
+```yaml
+services:
+  app:
+    image: alpine
+    command: ["sh", "-c", "sleep infinity"]
+    networks:
+      - shared
+
+networks:
+  shared:
+    external: true
+    name: shared-network
+```
+
+Start the application:
+
+```bash
+docker compose up -d
+```
+
+Compose uses the existing network rather than creating a project-owned network.
+
+External networks are useful when multiple Compose projects need to communicate through a shared network.
+
+#### Inspecting Compose Networks
+
+List Docker networks:
+
+```bash
+docker network ls
+```
+
+Inspect a project network:
+
+```bash
+docker network inspect project_frontend-network
+```
+
+List Compose resources:
+
+```bash
+docker compose ps
+```
+
+Inspect a container's network configuration:
+
+```bash
+docker inspect \
+    --format '{{json .NetworkSettings.Networks}}' \
+    container-name
+```
+
+Test service name resolution from another container:
+
+```bash
+docker compose exec app getent hosts database
+```
+
+The `getent` utility must be available in the container image.
+
+#### Understanding Network Aliases
+
+Compose supports network aliases.
+
+Aliases provide additional names through which a service can be discovered on a network.
+
+Example:
+
+```yaml
+services:
+  database:
+    image: postgres:16
+    networks:
+      backend:
+        aliases:
+          - db
+          - postgres-server
+
+networks:
+  backend:
+```
+
+Other services connected to the same network can resolve the database using its service name or configured aliases.
+
+Aliases are useful when applications expect specific hostnames or when multiple services need stable discovery names.
+
+#### Managing Network Configuration Safely
+
+When configuring Compose networks:
+
+1. Use separate networks for different application tiers.
+2. Avoid publishing database ports unless external access is required.
+3. Publish only the ports necessary for application access.
+4. Prefer service names over hardcoded container IP addresses.
+5. Avoid overlapping custom subnets.
+6. Use external networks only when shared connectivity is necessary.
+7. Restrict access to sensitive services.
+8. Remember that published ports may be reachable outside the host.
+9. Use authentication and encryption for application communication.
+10. Inspect network configuration when troubleshooting connectivity.
+
+#### Troubleshooting Docker Compose Applications
+
+**Checking Service Status**
+
+```bash
+docker compose ps
+```
+
+**Inspecting Service Logs**
+
+```bash
+docker compose logs --tail=100
+```
+
+**Checking a Specific Service**
+
+```bash
+docker compose logs database
+```
+
+**Validating Configuration**
+
+```bash
+docker compose config
+```
+
+**Inspecting Running Processes**
+
+```bash
+docker compose top
+```
+
+**Inspecting Network Connectivity**
+
+```bash
+docker compose exec app getent hosts database
+```
+
+**Checking Database Readiness**
+
+```bash
+docker compose exec database \
+    pg_isready -U appuser
+```
+
+**Rebuilding a Service**
+
+```bash
+docker compose up -d --build app
+```
+
+Common problems include:
+
+| Problem | Possible Cause |
+|---|---|
+| Service fails to start | Invalid configuration or image startup failure. |
+| Application cannot connect to database | Incorrect hostname, credentials, network, or database readiness. |
+| Port already allocated | Another process is using the host port. |
+| Container exits immediately | Main process terminates or application configuration is invalid. |
+| Data disappears after recreation | Data was not stored in persistent storage. |
+| Service is unhealthy | Health-check command fails or the application is not ready. |
+| Image build fails | Invalid Dockerfile, missing files, or unavailable dependencies. |
+| DNS resolution fails | Services are not connected to the same suitable network or DNS configuration is incorrect. |
+
+#### Understanding Docker Compose Best Practices
+
+1. Keep Compose files organized and readable.
+2. Use explicit image versions.
+3. Store persistent application data in named volumes.
+4. Separate services according to their responsibilities.
+5. Use custom networks for application segmentation.
+6. Avoid unnecessary host port publishing.
+7. Use environment files for configuration.
+8. Never commit production credentials to source control.
+9. Configure health checks for important services.
+10. Use `depends_on` carefully and implement application-level connection retries.
+11. Set suitable resource limits.
+12. Avoid privileged containers unless absolutely necessary.
+13. Use non-root application users.
+14. Validate configuration with `docker compose config`.
+15. Monitor service logs and resource consumption regularly.
+
+#### Summary
+
+Docker Compose simplifies the management of multi-container applications by defining services, networks, volumes, and configurations in YAML files.
+
+Compose allows administrators to start, stop, rebuild, scale, and troubleshoot application services using a consistent command-line interface.
+
+It also provides service discovery through Docker networks, persistent storage through volumes, and environment-specific configuration through environment files and multiple Compose files.
+
+Understanding Docker Compose is essential for managing development environments, testing application stacks, and deploying containerized applications.
+
+**Additional Resources:**
+
+- Docker Compose Documentation: https://docs.docker.com/compose/
+- Compose File Reference: https://docs.docker.com/reference/compose-file/
+- Docker Compose CLI: https://docs.docker.com/reference/cli/docker/compose/
+- Compose Networking: https://docs.docker.com/compose/how-tos/networking/
+- Compose Volumes: https://docs.docker.com/engine/storage/volumes/
+- Compose Environment Variables: https://docs.docker.com/compose/how-tos/environment-variables/
+- Compose Profiles: https://docs.docker.com/compose/how-tos/profiles/
+- Compose FAQ: https://docs.docker.com/compose/support-and-feedback/faq/
 
 ---
 
