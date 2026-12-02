@@ -7063,15 +7063,1856 @@ Finally, proper container cleanup and persistent storage management help maintai
 
 ---
 
+
 ## Docker Storage and Volumes
+
+Docker provides several storage mechanisms for managing data inside containers and sharing files between containers and the host system.
+
+Understanding Docker Storage is essential because containers are designed to be replaceable and disposable. Data stored only in a container's writable layer is normally removed when the container is deleted.
+
+Docker addresses this problem through storage mechanisms such as:
+
+- Container writable layers.
+- Bind mounts.
+- Docker volumes.
+- Storage drivers.
+- Temporary filesystems.
+
+Each mechanism has different characteristics, use cases, performance implications, and management requirements.
+
+In this section, we will explore how Docker stores container data, how to use bind mounts and volumes, and how storage drivers manage container filesystems.
 
 ### Understanding Container Storage
 
+#### Understanding How Docker Stores Container Data
+
+Docker uses a layered filesystem to provide storage for containerized applications.
+
+When a container is created from an image, Docker combines the image's read-only layers with a writable layer belonging to that specific container.
+
+The read-only layers contain the files and directories provided by the image, while the writable layer stores changes made during the container's lifetime.
+
+A simplified container filesystem looks like this:
+
+```text
++--------------------------------------+
+|         Container Writable Layer     |
+|                                      |
+|       Files Created or Modified      |
++--------------------------------------+
+|             Image Layer 3            |
+|                Read Only             |
++--------------------------------------+
+|             Image Layer 2            |
+|                Read Only             |
++--------------------------------------+
+|             Image Layer 1            |
+|                Read Only             |
++--------------------------------------+
+|               Base Image             |
+|                Read Only             |
++--------------------------------------+
+```
+
+For example, consider an Ubuntu-based container:
+
+```bash
+docker run -it --name storage-test ubuntu:24.04 bash
+```
+
+Inside the container, create a file:
+
+```bash
+echo "Docker Storage Example" > /tmp/example.txt
+```
+
+Verify the file:
+
+```bash
+cat /tmp/example.txt
+```
+
+Exit the container:
+
+```bash
+exit
+```
+
+Start the container again:
+
+```bash
+docker start storage-test
+```
+
+Open a shell:
+
+```bash
+docker exec -it storage-test bash
+```
+
+Check whether the file still exists:
+
+```bash
+cat /tmp/example.txt
+```
+
+The file remains available because stopping a container does not remove its writable layer.
+
+However, if you remove the container, its writable layer is removed as well:
+
+```bash
+docker rm -f storage-test
+```
+
+The data stored only in that writable layer is no longer available.
+
+This is why persistent storage is important for applications that manage databases, user uploads, configuration files, or other important information.
+
+#### Understanding the Container Writable Layer
+
+Every container normally has its own writable layer.
+
+This layer stores changes made to the container filesystem after it is created.
+
+Examples include:
+
+- Creating new files.
+- Modifying existing files.
+- Deleting files.
+- Installing additional packages.
+- Changing application configuration.
+- Writing temporary application data.
+
+The writable layer is separate from the image's read-only layers.
+
+This allows multiple containers to use the same image without modifying the original image contents.
+
+For example:
+
+```bash
+docker run -d --name app-one nginx
+docker run -d --name app-two nginx
+```
+
+Both containers use the same Nginx image, but each has its own writable layer.
+
+Changes made inside `app-one` do not automatically appear inside `app-two`.
+
+Inspect changes made to a container:
+
+```bash
+docker diff app-one
+```
+
+The output identifies files and directories that have been added, changed, or deleted relative to the image.
+
+Common markers include:
+
+| Marker | Description |
+|---|---|
+| `A` | A file or directory was added. |
+| `C` | A file or directory was changed. |
+| `D` | A file or directory was deleted. |
+
+The writable layer is useful for temporary changes, but it is not the recommended location for important persistent application data.
+
+#### Understanding the Copy-on-Write Mechanism
+
+Docker's layered filesystem commonly uses a mechanism called Copy-on-Write (CoW).
+
+Copy-on-Write allows containers to share read-only image data while maintaining independent changes.
+
+When a container reads a file from an image layer, Docker can access the existing read-only file without copying it into the writable layer.
+
+When a container modifies a file that exists in a read-only layer, the storage driver may copy the file into the container's writable layer before applying the modification.
+
+This process is commonly called copy-up.
+
+For example:
+
+```text
+Original Image Layer
++--------------------------+
+| /etc/example.conf        |
+| Original Configuration  |
++--------------------------+
+             |
+             | Copy-on-Write
+             v
+Container Writable Layer
++--------------------------+
+| /etc/example.conf        |
+| Modified Configuration  |
++--------------------------+
+```
+
+The original image remains unchanged.
+
+Other containers created from the same image continue using the original file.
+
+The exact implementation depends on the selected storage driver.
+
+Copy-on-Write provides several benefits:
+
+- Efficient image sharing.
+- Reduced duplication of unchanged files.
+- Independent container filesystems.
+- Faster container creation.
+- Efficient image storage.
+
+However, modifying large files through a writable container layer can introduce additional I/O overhead.
+
+For applications that frequently write large amounts of data, volumes or bind mounts are generally more appropriate.
+
+#### Understanding Persistent and Temporary Storage
+
+Docker supports different storage mechanisms depending on the lifetime and location of the required data.
+
+| Storage Type | Description | Typical Use Case |
+|---|---|---|
+| Writable Layer | Container-specific writable filesystem layer. | Temporary application changes. |
+| Bind Mount | Maps a host filesystem path into a container. | Source code, configuration, and host-managed files. |
+| Named Volume | Docker-managed persistent storage. | Databases and application data. |
+| Anonymous Volume | Docker-created volume without an explicitly assigned name. | Application storage without a predefined volume name. |
+| tmpfs Mount | Temporary filesystem stored in memory. | Temporary sensitive or short-lived data. |
+
+The main differences concern ownership, lifecycle, location, and management.
+
+For example:
+
+- A writable layer belongs to a specific container.
+- A bind mount uses a directory or file from the host.
+- A volume is managed by Docker.
+- A tmpfs mount stores temporary data in memory.
+
+#### Understanding Bind Mounts and Volumes
+
+Bind mounts and Docker volumes are two common ways to persist data outside the container writable layer.
+
+Both allow containerized applications to access storage independently of the container's lifecycle.
+
+However, their management models are different.
+
+| Feature | Bind Mount | Docker Volume |
+|---|---|---|
+| Storage location | A specified host path. | Docker-managed storage location. |
+| Management | Managed by the host administrator. | Managed through Docker. |
+| Host path control | Explicitly selected. | Usually abstracted behind a volume name. |
+| Portability | Depends on host directory structure. | Easier to reuse through Docker volume references. |
+| Backup | Host filesystem backup tools. | Volume-aware backup procedures. |
+| Typical use | Source code and configuration. | Databases and persistent application data. |
+
+Use bind mounts when an application needs direct access to files managed on the host.
+
+Use volumes when Docker-managed persistent storage is more appropriate.
+
+#### Understanding tmpfs Mounts
+
+A tmpfs mount provides temporary storage backed by memory rather than persistent disk storage.
+
+Example:
+
+```bash
+docker run -d \
+    --name temporary-app \
+    --tmpfs /tmp \
+    nginx
+```
+
+You can also use the `--mount` syntax:
+
+```bash
+docker run -d \
+    --name temporary-app \
+    --mount type=tmpfs,destination=/tmp \
+    nginx
+```
+
+Configure a size limit:
+
+```bash
+docker run -d \
+    --name temporary-app \
+    --tmpfs /tmp:size=64m \
+    nginx
+```
+
+The data stored in a tmpfs mount is temporary and is not preserved when the container stops or the mount disappears.
+
+Common use cases include:
+
+- Temporary application files.
+- Runtime caches.
+- Sensitive short-lived data.
+- Temporary processing data.
+
+**Important:** tmpfs consumes memory and may interact with host swap depending on the system configuration. It should not be treated as guaranteed non-persistent secret storage.
+
+#### Understanding Storage Lifecycle
+
+Different storage mechanisms have different lifecycles.
+
+| Operation | Writable Layer | Bind Mount | Named Volume | tmpfs |
+|---|---|---|---|---|
+| Stop container | Preserved | Preserved | Preserved | Mount data is not a persistent backup. |
+| Restart container | Preserved | Preserved | Preserved | Temporary data may not survive container recreation. |
+| Remove container | Removed | Host files remain | Volume normally remains | Mount is removed. |
+| Create a new container | New writable layer | Can reuse the same host path | Can reuse the same volume | New temporary filesystem. |
+
+A particularly important distinction is that removing a container does not normally remove its named volumes or host files.
+
+For example, create a named volume:
+
+```bash
+docker volume create app-data
+```
+
+Create a container using it:
+
+```bash
+docker run -d \
+    --name app \
+    --mount source=app-data,target=/data \
+    nginx
+```
+
+Remove the container:
+
+```bash
+docker rm -f app
+```
+
+The named volume remains available:
+
+```bash
+docker volume ls
+```
+
+You can attach it to another container later.
+
+#### Understanding Storage Permissions
+
+Storage permissions are important when containers access host directories or Docker volumes.
+
+Linux uses user IDs (UIDs), group IDs (GIDs), and filesystem permissions to control access.
+
+For example:
+
+```bash
+docker run -d \
+    --name app \
+    --user 1000:1000 \
+    nginx
+```
+
+This runs the container process with UID `1000` and GID `1000`, assuming the image and application support this configuration.
+
+If the container writes to a bind mount, the host filesystem permissions determine whether the process can access the mounted files.
+
+Inspect host directory permissions:
+
+```bash
+ls -ld ./data
+```
+
+Inspect ownership:
+
+```bash
+stat ./data
+```
+
+You may need to adjust ownership:
+
+```bash
+sudo chown -R 1000:1000 ./data
+```
+
+However, changing ownership recursively can affect many files and should be done carefully.
+
+Some systems also use SELinux or AppArmor policies that can affect container access to mounted files.
+
+For SELinux-enabled systems, Docker supports mount labeling options such as `:z` and `:Z` for bind mounts.
+
+Example:
+
+```bash
+docker run -d \
+    --name app \
+    -v "$PWD/data:/data:Z" \
+    nginx
+```
+
+- `:z` indicates that content may be shared among multiple containers.
+- `:Z` applies a private label for the container.
+
+These options are relevant to SELinux labeling and should not be confused with ordinary Linux file permissions.
+
+**Important:** Do not disable SELinux simply because a bind mount fails. Investigate file ownership, permissions, mount labels, and security policies first.
+
 ### Working with Bind Mounts
+
+#### What Is a Bind Mount?
+
+A Bind Mount connects a file or directory on the Docker host to a location inside a container.
+
+Unlike Docker volumes, bind mounts use an explicitly specified host filesystem path.
+
+This allows applications running inside containers to access files stored directly on the host.
+
+For example:
+
+```bash
+docker run -d \
+    --name web-server \
+    -v "$PWD/html:/usr/share/nginx/html" \
+    nginx
+```
+
+In this example:
+
+- `$PWD/html` is the host directory.
+- `/usr/share/nginx/html` is the container directory.
+- Nginx reads its website files from the mounted host directory.
+
+Changes made to the host directory are visible inside the container, and changes made inside the container can affect the host directory.
+
+Bind mounts are particularly useful for development environments.
+
+#### Understanding Bind Mount Syntax
+
+Docker supports two main syntaxes for configuring bind mounts.
+
+**1. Using the -v Option**
+
+Syntax:
+
+```bash
+docker run -v HOST_PATH:CONTAINER_PATH IMAGE
+```
+
+Example:
+
+```bash
+docker run -d \
+    --name web-server \
+    -v "$PWD/html:/usr/share/nginx/html" \
+    nginx
+```
+
+You can specify read-only access:
+
+```bash
+docker run -d \
+    --name web-server \
+    -v "$PWD/html:/usr/share/nginx/html:ro" \
+    nginx
+```
+
+The `ro` option prevents the container from writing to the mounted path through that mount.
+
+**2. Using the --mount Option**
+
+The `--mount` syntax is more explicit and generally easier to understand.
+
+Syntax:
+
+```bash
+docker run --mount type=bind,source=HOST_PATH,target=CONTAINER_PATH IMAGE
+```
+
+Example:
+
+```bash
+docker run -d \
+    --name web-server \
+    --mount type=bind,source="$PWD/html",target=/usr/share/nginx/html \
+    nginx
+```
+
+Read-only example:
+
+```bash
+docker run -d \
+    --name web-server \
+    --mount type=bind,source="$PWD/html",target=/usr/share/nginx/html,readonly \
+    nginx
+```
+
+The main difference is that `--mount` makes the mount type and its options explicit.
+
+For new configurations, `--mount` is often easier to read and maintain.
+
+#### Creating a Bind Mount
+
+Let's create a practical example using Nginx.
+
+Create a project directory:
+
+```bash
+mkdir docker-bind-mount
+cd docker-bind-mount
+```
+
+Create a directory for website files:
+
+```bash
+mkdir html
+```
+
+Create an HTML file:
+
+```bash
+nano html/index.html
+```
+
+Add the following content:
+
+```html
+<!DOCTYPE html>
+<html>
+<head>
+    <title>RootBound</title>
+</head>
+<body>
+    <h1>Welcome to RootBound!</h1>
+    <p>This page is served from a Docker bind mount.</p>
+</body>
+</html>
+```
+
+Run an Nginx container:
+
+```bash
+docker run -d \
+    --name bind-web \
+    -p 8080:80 \
+    --mount type=bind,source="$PWD/html",target=/usr/share/nginx/html \
+    nginx
+```
+
+Test the application:
+
+```bash
+curl http://localhost:8080
+```
+
+You should see the HTML content from the host directory.
+
+The container is using the host's `html` directory as its website document root.
+
+#### Understanding Two-Way File Synchronization
+
+Bind mounts provide direct access to the same underlying host files.
+
+For example, modify the HTML file on the host:
+
+```bash
+echo "<p>Updated from the host!</p>" >> html/index.html
+```
+
+Request the page again:
+
+```bash
+curl http://localhost:8080
+```
+
+The updated content should be visible without rebuilding the image or recreating the container.
+
+You can also modify the file from inside the container if the mount is writable:
+
+```bash
+docker exec bind-web sh -c \
+    'echo "<p>Updated from the container!</p>" >> /usr/share/nginx/html/index.html'
+```
+
+Check the host file:
+
+```bash
+cat html/index.html
+```
+
+The modification is visible on the host because both locations refer to the same underlying files.
+
+This behavior is useful for development environments where application source code changes frequently.
+
+#### Mounting a Single File
+
+Bind mounts can also connect an individual host file to a container path.
+
+Example:
+
+```bash
+mkdir docker-config
+cd docker-config
+```
+
+Create a configuration file:
+
+```bash
+nano app.conf
+```
+
+Run a container with the file mounted:
+
+```bash
+docker run -d \
+    --name config-test \
+    --mount type=bind,source="$PWD/app.conf",target=/etc/app.conf,readonly \
+    nginx
+```
+
+The application can read the mounted file from `/etc/app.conf`.
+
+The actual target path must be appropriate for the application.
+
+**Important:** Mounting a file over an existing file in the container hides the original file while the mount is active.
+
+#### Understanding Read-Only Bind Mounts
+
+Sometimes a container only needs to read files from the host.
+
+In this situation, a read-only bind mount is preferable.
+
+Example:
+
+```bash
+docker run -d \
+    --name readonly-web \
+    --mount type=bind,source="$PWD/html",target=/usr/share/nginx/html,readonly \
+    nginx
+```
+
+The container can read website files but cannot modify them through that mount.
+
+This helps protect host data from unintended changes.
+
+Read-only mounts are useful for:
+
+- Application configuration.
+- Static website content.
+- Certificates and public keys.
+- Shared configuration directories.
+- Read-only application resources.
+
+A read-only mount does not make the entire container filesystem read-only. Other writable paths may still exist.
+
+#### Understanding Bind Mount Propagation
+
+Bind mount propagation controls how mount events are shared between the host and containers.
+
+Common propagation modes include:
+
+| Mode | Description |
+|---|---|
+| `private` | Mount events are not propagated in either direction. |
+| `rprivate` | Recursive private propagation. |
+| `shared` | Mount events are propagated between peer mounts. |
+| `rshared` | Recursive shared propagation. |
+| `slave` | Receives mount events from a master mount but does not propagate them back. |
+| `rslave` | Recursive slave propagation. |
+
+The default behavior for bind mounts is generally private propagation.
+
+Propagation settings are important for specialized workloads that manage nested mounts, such as certain storage or system-management containers.
+
+Example:
+
+```bash
+docker run -d \
+    --name mount-test \
+    --mount type=bind,source="$PWD/data",target=/data,bind-propagation=rshared \
+    nginx
+```
+
+Recursive propagation options affect mount events for nested mount points as well.
+
+Most ordinary application containers do not need custom mount propagation settings.
+
+#### Handling Bind Mount Permissions
+
+Bind mounts use the host filesystem's permissions and ownership.
+
+For example, create a directory:
+
+```bash
+mkdir host-data
+```
+
+Inspect its permissions:
+
+```bash
+ls -ld host-data
+```
+
+Run a container as a non-root user:
+
+```bash
+docker run --rm \
+    --user 1000:1000 \
+    --mount type=bind,source="$PWD/host-data",target=/data \
+    ubuntu:24.04 \
+    sh -c 'touch /data/example.txt'
+```
+
+If the operation fails with a permission error, the host directory may not be writable by UID `1000`.
+
+You can inspect the current host user:
+
+```bash
+id
+```
+
+Adjust ownership when appropriate:
+
+```bash
+sudo chown 1000:1000 host-data
+```
+
+Retry the command.
+
+**Important:** Running a container as root does not automatically solve every permission problem. Filesystem permissions, user namespaces, SELinux labels, and mount restrictions can all affect access.
+
+#### Understanding Bind Mount Limitations
+
+Bind mounts are powerful, but they introduce several considerations.
+
+**1. Host Path Dependency**
+
+The container depends on a particular host path.
+
+For example:
+
+```text
+/home/user/project/data
+```
+
+This path may not exist on another machine.
+
+**2. Host File Access**
+
+A container with writable access can modify or delete host files within the mounted path.
+
+**3. Platform Differences**
+
+Bind mount behavior may differ across Linux, macOS, Windows, and Docker Desktop environments.
+
+**4. Permission Problems**
+
+UIDs, GIDs, filesystem permissions, and security policies may prevent access.
+
+**5. Existing Container Files Can Be Hidden**
+
+Mounting a host directory over a non-empty container directory hides the original contents while the mount is active.
+
+**6. Performance Considerations**
+
+Bind mounts can have different performance characteristics depending on the host operating system and Docker environment.
+
+#### Cleaning Up Bind Mount Containers
+
+Stop and remove the example container:
+
+```bash
+docker stop bind-web
+docker rm bind-web
+```
+
+The host directory remains:
+
+```bash
+ls -la html/
+```
+
+This demonstrates an important characteristic of bind mounts: removing the container does not remove the host files.
+
+Only remove the host directory when you are certain the data is no longer needed.
 
 ### Managing Docker Volumes
 
+#### What Is a Docker Volume?
+
+A Docker Volume is a persistent storage mechanism managed by Docker.
+
+Volumes store data outside a container's writable layer and can be reused by multiple containers.
+
+Unlike bind mounts, volumes do not require the user to manage a specific host directory when attaching them to containers.
+
+Docker normally stores local volumes under:
+
+```text
+/var/lib/docker/volumes/
+```
+
+For example:
+
+```bash
+docker volume create app-data
+```
+
+Docker creates a named volume called `app-data`.
+
+You can attach it to a container:
+
+```bash
+docker run -d \
+    --name app \
+    --mount source=app-data,target=/data \
+    nginx
+```
+
+Data stored in `/data` is stored in the Docker volume rather than the container writable layer.
+
+**Important:** The default local volume storage location may differ when Docker uses a custom data root, a different storage backend, or a volume plugin.
+
+#### Understanding Named Volumes
+
+A named volume has an explicit name assigned by the user.
+
+Example:
+
+```bash
+docker volume create database-data
+```
+
+Run a container using the volume:
+
+```bash
+docker run -d \
+    --name database \
+    --mount source=database-data,target=/var/lib/mysql \
+    mysql:8.0
+```
+
+Named volumes are useful because:
+
+- They are managed through Docker commands.
+- They can survive container removal.
+- They can be reused by multiple containers.
+- They simplify persistent storage configuration.
+- They can be backed up independently of container writable layers.
+- They can be used with volume drivers.
+
+The exact path inside the container depends on the application.
+
+For example, database images commonly use specific data directories.
+
+**Important:** Follow the database image's documentation when selecting mount points and initializing persistent data. Existing volumes may contain data created by an earlier database version.
+
+#### Creating a Docker Volume
+
+Use `docker volume create` to create a named volume.
+
+Syntax:
+
+```bash
+docker volume create VOLUME_NAME
+```
+
+Example:
+
+```bash
+docker volume create app-data
+```
+
+Create another volume:
+
+```bash
+docker volume create database-data
+```
+
+Create a volume with a custom driver:
+
+```bash
+docker volume create \
+    --driver local \
+    local-data
+```
+
+The local driver is the default volume driver on ordinary Docker installations.
+
+#### Listing Docker Volumes
+
+Use:
+
+```bash
+docker volume ls
+```
+
+Example output:
+
+```text
+DRIVER    VOLUME NAME
+local     app-data
+local     database-data
+local     backup-data
+```
+
+Display only volume names:
+
+```bash
+docker volume ls -q
+```
+
+Filter volumes by driver:
+
+```bash
+docker volume ls --filter driver=local
+```
+
+Filter dangling volumes:
+
+```bash
+docker volume ls --filter dangling=true
+```
+
+A dangling volume is not currently referenced by a container.
+
+However, an unused volume may still contain important data.
+
+#### Inspecting Docker Volumes
+
+Use `docker volume inspect` to display detailed volume information.
+
+Syntax:
+
+```bash
+docker volume inspect VOLUME_NAME
+```
+
+Example:
+
+```bash
+docker volume inspect app-data
+```
+
+The output typically contains:
+
+- Volume name.
+- Volume driver.
+- Creation timestamp.
+- Mount point.
+- Driver-specific options.
+- Labels.
+- Scope.
+
+Display only the mount point:
+
+```bash
+docker volume inspect \
+    --format '{{.Mountpoint}}' \
+    app-data
+```
+
+Display the volume driver:
+
+```bash
+docker volume inspect \
+    --format '{{.Driver}}' \
+    app-data
+```
+
+Display the creation timestamp:
+
+```bash
+docker volume inspect \
+    --format '{{.CreatedAt}}' \
+    app-data
+```
+
+These commands are useful for troubleshooting volume configuration and storage locations.
+
+**Important:** The reported mount point is generally a host-side location managed by Docker or the volume driver. Accessing it directly may require elevated privileges and should not replace normal Docker volume management.
+
+#### Mounting a Named Volume in a Container
+
+Docker supports both `-v` and `--mount` syntax for volumes.
+
+**Using -v:**
+
+```bash
+docker run -d \
+    --name app \
+    -v app-data:/data \
+    nginx
+```
+
+**Using --mount:**
+
+```bash
+docker run -d \
+    --name app \
+    --mount type=volume,source=app-data,target=/data \
+    nginx
+```
+
+The `--mount` syntax explicitly identifies the storage type and source.
+
+It is generally easier to read when working with more complex mount configurations.
+
+#### Writing Data to a Docker Volume
+
+Let's create a practical example.
+
+Create a volume:
+
+```bash
+docker volume create rootbound-data
+```
+
+Create a container using the volume:
+
+```bash
+docker run -it \
+    --name volume-test \
+    --mount source=rootbound-data,target=/data \
+    ubuntu:24.04 \
+    bash
+```
+
+Inside the container, create a file:
+
+```bash
+echo "Persistent Docker Data" > /data/example.txt
+```
+
+Create a directory:
+
+```bash
+mkdir /data/logs
+```
+
+Create another file:
+
+```bash
+echo "Application Log" > /data/logs/app.log
+```
+
+Verify the contents:
+
+```bash
+find /data -type f
+```
+
+Exit the container:
+
+```bash
+exit
+```
+
+Remove the container:
+
+```bash
+docker rm volume-test
+```
+
+The volume still exists:
+
+```bash
+docker volume ls
+```
+
+Create another container using the same volume:
+
+```bash
+docker run --rm \
+    --mount source=rootbound-data,target=/data \
+    ubuntu:24.04 \
+    cat /data/example.txt
+```
+
+The original data remains available.
+
+This demonstrates why volumes are useful for persistent application storage.
+
+#### Sharing a Volume Between Containers
+
+A Docker volume can be mounted into multiple containers.
+
+Create a volume:
+
+```bash
+docker volume create shared-data
+```
+
+Create the first container:
+
+```bash
+docker run -d \
+    --name writer \
+    --mount source=shared-data,target=/data \
+    ubuntu:24.04 \
+    sleep infinity
+```
+
+Create the second container:
+
+```bash
+docker run -d \
+    --name reader \
+    --mount source=shared-data,target=/data,readonly \
+    ubuntu:24.04 \
+    sleep infinity
+```
+
+Write a file from the first container:
+
+```bash
+docker exec writer sh -c \
+    'echo "Shared Volume Data" > /data/shared.txt'
+```
+
+Read the file from the second container:
+
+```bash
+docker exec reader cat /data/shared.txt
+```
+
+The second container can access the file because both containers use the same volume.
+
+The `readonly` option prevents the second container from writing through its mount.
+
+**Important:** Sharing a volume does not automatically provide application-level coordination or database consistency. Multiple applications writing to the same data directory may cause corruption if the application does not support concurrent access.
+
+#### Understanding Anonymous Volumes
+
+An anonymous volume is created without an explicitly assigned name.
+
+For example:
+
+```bash
+docker run -d \
+    --name anonymous-test \
+    -v /data \
+    nginx
+```
+
+Docker creates an anonymous volume and mounts it at `/data`.
+
+List volumes:
+
+```bash
+docker volume ls
+```
+
+The volume receives an automatically generated identifier.
+
+Anonymous volumes can also be created through Dockerfile `VOLUME` declarations.
+
+They are useful when an image requires a persistent or externally managed data location but no explicit volume name is supplied.
+
+However, named volumes are generally easier to identify, reuse, back up, and manage.
+
+#### Understanding Volume Initialization
+
+When an empty volume is mounted over a directory in a container image that already contains files, Docker normally copies the existing directory contents into the empty volume by default.
+
+For example, an image may contain:
+
+```text
+/app/
+├── config/
+├── default.conf
+└── data/
+```
+
+If an empty volume is mounted at `/app/data`, Docker may initialize that volume with the existing contents of the image directory.
+
+This behavior helps applications initialize their storage directories.
+
+You can disable this copy behavior with the `volume-nocopy` option.
+
+Example:
+
+```bash
+docker run -d \
+    --name app \
+    --mount type=volume,source=app-data,target=/app/data,volume-nocopy \
+    my-app
+```
+
+This is useful when you want an empty volume instead of copying the image's existing directory contents.
+
+#### Using Volume Drivers
+
+Docker supports volume drivers that allow volumes to use different storage backends.
+
+The default driver is `local`.
+
+Other drivers and plugins may provide:
+
+- Network-attached storage.
+- Distributed storage.
+- Cloud storage integrations.
+- Remote filesystems.
+- Organization-managed storage systems.
+
+List available Docker volume information:
+
+```bash
+docker volume ls
+```
+
+Inspect a volume:
+
+```bash
+docker volume inspect app-data
+```
+
+Create a volume with a selected driver:
+
+```bash
+docker volume create \
+    --driver local \
+    local-storage
+```
+
+Some drivers support additional options.
+
+For example, a local volume can use a mount configuration to access a network filesystem when the required filesystem support and privileges are available.
+
+Example using NFS:
+
+```bash
+docker volume create \
+    --driver local \
+    --opt type=nfs \
+    --opt o=addr=192.0.2.10,rw \
+    --opt device=:/exports/docker-data \
+    nfs-data
+```
+
+In this example:
+
+- `--driver local` selects the local volume driver.
+- `--opt type=nfs` specifies the filesystem type.
+- `addr=192.0.2.10` specifies the NFS server.
+- `device=:/exports/docker-data` specifies the exported directory.
+- `rw` requests read-write access.
+
+The NFS client utilities and network connectivity must be available on the Docker host.
+
+The NFS export must also be configured to allow access.
+
+**Important:** Network volume behavior depends on the selected backend, permissions, network reliability, and storage configuration. Test it carefully before using it for production workloads.
+
+#### Removing Docker Volumes
+
+Use `docker volume rm` to remove a specific volume.
+
+Syntax:
+
+```bash
+docker volume rm VOLUME_NAME
+```
+
+Example:
+
+```bash
+docker volume rm app-data
+```
+
+Docker normally refuses to remove a volume that is referenced by an existing container.
+
+Inspect containers:
+
+```bash
+docker ps -a
+```
+
+Remove the containers that use the volume if they are no longer needed:
+
+```bash
+docker rm app
+```
+
+Then remove the volume:
+
+```bash
+docker volume rm app-data
+```
+
+**Warning:** Removing a volume permanently removes its stored data when the backend deletes that data. Always verify that the volume is no longer needed.
+
+#### Removing Unused Volumes
+
+Docker can remove unused anonymous and named local volumes using:
+
+```bash
+docker volume prune
+```
+
+Docker asks for confirmation before removing eligible unused volumes.
+
+To skip confirmation:
+
+```bash
+docker volume prune -f
+```
+
+By default, volume pruning focuses on unused anonymous volumes.
+
+To include unused named volumes:
+
+```bash
+docker volume prune -a
+```
+
+Use this option carefully.
+
+A named volume can be unused by every current container and still contain valuable data needed for a future deployment or recovery.
+
+You can inspect available volumes before cleanup:
+
+```bash
+docker volume ls
+```
+
+Inspect individual volumes:
+
+```bash
+docker volume inspect app-data
+```
+
+#### Backing Up Docker Volumes
+
+Docker volumes often contain important application data.
+
+For example, database volumes may contain:
+
+- Database files.
+- User records.
+- Application state.
+- Transaction logs.
+- Configuration data.
+
+A simple way to back up a local Docker volume is to mount it into a temporary container and create an archive.
+
+First, create a backup directory on the host:
+
+```bash
+mkdir -p backups
+```
+
+Run a temporary backup container:
+
+```bash
+docker run --rm \
+    --mount source=app-data,target=/data,readonly \
+    --mount type=bind,source="$PWD/backups",target=/backup \
+    ubuntu:24.04 \
+    tar -czf /backup/app-data.tar.gz -C /data .
+```
+
+This command:
+
+1. Mounts the Docker volume at `/data` in read-only mode.
+2. Mounts the host backup directory at `/backup`.
+3. Creates a compressed archive of the volume contents.
+4. Removes the temporary container after completion.
+
+Verify the backup:
+
+```bash
+ls -lh backups/
+```
+
+Inspect the archive:
+
+```bash
+tar -tzf backups/app-data.tar.gz
+```
+
+**Important:** A filesystem archive is not automatically a consistent application backup. For databases, use application-native backup procedures or stop/quiesce writes appropriately before copying data. The volume should also be restored and tested periodically.
+
+#### Restoring Docker Volumes from Backups
+
+Create a new volume:
+
+```bash
+docker volume create restored-data
+```
+
+Restore the archive:
+
+```bash
+docker run --rm \
+    --mount source=restored-data,target=/data \
+    --mount type=bind,source="$PWD/backups",target=/backup,readonly \
+    ubuntu:24.04 \
+    tar -xzf /backup/app-data.tar.gz -C /data
+```
+
+Verify the restored contents:
+
+```bash
+docker run --rm \
+    --mount source=restored-data,target=/data,readonly \
+    ubuntu:24.04 \
+    find /data -type f
+```
+
+The restored volume can now be attached to a container.
+
+Make sure the restored files have the correct ownership and permissions for the application.
+
+#### Understanding Docker Volume Plugins
+
+Docker volume plugins allow external storage systems to integrate with Docker.
+
+They can provide storage that is not limited to the local host filesystem.
+
+Examples of possible integrations include:
+
+- Network storage systems.
+- Distributed filesystems.
+- Cloud storage providers.
+- Enterprise storage platforms.
+
+Volume plugins can be used when applications need storage shared across hosts or when storage must be managed by an external platform.
+
+However, plugin availability and compatibility depend on the Docker environment.
+
+For production use, consider:
+
+- Storage availability.
+- Network latency.
+- Failure recovery.
+- Access permissions.
+- Backup and restore procedures.
+- Data encryption.
+- Driver maintenance.
+- Compatibility with the Docker Engine version.
+
 ### Understanding Storage Drivers
+
+#### What Is a Docker Storage Driver?
+
+A Docker Storage Driver manages the container image layers and writable container layers.
+
+It provides the filesystem mechanisms needed to create, access, and modify container filesystems.
+
+Storage drivers allow Docker to share image layers efficiently while maintaining separate writable layers for individual containers.
+
+They are responsible for operations such as:
+
+- Managing image layers.
+- Creating container writable layers.
+- Combining filesystem layers.
+- Handling copy-up operations.
+- Removing container filesystem layers.
+- Managing storage metadata.
+
+Storage drivers are different from volume drivers.
+
+A storage driver manages the layered container filesystem, while a volume driver manages persistent volumes.
+
+| Storage Driver | Volume Driver |
+|---|---|
+| Manages image and container filesystem layers. | Manages Docker volumes. |
+| Handles the container writable layer. | Provides persistent storage. |
+| Implements layered filesystem behavior. | Provides storage backends for mounted data. |
+| Examples include overlay2 and btrfs. | Examples include local and external volume plugins. |
+
+#### Understanding the Overlay Filesystem
+
+OverlayFS is a union filesystem that combines multiple directories into a single merged view.
+
+Docker can use OverlayFS to combine read-only image layers with a writable container layer.
+
+A simplified OverlayFS structure includes:
+
+- Lower directories: Read-only image layers.
+- Upper directory: Writable container changes.
+- Work directory: Internal filesystem operations.
+- Merged directory: The combined filesystem visible to the container.
+
+Conceptually:
+
+```text
++-----------------------------------+
+|          Merged Directory         |
+|                                   |
+|      Container Filesystem View    |
++-----------------------------------+
+                 |
+          +------+------+
+          |             |
+          v             v
++----------------+  +----------------+
+| Upper Directory|  | Lower Directories|
+|                |  |                  |
+| Writable Layer |  | Read-only Layers|
++----------------+  +----------------+
+          |
+          v
++----------------+
+|  Work Directory|
+| Internal Data  |
++----------------+
+```
+
+When a container modifies a file from a lower layer, OverlayFS may copy the file into the upper directory before modifying it.
+
+This is the copy-up operation.
+
+When a container deletes a file that exists in a lower layer, OverlayFS uses metadata such as whiteouts to hide the original file from the merged view.
+
+The original image layer remains unchanged.
+
+#### Understanding overlay2
+
+`overlay2` was historically the common OverlayFS storage driver used by Docker Engine on Linux.
+
+It uses the Linux OverlayFS filesystem to manage image and container layers.
+
+Its main characteristics include:
+
+- Efficient sharing of read-only image layers.
+- Support for writable container layers.
+- Copy-on-Write behavior.
+- Reduced duplication of common image data.
+- Efficient container creation.
+
+You can inspect the Docker storage driver:
+
+```bash
+docker info --format '{{.Driver}}'
+```
+
+Example output:
+
+```text
+overlay2
+```
+
+You can also inspect storage information:
+
+```bash
+docker info
+```
+
+Look for:
+
+```text
+Storage Driver: overlay2
+```
+
+The exact output depends on the Docker Engine version and storage configuration.
+
+**Important:** Modern Docker Engine installations may use the containerd image store and snapshotters instead of the classic graph-driver architecture. Do not assume every current Docker installation uses `overlay2`.
+
+#### Understanding Other Storage Drivers
+
+Docker has supported several storage drivers over time.
+
+Common examples include:
+
+| Storage Driver | Description |
+|---|---|
+| `overlay2` | Uses OverlayFS for layered container filesystems. |
+| `fuse-overlayfs` | Provides OverlayFS-like functionality through FUSE, often useful in rootless environments. |
+| `btrfs` | Uses Btrfs filesystem features for snapshots and subvolumes. |
+| `zfs` | Uses ZFS datasets and snapshots. |
+| `devicemapper` | Uses device-mapper thin provisioning. |
+| `vfs` | Copies complete directory trees without layered filesystem optimizations. |
+
+Some drivers are legacy or limited to specific environments.
+
+For example:
+
+- `devicemapper` is a legacy storage driver in Docker Engine.
+- `aufs` is an older driver with limited modern support.
+- `btrfs` and `zfs` require appropriate backing filesystems.
+- `fuse-overlayfs` may be used in rootless configurations.
+- `vfs` is useful for compatibility and testing but can consume significantly more storage.
+
+The best choice depends on the operating system, kernel, filesystem, Docker configuration, and supported storage architecture.
+
+#### Understanding the VFS Storage Driver
+
+The `vfs` driver is a simple storage driver that does not use a layered union filesystem.
+
+Instead, it creates independent directory copies.
+
+For example, when a container is created, Docker copies the relevant filesystem content into a new directory.
+
+This makes the implementation easier to understand and useful for testing.
+
+However, it has disadvantages:
+
+- Higher disk usage.
+- Slower image operations.
+- More filesystem copying.
+- Less efficient storage sharing.
+
+Because of these limitations, `vfs` is generally not the preferred driver for production workloads.
+
+#### Understanding Storage Driver Selection
+
+Docker selects a compatible storage mechanism based on the available environment and configuration.
+
+The selected driver depends on factors such as:
+
+- Linux kernel support.
+- Host filesystem.
+- Docker Engine version.
+- Storage configuration.
+- Rootless or rootful operation.
+- Containerd image store configuration.
+
+Inspect the current storage configuration:
+
+```bash
+docker info
+```
+
+Display the storage driver:
+
+```bash
+docker info --format '{{.Driver}}'
+```
+
+Display Docker's root directory:
+
+```bash
+docker info --format '{{.DockerRootDir}}'
+```
+
+Display the driver status:
+
+```bash
+docker info --format '{{json .DriverStatus}}'
+```
+
+The output helps identify the active storage implementation and its supported features.
+
+#### Understanding Storage Driver Performance
+
+Storage drivers can affect container performance.
+
+Important performance considerations include:
+
+**1. Read Performance**
+
+Reading files from shared image layers can be efficient because multiple containers can reuse the same read-only content.
+
+**2. Write Performance**
+
+Writes to the container writable layer may involve additional filesystem operations.
+
+**3. Copy-on-Write Overhead**
+
+Modifying large files can trigger copy-up operations, increasing I/O and storage consumption.
+
+**4. Metadata Operations**
+
+Applications that create and delete many small files may be affected by filesystem metadata performance.
+
+**5. Storage Capacity**
+
+Different drivers have different storage allocation and accounting characteristics.
+
+For applications that frequently modify large files, such as databases, using volumes instead of the container writable layer is generally recommended.
+
+#### Understanding the Difference Between Storage Drivers and Volumes
+
+One of the most important concepts in Docker storage is understanding that storage drivers and volumes solve different problems.
+
+Consider the following example:
+
+```bash
+docker run -d \
+    --name database \
+    --mount source=database-data,target=/var/lib/mysql \
+    mysql:8.0
+```
+
+In this example:
+
+- The storage driver manages the image layers and container writable layer.
+- The volume driver manages the `database-data` volume.
+- The database writes its persistent files to the mounted volume.
+- Removing the container does not normally remove the named volume.
+
+This separation allows Docker to manage container filesystems and persistent application data independently.
+
+#### Understanding the Containerd Image Store and Snapshotters
+
+Modern Docker Engine installations can use containerd for image management and snapshot-based filesystem operations.
+
+Containerd uses snapshotters to manage filesystem snapshots and container root filesystem mounts.
+
+A snapshotter provides functionality similar to the layered filesystem management performed by traditional Docker storage drivers.
+
+Important concepts include:
+
+- **Content Store:** Stores image content such as blobs.
+- **Snapshots:** Represent filesystem states used to construct container filesystems.
+- **Snapshotters:** Manage the snapshots and their filesystem representation.
+- **Containerd:** Manages container lifecycle and related runtime operations.
+
+Common snapshotter implementations include:
+
+- OverlayFS snapshotter.
+- Native snapshotter.
+- Btrfs snapshotter.
+- ZFS snapshotter.
+
+The exact available snapshotters depend on the containerd installation and its configuration.
+
+This architecture is important because modern container storage is not always represented by the traditional Docker graph-driver model.
+
+#### Understanding Docker Storage Locations
+
+Docker stores its internal data in a directory called the Docker data root.
+
+On many Linux installations, the default location is:
+
+```text
+/var/lib/docker/
+```
+
+The actual location can be different.
+
+Check it:
+
+```bash
+docker info --format '{{.DockerRootDir}}'
+```
+
+The Docker data root can contain:
+
+- Image data.
+- Container metadata.
+- Container filesystem data.
+- Volume metadata.
+- Build cache.
+- Network-related state.
+
+The exact directory structure depends on the storage backend and Docker configuration.
+
+For example, the classic storage driver may use directories under:
+
+```text
+/var/lib/docker/overlay2/
+```
+
+Do not assume this path exists or directly manipulate its contents.
+
+**Important:** Never manually delete files from Docker's internal storage directories to free space. Use Docker's management commands and supported storage-management procedures.
+
+#### Changing Docker's Data Root
+
+Docker allows administrators to configure a different data root.
+
+The setting is commonly configured through:
+
+```text
+/etc/docker/daemon.json
+```
+
+Example:
+
+```json
+{
+  "data-root": "/mnt/docker-data"
+}
+```
+
+After changing the configuration, Docker needs to be restarted.
+
+However, simply changing `data-root` does not automatically migrate existing Docker images, containers, and volumes.
+
+A proper migration generally requires:
+
+1. Planning the destination filesystem.
+2. Ensuring sufficient disk capacity.
+3. Stopping Docker workloads.
+4. Stopping the Docker daemon.
+5. Backing up existing Docker data.
+6. Copying or migrating the existing data while preserving ownership, permissions, and required filesystem metadata.
+7. Updating the daemon configuration.
+8. Starting Docker.
+9. Verifying images, containers, and volumes.
+10. Testing applications before removing the old backup.
+
+For example, administrators may use tools such as `rsync` to copy data while preserving filesystem attributes.
+
+**Warning:** Changing Docker's storage root is an administrative operation that can make existing containers and images unavailable if performed incorrectly. Always maintain a verified backup and a recovery plan.
+
+#### Understanding Storage Driver Limitations
+
+Storage drivers have several limitations that administrators should understand.
+
+- Writable layers are not ideal for large persistent datasets.
+- Copy-on-Write can introduce write overhead.
+- Storage driver compatibility depends on the host environment.
+- Different drivers have different performance characteristics.
+- Direct modification of Docker's internal storage directories is unsafe.
+- Storage driver changes may require migration or recreation of Docker data.
+- Storage drivers do not replace volume-based persistence.
+- Container storage does not automatically provide application-level backup consistency.
+
+For most stateful applications, use Docker volumes or bind mounts for persistent data.
+
+#### Best Practices for Docker Storage Management
+
+Follow these practices when managing Docker storage:
+
+1. Use named volumes for important persistent application data.
+2. Use bind mounts when direct host filesystem access is required.
+3. Avoid storing important data only in container writable layers.
+4. Use read-only mounts whenever write access is unnecessary.
+5. Understand ownership and permissions before mounting host directories.
+6. Use application-aware backup procedures for databases.
+7. Test volume restoration regularly.
+8. Monitor Docker disk usage.
+9. Remove unused volumes only after checking their contents.
+10. Avoid manually modifying Docker's internal storage directories.
+11. Use appropriate storage drivers for the host environment.
+12. Understand the performance impact of Copy-on-Write.
+13. Keep container images and writable layers as small as practical.
+14. Protect sensitive data stored in volumes.
+15. Plan Docker storage migrations carefully.
+
+#### Common Docker Storage Commands
+
+| Command | Description |
+|---|---|
+| `docker volume create NAME` | Create a named volume. |
+| `docker volume ls` | List Docker volumes. |
+| `docker volume inspect NAME` | Display volume information. |
+| `docker volume rm NAME` | Remove a volume. |
+| `docker volume prune` | Remove unused anonymous volumes. |
+| `docker volume prune -a` | Remove unused named and anonymous volumes. |
+| `docker run -v HOST:CONTAINER IMAGE` | Create a container with a mount. |
+| `docker run --mount ... IMAGE` | Create a container with an explicit mount configuration. |
+| `docker diff CONTAINER` | Display container filesystem changes. |
+| `docker info` | Display Docker storage information. |
+| `docker system df` | Display Docker disk usage. |
+| `docker system df -v` | Display detailed Docker disk usage. |
+
+#### Summary
+
+Docker Storage provides several mechanisms for managing application data and container filesystems.
+
+Every container has a writable layer on top of its image layers, but data stored only in that layer is removed when the container is deleted.
+
+Bind mounts provide direct access to host files and directories, making them useful for development and host-managed configuration. Docker volumes provide Docker-managed persistent storage and are commonly used for databases and other stateful applications.
+
+Storage drivers manage image and container filesystem layers, while volume drivers manage persistent storage. Understanding the difference between these mechanisms is essential for building reliable and efficient containerized environments.
+
+By selecting the appropriate storage mechanism, managing permissions, configuring backups, and monitoring disk usage, administrators can protect application data and maintain healthy Docker systems.
+
+**Additional Resources:**
+
+- Docker Storage Documentation: https://docs.docker.com/engine/storage/
+- Docker Volumes: https://docs.docker.com/engine/storage/volumes/
+- Bind Mounts: https://docs.docker.com/engine/storage/bind-mounts/
+- tmpfs Mounts: https://docs.docker.com/engine/storage/tmpfs/
+- Docker Storage Drivers: https://docs.docker.com/engine/storage/drivers/
+- Docker CLI Volume Reference: https://docs.docker.com/reference/cli/docker/volume/
+- Docker Engine Configuration: https://docs.docker.com/engine/daemon/
 
 ---
 
