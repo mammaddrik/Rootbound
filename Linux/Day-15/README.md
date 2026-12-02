@@ -596,6 +596,25 @@
       - [Understanding Common Container Security Mistakes](#understanding-common-container-security-mistakes)
       - [Summary](#summary-8)
   - [Practical Exercises](#practical-exercises)
+    - [Exercise 1: Understanding Containerization](#exercise-1-understanding-containerization)
+    - [Exercise 2: Installing and Configuring Docker](#exercise-2-installing-and-configuring-docker)
+    - [Exercise 3: Working with Docker Images](#exercise-3-working-with-docker-images)
+    - [Exercise 4: Building a Custom Docker Image](#exercise-4-building-a-custom-docker-image)
+    - [Exercise 5: Managing Docker Containers](#exercise-5-managing-docker-containers)
+    - [Exercise 6: Understanding Container Storage](#exercise-6-understanding-container-storage)
+    - [Exercise 7: Managing Docker Networks](#exercise-7-managing-docker-networks)
+    - [Exercise 8: Understanding Container Runtimes](#exercise-8-understanding-container-runtimes)
+    - [Exercise 9: Exploring Linux Namespaces](#exercise-9-exploring-linux-namespaces)
+    - [Exercise 10: Understanding cgroups and Resource Control](#exercise-10-understanding-cgroups-and-resource-control)
+    - [Exercise 11: Managing Linux Capabilities](#exercise-11-managing-linux-capabilities)
+    - [Exercise 12: Managing Seccomp and Security Profiles](#exercise-12-managing-seccomp-and-security-profiles)
+    - [Exercise 13: Managing Container Resource Limits and ulimits](#exercise-13-managing-container-resource-limits-and-ulimits)
+    - [Exercise 14: Working with Docker Compose](#exercise-14-working-with-docker-compose)
+    - [Exercise 15: Securing Docker Containers](#exercise-15-securing-docker-containers)
+    - [Exercise 16: Scanning and Auditing Container Images](#exercise-16-scanning-and-auditing-container-images)
+    - [Exercise 17: Building a Secure Multi-Container Application](#exercise-17-building-a-secure-multi-container-application)
+    - [Exercise 18: Final Containerization Challenge](#exercise-18-final-containerization-challenge)
+    - [Knowledge Check](#knowledge-check)
 
 ---
 
@@ -21078,11 +21097,1304 @@ The most important principle is to treat every container as a potentially vulner
 
 ---
 
+
 ## Practical Exercises
+
+The following exercises are designed to reinforce the concepts covered throughout Day 15. They provide hands-on experience with containerization, Docker, container lifecycle management, storage, networking, Linux isolation technologies, resource management, Docker Compose, and container security.
+
+**Important:** Perform these exercises in a local Linux environment, virtual machine, or dedicated lab system. Avoid running destructive commands on production systems. Some exercises require Docker Engine, Docker Compose, and additional tools to be installed.
+
+### Exercise 1: Understanding Containerization
+
+**Objective:** Understand the differences between containers and virtual machines and explore the basic containerization architecture.
+
+**Tasks:**
+
+1. Explain what containerization is and why it is used.
+2. Compare containers and virtual machines.
+3. Identify the responsibilities of the host operating system and container runtime.
+4. Explain how containers share the host kernel.
+5. Identify the main technologies used to isolate containers.
+6. Explain the role of namespaces and cgroups.
+
+**Commands:**
+
+```bash
+uname -a
+hostname
+ps aux
+lsns
+```
+
+**Expected Results:**
+
+- Understand the fundamental concepts of containerization.
+- Identify the differences between containers and virtual machines.
+- Understand the role of Linux kernel isolation technologies.
+
+### Exercise 2: Installing and Configuring Docker
+
+**Objective:** Install Docker Engine and verify that the Docker environment is configured correctly.
+
+**Tasks:**
+
+1. Install Docker Engine using the official instructions for your Linux distribution.
+2. Install the Docker CLI.
+3. Start and enable the Docker service.
+4. Check the Docker service status.
+5. Display Docker Engine information.
+6. Verify that Docker can execute containers.
+7. Inspect the Docker daemon configuration.
+
+**Commands:**
+
+```bash
+sudo systemctl start docker
+
+sudo systemctl enable docker
+
+sudo systemctl status docker
+
+docker --version
+
+docker info
+
+sudo docker run hello-world
+```
+
+Inspect the Docker daemon configuration if available:
+
+```bash
+sudo cat /etc/docker/daemon.json
+```
+
+**Expected Results:**
+
+- Docker Engine is installed and running.
+- The Docker service starts automatically when configured to do so.
+- The Docker CLI communicates successfully with the Docker daemon.
+- A test container runs successfully.
+
+**Note:** Docker installation procedures differ between distributions. Follow the official Docker documentation and avoid applying repository configurations intended for another distribution.
+
+### Exercise 3: Working with Docker Images
+
+**Objective:** Learn how to find, download, inspect, build, and manage Docker images.
+
+**Tasks:**
+
+1. Search for an Nginx image.
+2. Download the Alpine-based Nginx image.
+3. List all locally available images.
+4. Inspect image metadata.
+5. Display the image history.
+6. Identify the image ID, tags, and repository digest when available.
+7. Remove an unused image.
+
+**Commands:**
+
+```bash
+docker search nginx
+
+docker pull nginx:alpine
+
+docker images
+
+docker image ls
+
+docker image inspect nginx:alpine
+
+docker history nginx:alpine
+
+docker image inspect \
+    --format '{{.Id}}' nginx:alpine
+```
+
+Remove the image after removing any containers that depend on it:
+
+```bash
+docker rmi nginx:alpine
+```
+
+**Expected Results:**
+
+- Understand how Docker images are retrieved and stored.
+- Identify image metadata and layers.
+- Understand the relationship between images and containers.
+- Practice basic image management.
+
+### Exercise 4: Building a Custom Docker Image
+
+**Objective:** Create a custom Docker image using a Dockerfile.
+
+**Tasks:**
+
+1. Create a directory named `docker-image-lab`.
+2. Create an `index.html` file.
+3. Write a Dockerfile using `nginx:alpine` as the base image.
+4. Copy the HTML file into the appropriate Nginx document directory.
+5. Build the custom image.
+6. Inspect the resulting image.
+7. Run a container using the custom image.
+8. Verify that the application serves your HTML page.
+
+**Commands:**
+
+```bash
+mkdir docker-image-lab
+
+cd docker-image-lab
+
+echo "<h1>Welcome to RootBound</h1>" > index.html
+```
+
+Create a Dockerfile:
+
+```dockerfile
+FROM nginx:alpine
+
+COPY index.html /usr/share/nginx/html/index.html
+
+EXPOSE 80
+
+CMD ["nginx", "-g", "daemon off;"]
+```
+
+Build the image:
+
+```bash
+docker build -t rootbound-web:1.0 .
+```
+
+Inspect the image:
+
+```bash
+docker image inspect rootbound-web:1.0
+```
+
+Run the container:
+
+```bash
+docker run -d \
+    --name rootbound-web \
+    -p 8080:80 \
+    rootbound-web:1.0
+```
+
+Test the application:
+
+```bash
+curl http://localhost:8080
+```
+
+**Expected Results:**
+
+- Successfully build a custom Docker image.
+- Understand the basic Dockerfile instructions.
+- Run an application from a custom image.
+- Access the application through a published host port.
+
+### Exercise 5: Managing Docker Containers
+
+**Objective:** Practice the Docker container lifecycle and common container management operations.
+
+**Tasks:**
+
+1. Create and run an Nginx container.
+2. List running containers.
+3. List all containers, including stopped ones.
+4. Inspect the container configuration.
+5. Display the container logs.
+6. Execute a command inside the running container.
+7. Stop and restart the container.
+8. Pause and unpause the container.
+9. Remove the container.
+
+**Commands:**
+
+```bash
+docker run -d \
+    --name nginx-lab \
+    -p 8081:80 \
+    nginx:alpine
+
+docker ps
+
+docker ps -a
+
+docker inspect nginx-lab
+
+docker logs nginx-lab
+
+docker exec -it nginx-lab sh
+
+docker stop nginx-lab
+
+docker start nginx-lab
+
+docker restart nginx-lab
+
+docker pause nginx-lab
+
+docker unpause nginx-lab
+
+docker stop nginx-lab
+
+docker rm nginx-lab
+```
+
+**Expected Results:**
+
+- Understand the container lifecycle.
+- Practice starting, stopping, restarting, and removing containers.
+- Inspect container configuration and logs.
+- Execute commands inside running containers.
+
+### Exercise 6: Understanding Container Storage
+
+**Objective:** Explore container storage and understand the difference between the writable container layer, bind mounts, and named volumes.
+
+**Tasks:**
+
+1. Run a container and create a file inside it.
+2. Remove the container and observe what happens to its writable layer.
+3. Create a named Docker volume.
+4. Mount the volume into a container.
+5. Store data inside the volume.
+6. Remove the container and create another container using the same volume.
+7. Verify that the stored data remains available.
+8. Create a bind mount and access a host directory from a container.
+9. Inspect the storage configuration.
+
+**Commands:**
+
+Create a volume:
+
+```bash
+docker volume create rootbound-data
+```
+
+Run a container with the volume:
+
+```bash
+docker run -d \
+    --name storage-lab \
+    -v rootbound-data:/data \
+    alpine \
+    sleep infinity
+```
+
+Create a file inside the volume:
+
+```bash
+docker exec storage-lab sh -c \
+    'echo "Persistent Docker Data" > /data/example.txt'
+```
+
+Inspect the volume:
+
+```bash
+docker volume inspect rootbound-data
+```
+
+Remove the container:
+
+```bash
+docker rm -f storage-lab
+```
+
+Create another container using the same volume:
+
+```bash
+docker run --rm \
+    -v rootbound-data:/data \
+    alpine \
+    cat /data/example.txt
+```
+
+Create a bind mount:
+
+```bash
+mkdir -p ~/rootbound-bind
+
+echo "Host Directory Data" > ~/rootbound-bind/example.txt
+```
+
+Run a container:
+
+```bash
+docker run --rm \
+    --mount type=bind,source="$HOME/rootbound-bind",target=/data,readonly \
+    alpine \
+    cat /data/example.txt
+```
+
+**Expected Results:**
+
+- Understand container writable layers.
+- Create and manage named volumes.
+- Understand data persistence.
+- Use bind mounts to share host directories.
+- Inspect Docker storage configuration.
+
+**Important:** Do not remove volumes containing important data. Commands such as `docker volume rm` and `docker volume prune` can permanently remove stored data.
+
+### Exercise 7: Managing Docker Networks
+
+**Objective:** Understand container networking and configure communication between multiple containers.
+
+**Tasks:**
+
+1. List available Docker networks.
+2. Inspect the default bridge network.
+3. Create a custom bridge network.
+4. Run two containers connected to the same network.
+5. Inspect their network configuration.
+6. Test communication between the containers.
+7. Publish a container port to the host.
+8. Disconnect and reconnect a container to a network.
+9. Remove the custom network after removing its connected containers.
+
+**Commands:**
+
+List networks:
+
+```bash
+docker network ls
+```
+
+Create a network:
+
+```bash
+docker network create rootbound-network
+```
+
+Run an Nginx container:
+
+```bash
+docker run -d \
+    --name web-server \
+    --network rootbound-network \
+    nginx:alpine
+```
+
+Run a client container:
+
+```bash
+docker run --rm \
+    --network rootbound-network \
+    alpine \
+    sh -c "apk add --no-cache curl && curl http://web-server"
+```
+
+Inspect the network:
+
+```bash
+docker network inspect rootbound-network
+```
+
+Run a container with a published port:
+
+```bash
+docker run -d \
+    --name published-web \
+    --network rootbound-network \
+    -p 127.0.0.1:8082:80 \
+    nginx:alpine
+```
+
+Test host access:
+
+```bash
+curl http://127.0.0.1:8082
+```
+
+Disconnect a container:
+
+```bash
+docker network disconnect rootbound-network web-server
+```
+
+Reconnect it:
+
+```bash
+docker network connect rootbound-network web-server
+```
+
+Clean up:
+
+```bash
+docker rm -f web-server published-web
+
+docker network rm rootbound-network
+```
+
+**Expected Results:**
+
+- Understand Docker bridge networking.
+- Create and inspect custom networks.
+- Communicate between containers using container names.
+- Publish container ports securely.
+- Manage container network connections.
+
+### Exercise 8: Understanding Container Runtimes
+
+**Objective:** Explore the container runtime architecture and understand the roles of containerd and runc.
+
+**Tasks:**
+
+1. Identify the Docker Engine components.
+2. Check whether containerd is installed.
+3. Inspect the containerd service.
+4. Check the runc version.
+5. Understand the relationship between Docker Engine, containerd, and runc.
+6. Explore the OCI runtime and image specifications.
+7. Identify the difference between a container and a running container task.
+
+**Commands:**
+
+Check containerd:
+
+```bash
+containerd --version
+
+sudo systemctl status containerd
+```
+
+Check runc:
+
+```bash
+runc --version
+```
+
+Inspect Docker information:
+
+```bash
+docker info
+```
+
+If the `ctr` command is available, list containerd namespaces:
+
+```bash
+sudo ctr namespaces list
+```
+
+Inspect containers in a containerd namespace:
+
+```bash
+sudo ctr -n moby containers list
+```
+
+**Expected Results:**
+
+- Understand the container runtime architecture.
+- Identify the responsibilities of containerd and runc.
+- Understand the relationship between OCI standards and container runtimes.
+- Recognize that Docker containers and containerd tasks are different concepts.
+
+**Note:** Docker installations and runtime configurations vary. Some commands require elevated privileges, and the `moby` namespace is commonly associated with Docker but is not universal. The `ctr` utility is a low-level containerd administration tool, not a replacement for the Docker CLI.
+
+### Exercise 9: Exploring Linux Namespaces
+
+**Objective:** Understand how Linux namespaces isolate container resources.
+
+**Tasks:**
+
+1. Display the namespaces used by the current shell.
+2. Inspect the namespaces of a running container.
+3. Compare the PID namespaces of the host and container.
+4. Inspect the network namespace.
+5. Explore mount namespace isolation.
+6. Identify the relationship between a process and its namespace identifiers.
+
+**Commands:**
+
+Display namespaces:
+
+```bash
+lsns
+```
+
+Inspect the current shell namespaces:
+
+```bash
+ls -l /proc/self/ns/
+```
+
+Start a container:
+
+```bash
+docker run -d \
+    --name namespace-lab \
+    alpine \
+    sleep infinity
+```
+
+Get the container's host PID:
+
+```bash
+docker inspect \
+    --format '{{.State.Pid}}' \
+    namespace-lab
+```
+
+Inspect its namespaces:
+
+```bash
+sudo ls -l /proc/$(docker inspect \
+    --format '{{.State.Pid}}' namespace-lab)/ns/
+```
+
+Compare the process namespaces:
+
+```bash
+readlink /proc/self/ns/pid
+
+sudo readlink /proc/$(docker inspect \
+    --format '{{.State.Pid}}' namespace-lab)/ns/pid
+```
+
+Clean up:
+
+```bash
+docker rm -f namespace-lab
+```
+
+**Expected Results:**
+
+- Understand Linux namespace isolation.
+- Identify different namespace types.
+- Compare host and container namespace identifiers.
+- Understand how Docker uses Linux namespaces.
+
+### Exercise 10: Understanding cgroups and Resource Control
+
+**Objective:** Explore Linux control groups and understand how container resource consumption is managed.
+
+**Tasks:**
+
+1. Identify the cgroup version used by the host.
+2. Inspect the cgroup configuration of a process.
+3. Display the cgroup hierarchy.
+4. Monitor cgroup resource usage.
+5. Run a container with CPU and memory restrictions.
+6. Inspect its resource configuration.
+7. Monitor its resource consumption.
+
+**Commands:**
+
+Check cgroup information:
+
+```bash
+stat -fc %T /sys/fs/cgroup
+```
+
+Inspect process cgroups:
+
+```bash
+cat /proc/self/cgroup
+```
+
+Display the cgroup hierarchy:
+
+```bash
+systemd-cgls
+```
+
+Monitor cgroup activity:
+
+```bash
+systemd-cgtop
+```
+
+Run a resource-limited container:
+
+```bash
+docker run -d \
+    --name resource-lab \
+    --cpus=1 \
+    --memory=256m \
+    --pids-limit=100 \
+    alpine \
+    sleep infinity
+```
+
+Inspect its configuration:
+
+```bash
+docker inspect resource-lab
+```
+
+Monitor resource usage:
+
+```bash
+docker stats resource-lab
+```
+
+Clean up:
+
+```bash
+docker rm -f resource-lab
+```
+
+**Expected Results:**
+
+- Understand the purpose of cgroups.
+- Identify the cgroup version.
+- Inspect process resource control information.
+- Apply CPU, memory, and PID restrictions to containers.
+- Monitor container resource consumption.
+
+### Exercise 11: Managing Linux Capabilities
+
+**Objective:** Understand Linux capabilities and restrict container privileges.
+
+**Tasks:**
+
+1. Inspect the default capabilities of a container.
+2. Run a container with all capabilities dropped.
+3. Add a specific capability.
+4. Compare the capability configuration.
+5. Explain why excessive capabilities increase security risks.
+6. Identify situations where an application may require additional capabilities.
+
+**Commands:**
+
+Inspect capabilities:
+
+```bash
+docker run --rm alpine sh -c \
+    'grep Cap /proc/self/status'
+```
+
+Drop all capabilities:
+
+```bash
+docker run --rm \
+    --cap-drop=ALL \
+    alpine \
+    sh -c 'grep Cap /proc/self/status'
+```
+
+Add a specific capability:
+
+```bash
+docker run --rm \
+    --cap-drop=ALL \
+    --cap-add=NET_RAW \
+    alpine \
+    sh -c 'grep Cap /proc/self/status'
+```
+
+If the required utilities are installed, inspect capabilities with:
+
+```bash
+capsh --print
+```
+
+**Expected Results:**
+
+- Understand the Linux capability model.
+- Identify the difference between root privileges and individual capabilities.
+- Practice dropping and adding capabilities.
+- Understand the principle of least privilege.
+
+**Note:** The availability and behavior of specific capabilities depend on the kernel, runtime, and container configuration.
+
+### Exercise 12: Managing Seccomp and Security Profiles
+
+**Objective:** Understand how seccomp and mandatory access control mechanisms restrict container operations.
+
+**Tasks:**
+
+1. Explain how seccomp filters system calls.
+2. Inspect the security configuration of a container.
+3. Run a container with Docker's default security configuration.
+4. Compare its behavior with a custom seccomp profile.
+5. Inspect AppArmor or SELinux status on the host.
+6. Explain why disabling security profiles is dangerous.
+
+**Commands:**
+
+Inspect container security configuration:
+
+```bash
+docker inspect container-name
+```
+
+Run a container with the default security configuration:
+
+```bash
+docker run --rm alpine id
+```
+
+Inspect AppArmor:
+
+```bash
+sudo aa-status
+```
+
+Inspect SELinux:
+
+```bash
+getenforce
+```
+
+Check whether the kernel exposes seccomp support:
+
+```bash
+grep -E 'Seccomp|Seccomp_filters' /proc/self/status
+```
+
+**Expected Results:**
+
+- Understand seccomp system call filtering.
+- Identify the role of AppArmor and SELinux.
+- Understand container security profiles.
+- Recognize the importance of defense in depth.
+
+**Note:** AppArmor and SELinux availability depends on the host distribution. Do not disable existing security policies to complete this exercise.
+
+### Exercise 13: Managing Container Resource Limits and ulimits
+
+**Objective:** Practice controlling CPU, memory, process counts, and file descriptor limits.
+
+**Tasks:**
+
+1. Display the current shell resource limits.
+2. Inspect the maximum number of open files.
+3. Inspect process-related limits.
+4. Run a container with CPU and memory restrictions.
+5. Configure a file descriptor limit for a container.
+6. Apply a PID limit.
+7. Monitor resource consumption.
+
+**Commands:**
+
+Display all shell limits:
+
+```bash
+ulimit -a
+```
+
+Inspect the open file limit:
+
+```bash
+ulimit -n
+```
+
+Inspect the process limit:
+
+```bash
+ulimit -u
+```
+
+Run a restricted container:
+
+```bash
+docker run -d \
+    --name limits-lab \
+    --cpus=1 \
+    --memory=256m \
+    --memory-swap=256m \
+    --pids-limit=50 \
+    --ulimit nofile=1024:2048 \
+    alpine \
+    sleep infinity
+```
+
+Inspect the container:
+
+```bash
+docker inspect limits-lab
+```
+
+Monitor resource usage:
+
+```bash
+docker stats limits-lab
+```
+
+Inspect processes:
+
+```bash
+docker top limits-lab
+```
+
+Clean up:
+
+```bash
+docker rm -f limits-lab
+```
+
+**Expected Results:**
+
+- Understand soft and hard resource limits.
+- Configure container CPU and memory restrictions.
+- Apply process and file descriptor limits.
+- Inspect resource consumption.
+- Understand the difference between ulimits and cgroups.
+
+### Exercise 14: Working with Docker Compose
+
+**Objective:** Create and manage a multi-container application using Docker Compose.
+
+**Tasks:**
+
+1. Create a directory named `compose-lab`.
+2. Create a Compose file.
+3. Define an Nginx frontend service.
+4. Define a Redis backend service.
+5. Configure a custom network.
+6. Start the application.
+7. List running services.
+8. Inspect service logs.
+9. Execute a command inside a service.
+10. Stop and remove the application.
+
+**Commands:**
+
+Create the project directory:
+
+```bash
+mkdir compose-lab
+
+cd compose-lab
+```
+
+Create `compose.yaml`:
+
+```yaml
+services:
+  frontend:
+    image: nginx:alpine
+    ports:
+      - "127.0.0.1:8083:80"
+    networks:
+      - frontend-network
+
+  backend:
+    image: redis:alpine
+    networks:
+      - frontend-network
+
+networks:
+  frontend-network:
+    driver: bridge
+```
+
+Start the application:
+
+```bash
+docker compose up -d
+```
+
+List services:
+
+```bash
+docker compose ps
+```
+
+View logs:
+
+```bash
+docker compose logs
+```
+
+View frontend logs:
+
+```bash
+docker compose logs frontend
+```
+
+Execute a command in the backend:
+
+```bash
+docker compose exec backend redis-cli PING
+```
+
+Inspect the services:
+
+```bash
+docker compose top
+```
+
+Stop the application:
+
+```bash
+docker compose down
+```
+
+**Expected Results:**
+
+- Understand Docker Compose architecture.
+- Define services and networks using YAML.
+- Deploy multiple containers together.
+- Manage service lifecycle and logs.
+- Understand service-to-service communication.
+
+### Exercise 15: Securing Docker Containers
+
+**Objective:** Apply practical container security controls and reduce unnecessary privileges.
+
+**Tasks:**
+
+1. Run a container using a non-root user.
+2. Drop unnecessary Linux capabilities.
+3. Enable `no-new-privileges`.
+4. Configure a read-only root filesystem.
+5. Mount a temporary writable directory.
+6. Inspect the container's security configuration.
+7. Explain why privileged containers should be avoided.
+8. Identify unnecessary host mounts and exposed ports.
+
+**Commands:**
+
+Run a restricted container:
+
+```bash
+docker run -d \
+    --name secure-lab \
+    --user 1000:1000 \
+    --cap-drop=ALL \
+    --security-opt=no-new-privileges:true \
+    --read-only \
+    --tmpfs /tmp:rw,noexec,nosuid,size=64m \
+    alpine \
+    sleep infinity
+```
+
+Inspect its user:
+
+```bash
+docker inspect \
+    --format '{{.Config.User}}' \
+    secure-lab
+```
+
+Inspect privileged mode:
+
+```bash
+docker inspect \
+    --format '{{.HostConfig.Privileged}}' \
+    secure-lab
+```
+
+Inspect capability configuration:
+
+```bash
+docker inspect \
+    --format '{{json .HostConfig.CapDrop}}' \
+    secure-lab
+```
+
+Inspect security options:
+
+```bash
+docker inspect \
+    --format '{{json .HostConfig.SecurityOpt}}' \
+    secure-lab
+```
+
+Inspect the container filesystem:
+
+```bash
+docker exec secure-lab sh -c \
+    'touch /root/test-file'
+```
+
+The write attempt should fail because the root filesystem is read-only.
+
+Clean up:
+
+```bash
+docker rm -f secure-lab
+```
+
+**Expected Results:**
+
+- Run containers with restricted privileges.
+- Understand the security benefits of non-root execution.
+- Apply capability restrictions.
+- Use read-only filesystems.
+- Inspect container security settings.
+
+**Note:** This exercise uses a basic Alpine container to demonstrate security controls. Real applications may require specific writable paths, users, or capabilities. Adapt restrictions to the application's actual requirements.
+
+### Exercise 16: Scanning and Auditing Container Images
+
+**Objective:** Identify security vulnerabilities and improve image security.
+
+**Tasks:**
+
+1. Install Trivy using its official installation instructions.
+2. Pull a maintained application image.
+3. Scan the image for vulnerabilities.
+4. Display only HIGH and CRITICAL findings.
+5. Generate a JSON vulnerability report.
+6. Generate an SBOM using Syft if available.
+7. Review the scan results.
+8. Identify outdated or vulnerable dependencies.
+9. Suggest improvements to the Dockerfile.
+
+**Commands:**
+
+Pull an image:
+
+```bash
+docker pull nginx:alpine
+```
+
+Scan the image:
+
+```bash
+trivy image nginx:alpine
+```
+
+Filter vulnerability severity:
+
+```bash
+trivy image \
+    --severity HIGH,CRITICAL \
+    nginx:alpine
+```
+
+Generate a report:
+
+```bash
+trivy image \
+    --format json \
+    --output trivy-report.json \
+    nginx:alpine
+```
+
+Generate an SBOM:
+
+```bash
+syft nginx:alpine -o spdx-json > sbom.json
+```
+
+**Expected Results:**
+
+- Understand image vulnerability scanning.
+- Identify known security issues in image dependencies.
+- Generate security reports.
+- Understand the purpose of an SBOM.
+- Apply image security improvements.
+
+**Note:** Scanner findings depend on the vulnerability database and the image version. A clean scan does not guarantee that an image is completely secure.
+
+### Exercise 17: Building a Secure Multi-Container Application
+
+**Objective:** Design and deploy a multi-container application using Docker Compose while applying container security principles.
+
+**Project Requirements:**
+
+Create an application with the following components:
+
+1. **Frontend:** An Nginx container serving a simple web page.
+2. **Backend:** An application container that handles requests.
+3. **Database:** A PostgreSQL container for persistent storage.
+
+**Tasks:**
+
+1. Create a project directory.
+2. Create a Dockerfile for the backend.
+3. Create a frontend HTML page.
+4. Create a `compose.yaml` file.
+5. Configure separate frontend and backend networks.
+6. Connect the frontend and backend services appropriately.
+7. Connect the backend to PostgreSQL.
+8. Store database data in a named volume.
+9. Configure database credentials using a secret mechanism rather than hardcoding them into the image.
+10. Run the application using Docker Compose.
+11. Verify communication between services.
+12. Ensure the database port is not unnecessarily published to the host.
+13. Configure resource limits where supported.
+14. Run application containers as non-root users where practical.
+15. Inspect container logs and resource usage.
+16. Scan custom images for vulnerabilities.
+17. Test data persistence after restarting containers.
+18. Document the security decisions made during deployment.
+
+**Suggested Project Structure:**
+
+```text
+secure-app/
+│
+├── frontend/
+│   └── index.html
+│
+├── backend/
+│   ├── Dockerfile
+│   ├── app.py
+│   └── requirements.txt
+│
+├── secrets/
+│   └── db_password.txt
+│
+├── compose.yaml
+└── .dockerignore
+```
+
+**Security Requirements:**
+
+- Use trusted base images.
+- Avoid running application processes as root.
+- Do not expose database ports publicly.
+- Use dedicated Docker networks.
+- Use persistent storage for database data.
+- Avoid embedding credentials in Dockerfiles.
+- Restrict container capabilities.
+- Apply resource limits.
+- Scan application images.
+- Monitor container logs and resource consumption.
+
+**Expected Results:**
+
+- Deploy a complete multi-container application.
+- Understand communication between application components.
+- Apply Docker networking and storage concepts.
+- Implement practical container security controls.
+- Understand the process of deploying a secure containerized application.
+
+### Exercise 18: Final Containerization Challenge
+
+**Objective:** Demonstrate the ability to design, build, deploy, manage, troubleshoot, and secure a complete containerized environment.
+
+**Challenge:**
+
+Build a small containerized environment from scratch using Docker and Docker Compose.
+
+Your environment must include:
+
+**1. Image Management**
+
+- Select trusted base images.
+- Create at least one custom Dockerfile.
+- Build and tag custom images.
+- Inspect image layers and metadata.
+- Scan images for vulnerabilities.
+
+**2. Container Management**
+
+- Create and run multiple containers.
+- Inspect container configurations.
+- Execute commands inside containers.
+- Monitor logs.
+- Manage container lifecycle operations.
+
+**3. Storage Management**
+
+- Create named volumes.
+- Configure bind mounts where necessary.
+- Verify persistent data.
+- Test data availability after container recreation.
+
+**4. Network Management**
+
+- Create custom bridge networks.
+- Connect application services.
+- Publish only necessary ports.
+- Verify service discovery and communication.
+- Inspect network configuration.
+
+**5. Runtime and Isolation**
+
+- Understand the roles of Docker Engine, containerd, and runc.
+- Inspect Linux namespaces.
+- Explore cgroup configuration.
+- Understand OCI runtime concepts.
+
+**6. Resource Management**
+
+- Apply CPU and memory limits.
+- Configure process limits.
+- Set file descriptor limits.
+- Monitor resource usage.
+
+**7. Security**
+
+- Run applications as non-root users.
+- Drop unnecessary capabilities.
+- Apply security profiles where supported.
+- Use read-only filesystems where practical.
+- Protect secrets.
+- Avoid privileged containers.
+- Scan images for vulnerabilities.
+
+**8. Docker Compose**
+
+- Define multiple application services.
+- Configure service dependencies.
+- Create dedicated networks.
+- Configure persistent volumes.
+- Manage the complete application lifecycle.
+
+**9. Documentation**
+
+Create a technical report documenting:
+
+- Application architecture.
+- Dockerfile configuration.
+- Compose configuration.
+- Image management.
+- Storage architecture.
+- Network architecture.
+- Resource restrictions.
+- Security controls.
+- Problems encountered.
+- Troubleshooting procedures.
+- Lessons learned.
+
+**Final Verification:**
+
+Before considering the challenge complete, verify that:
+
+- All required containers start successfully.
+- Application services can communicate.
+- Only intended ports are exposed.
+- Persistent data survives container recreation.
+- Resource limits are configured and verified.
+- Containers run with appropriate privileges.
+- Images have been scanned.
+- Secrets are not embedded in image layers.
+- Logs are accessible.
+- The environment can be stopped and recreated successfully.
+
+### Knowledge Check
+
+Answer the following questions to evaluate your understanding of containerization and Docker.
+
+1. What is containerization, and how does it differ from virtualization?
+2. What is the role of the Docker Engine?
+3. What is the difference between a Docker image and a container?
+4. What happens during the container lifecycle?
+5. What is the purpose of a Dockerfile?
+6. What is the difference between a bind mount and a named volume?
+7. What are Docker storage drivers responsible for?
+8. What is the difference between the bridge, host, and none network drivers?
+9. What is the purpose of publishing container ports?
+10. What are containerd and runc?
+11. What are OCI image and runtime specifications?
+12. What are Linux namespaces, and how do they isolate processes?
+13. What are cgroups, and how do they control resource usage?
+14. What is the difference between Linux capabilities and traditional root privileges?
+15. What is seccomp, and how does it improve container security?
+16. What is the purpose of Docker Compose?
+17. How can CPU, memory, and process limits be applied to containers?
+18. What is the difference between ulimits and cgroups?
+19. Why should containers run as non-root users whenever possible?
+20. Why should sensitive credentials never be embedded in Docker images?
+21. What is the purpose of vulnerability scanning?
+22. Why should privileged containers generally be avoided?
+23. How can container networks improve application isolation?
+24. What is the purpose of a Software Bill of Materials (SBOM)?
+25. What security controls should be applied before deploying containers to production?
 
 ---
 
-**Goal:**
+**Goal:** Develop practical containerization skills by understanding Docker architecture and runtimes, building and managing container images and containers, configuring persistent storage and networking, exploring Linux namespaces and cgroups, managing resource limits and privileges, deploying multi-container applications with Docker Compose, and applying security best practices to build, operate, and maintain reliable containerized environments.
 
 <p align="right">
   <a href="../Day-14/README.md">← Day 14</a>
