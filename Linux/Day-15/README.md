@@ -335,9 +335,61 @@
       - [Summary](#summary-3)
   - [Container Runtime and Standards](#container-runtime-and-standards)
     - [Understanding Container Runtimes](#understanding-container-runtimes)
+      - [Understanding Container Runtimes](#understanding-container-runtimes-1)
+      - [Understanding High-Level and Low-Level Runtimes](#understanding-high-level-and-low-level-runtimes)
+      - [Understanding the Linux Kernel's Role](#understanding-the-linux-kernels-role)
+      - [Understanding Container Runtime Responsibilities](#understanding-container-runtime-responsibilities)
+      - [Understanding Runtime and Container Images](#understanding-runtime-and-container-images)
+      - [Understanding Runtime Interfaces](#understanding-runtime-interfaces)
     - [Understanding containerd and runc](#understanding-containerd-and-runc)
+      - [Understanding containerd](#understanding-containerd)
+      - [Understanding containerd Architecture](#understanding-containerd-architecture)
+      - [Understanding the containerd Daemon](#understanding-the-containerd-daemon)
+      - [Understanding containerd Namespaces](#understanding-containerd-namespaces)
+      - [Understanding ctr](#understanding-ctr)
+      - [Working with Images Using ctr](#working-with-images-using-ctr)
+      - [Creating Containers with ctr](#creating-containers-with-ctr)
+      - [Understanding containerd-shim](#understanding-containerd-shim)
+      - [Understanding runc](#understanding-runc)
+      - [Understanding runc and OCI Runtime Bundles](#understanding-runc-and-oci-runtime-bundles)
+      - [Understanding runc Commands](#understanding-runc-commands)
+      - [Understanding runc Lifecycle Operations](#understanding-runc-lifecycle-operations)
+      - [Understanding the Difference Between containerd and runc](#understanding-the-difference-between-containerd-and-runc)
+      - [Understanding Docker, containerd, and runc Together](#understanding-docker-containerd-and-runc-together)
     - [Understanding OCI Standards](#understanding-oci-standards)
+      - [Understanding the Open Container Initiative](#understanding-the-open-container-initiative)
+      - [Understanding the OCI Image Specification](#understanding-the-oci-image-specification)
+      - [Understanding Image Manifests and Digests](#understanding-image-manifests-and-digests)
+      - [Understanding the OCI Runtime Specification](#understanding-the-oci-runtime-specification)
+      - [Understanding OCI Process Configuration](#understanding-oci-process-configuration)
+      - [Understanding OCI Root Filesystem Configuration](#understanding-oci-root-filesystem-configuration)
+      - [Understanding OCI Namespace Configuration](#understanding-oci-namespace-configuration)
+      - [Understanding OCI Hooks](#understanding-oci-hooks)
+      - [Understanding the OCI Distribution Specification](#understanding-the-oci-distribution-specification)
+      - [Understanding the Container Runtime Interface (CRI)](#understanding-the-container-runtime-interface-cri)
+      - [Understanding OCI and Container Interoperability](#understanding-oci-and-container-interoperability)
+      - [Understanding OCI Standards Best Practices](#understanding-oci-standards-best-practices)
+      - [Important OCI and Runtime References](#important-oci-and-runtime-references)
     - [Understanding the Container Runtime Lifecycle](#understanding-the-container-runtime-lifecycle)
+      - [Understanding the Container Lifecycle](#understanding-the-container-lifecycle-2)
+      - [Understanding Container Creation](#understanding-container-creation)
+      - [Understanding Container Initialization](#understanding-container-initialization)
+      - [Understanding Container Startup](#understanding-container-startup)
+      - [Understanding the Container Main Process](#understanding-the-container-main-process)
+      - [Understanding Container Process Management](#understanding-container-process-management)
+      - [Understanding Container Signals](#understanding-container-signals)
+      - [Understanding Container Stopping](#understanding-container-stopping)
+      - [Understanding Container Restarting](#understanding-container-restarting)
+      - [Understanding Container Pausing and Resuming](#understanding-container-pausing-and-resuming)
+      - [Understanding Container Exit Status](#understanding-container-exit-status)
+      - [Understanding Container Health Checks](#understanding-container-health-checks)
+      - [Understanding Container Restart Policies](#understanding-container-restart-policies)
+      - [Understanding Container Deletion](#understanding-container-deletion)
+      - [Understanding Container Cleanup](#understanding-container-cleanup)
+      - [Understanding the Complete Container Runtime Lifecycle](#understanding-the-complete-container-runtime-lifecycle)
+      - [Troubleshooting Runtime Problems](#troubleshooting-runtime-problems)
+      - [Container Runtime Best Practices](#container-runtime-best-practices)
+      - [Summary](#summary-4)
   - [Linux Container Isolation Technologies](#linux-container-isolation-technologies)
     - [Understanding Linux Namespaces](#understanding-linux-namespaces)
     - [Understanding Control Groups (cgroups)](#understanding-control-groups-cgroups)
@@ -11691,15 +11743,1998 @@ By understanding network drivers, managing Docker networks, inspecting connectiv
 
 ---
 
+
 ## Container Runtime and Standards
+
+Container runtimes are responsible for creating, configuring, starting, and managing containers.
+
+Although Docker provides a convenient interface for working with containers, the actual execution process involves multiple components working together.
+
+These components handle image management, container lifecycle operations, filesystem configuration, namespaces, cgroups, security restrictions, and process execution.
+
+Understanding container runtimes and industry standards helps administrators understand how containers work internally and how different container platforms interact with the same underlying technologies.
 
 ### Understanding Container Runtimes
 
+#### Understanding Container Runtimes
+
+A container runtime is a software component responsible for running and managing containers.
+
+It provides the functionality required to transform a container image into a running process with an isolated execution environment.
+
+A container runtime typically handles tasks such as:
+
+- Preparing the container filesystem.
+- Configuring namespaces.
+- Applying resource limits through cgroups.
+- Configuring capabilities and security restrictions.
+- Setting environment variables.
+- Configuring the container's working directory.
+- Preparing network interfaces and mounts.
+- Starting the container process.
+- Managing the container's execution lifecycle.
+- Cleaning up resources after termination.
+
+Container runtimes are essential components of modern container platforms.
+
+Examples include:
+
+| Runtime | Description |
+|---|---|
+| runc | A low-level OCI-compliant runtime used to create and execute containers. |
+| containerd | A container runtime daemon that manages container lifecycle operations and image handling. |
+| CRI-O | A container runtime implementation designed for Kubernetes environments. |
+| crun | A lightweight OCI-compliant runtime implemented in C. |
+| Kata Containers | Provides container experiences using lightweight virtual machines for stronger workload isolation. |
+| gVisor | Provides an application kernel layer that intercepts and handles many system calls. |
+
+Not all these components operate at the same architectural level.
+
+For example, `containerd` is a higher-level container runtime that manages container lifecycle operations, while `runc` is a low-level runtime responsible for creating and starting containers according to OCI specifications.
+
+#### Understanding High-Level and Low-Level Runtimes
+
+Container runtime architectures commonly distinguish between high-level and low-level runtimes.
+
+**High-Level Container Runtimes**
+
+High-level runtimes manage container lifecycle operations and coordinate lower-level components.
+
+Their responsibilities may include:
+
+- Managing container images.
+- Managing container metadata.
+- Coordinating container creation.
+- Managing snapshots and filesystem layers.
+- Managing container execution requests.
+- Monitoring container processes.
+- Coordinating container lifecycle events.
+
+Examples include:
+
+- containerd
+- CRI-O
+
+**Low-Level Container Runtimes**
+
+Low-level runtimes handle the actual creation and execution of containers.
+
+Their responsibilities commonly include:
+
+- Creating container namespaces.
+- Configuring cgroups.
+- Applying Linux capabilities.
+- Configuring mount namespaces.
+- Applying security profiles.
+- Setting up the container process.
+- Executing the requested application.
+
+Examples include:
+
+- runc
+- crun
+
+A simplified architecture looks like this:
+
+```text
++-----------------------------+
+|       Container Platform    |
+|                             |
+|          Docker CLI         |
++--------------+--------------+
+               |
+               v
++-----------------------------+
+|        Docker Engine        |
+|                             |
+|        dockerd              |
++--------------+--------------+
+               |
+               v
++-----------------------------+
+|          containerd         |
+|                             |
+|   Image and Container       |
+|   Lifecycle Management      |
++--------------+--------------+
+               |
+               v
++-----------------------------+
+|        Low-Level Runtime    |
+|                             |
+|           runc              |
++--------------+--------------+
+               |
+               v
++-----------------------------+
+|       Linux Kernel          |
+|                             |
+| Namespaces | cgroups        |
+| Capabilities | Seccomp      |
+| Filesystems | Networking    |
++-----------------------------+
+```
+
+This is a simplified representation of a common Docker Engine architecture. Actual implementations may include additional components, such as containerd shims, snapshotters, networking components, and runtime plugins.
+
+#### Understanding the Linux Kernel's Role
+
+Containers are not independent operating systems.
+
+They are isolated processes running on the host kernel.
+
+The Linux kernel provides the fundamental mechanisms used to implement container isolation and resource management.
+
+Important kernel features include:
+
+**Namespaces**
+
+Namespaces isolate different types of system resources.
+
+Common Linux namespaces include:
+
+| Namespace | Purpose |
+|---|---|
+| PID | Isolates process ID visibility. |
+| NET | Isolates network interfaces, routes, and network-related state. |
+| MNT | Isolates mount points and filesystem mount views. |
+| UTS | Isolates hostname and domain name information. |
+| IPC | Isolates inter-process communication resources. |
+| USER | Isolates user and group ID mappings. |
+| CGROUP | Isolates the visibility of cgroup hierarchies. |
+| TIME | Isolates certain system clock views. |
+
+**Control Groups (cgroups)**
+
+Control groups manage and account for resource consumption.
+
+They can control or monitor resources such as:
+
+- CPU usage.
+- Memory consumption.
+- Block I/O.
+- Process counts.
+- Other supported kernel resources.
+
+**Linux Capabilities**
+
+Capabilities divide traditional root privileges into smaller permissions.
+
+A container can receive only the capabilities required by its workload.
+
+**Seccomp**
+
+Seccomp restricts the system calls available to a process.
+
+**AppArmor and SELinux**
+
+These security systems can enforce additional access-control restrictions on container processes.
+
+Together, these kernel features provide the foundation for container isolation.
+
+#### Understanding Container Runtime Responsibilities
+
+A runtime must prepare several components before a container can execute its application.
+
+A typical container creation process involves:
+
+1. Receiving a container creation request.
+2. Preparing the container's root filesystem.
+3. Creating or configuring namespaces.
+4. Configuring resource limits.
+5. Setting up mounts.
+6. Applying security restrictions.
+7. Configuring environment variables.
+8. Preparing the container process.
+9. Starting the application.
+10. Monitoring execution and handling termination.
+
+For example, consider:
+
+```bash
+docker run -d \
+    --name web \
+    --memory=512m \
+    --cpus=1 \
+    nginx
+```
+
+Docker coordinates the required components to create and execute the container.
+
+The container runtime helps ensure that:
+
+- The container has an isolated execution environment.
+- Memory consumption is subject to the configured limit.
+- CPU usage is constrained according to the configured quota.
+- The requested application is started.
+- The container's lifecycle can be monitored.
+
+The exact implementation depends on the Docker Engine configuration and runtime version.
+
+#### Understanding Runtime and Container Images
+
+A container image is not itself a running container.
+
+An image provides the filesystem content and metadata required to create a container.
+
+A runtime uses this information to prepare an executable environment.
+
+For example:
+
+```bash
+docker pull nginx
+```
+
+Downloads the image.
+
+Then:
+
+```bash
+docker create --name web nginx
+```
+
+Creates a container without starting it.
+
+Finally:
+
+```bash
+docker start web
+```
+
+Starts the container.
+
+These operations demonstrate the difference between image management, container creation, and process execution.
+
+The image supplies the application filesystem and configuration, while the runtime infrastructure prepares the environment in which the application runs.
+
+#### Understanding Runtime Interfaces
+
+Different container platforms use interfaces to communicate with runtime components.
+
+Important interfaces and specifications include:
+
+- OCI Runtime Specification.
+- OCI Image Specification.
+- OCI Distribution Specification.
+- Container Runtime Interface (CRI).
+
+The Open Container Initiative defines standards for container images, runtimes, and image distribution.
+
+The Kubernetes Container Runtime Interface defines how Kubernetes communicates with container runtimes.
+
+These interfaces help different container platforms and implementations work together without requiring every component to use the same internal architecture.
+
 ### Understanding containerd and runc
+
+#### Understanding containerd
+
+`containerd` is an open-source container runtime daemon responsible for managing container lifecycle operations and related container resources.
+
+It is widely used as a core component in modern container platforms.
+
+Docker Engine uses containerd to coordinate many operations involved in creating and managing containers.
+
+containerd provides functionality such as:
+
+- Image transfer and management.
+- Image unpacking.
+- Snapshot management.
+- Container metadata management.
+- Container lifecycle coordination.
+- Runtime integration.
+- Container process monitoring.
+- Container event management.
+
+It is designed to provide core container functionality while allowing higher-level platforms to build additional features around it.
+
+Official project:
+
+https://containerd.io/
+
+#### Understanding containerd Architecture
+
+A simplified containerd architecture looks like this:
+
+```text
++----------------------------+
+|       Docker Engine        |
+|                            |
+|         dockerd            |
++-------------+--------------+
+              |
+              v
++----------------------------+
+|         containerd         |
+|                            |
+|   Image Management         |
+|   Snapshot Management      |
+|   Container Management    |
+|   Runtime Coordination    |
++-------------+--------------+
+              |
+              v
++----------------------------+
+|      containerd-shim       |
+|                            |
+|   Container Process        |
+|   Lifecycle Management     |
++-------------+--------------+
+              |
+              v
++----------------------------+
+|            runc            |
+|                            |
+|   Container Initialization|
+|   Namespace Configuration |
+|   cgroup Configuration    |
+|   Process Execution       |
++-------------+--------------+
+              |
+              v
++----------------------------+
+|         Linux Kernel       |
++----------------------------+
+```
+
+This diagram illustrates a common execution path. The exact process and component arrangement can vary with containerd, runtime, and Docker Engine versions.
+
+#### Understanding the containerd Daemon
+
+The containerd daemon provides the main service for container lifecycle management.
+
+On many Linux systems, it runs as a background service.
+
+Check its status:
+
+```bash
+sudo systemctl status containerd
+```
+
+Start it:
+
+```bash
+sudo systemctl start containerd
+```
+
+Stop it:
+
+```bash
+sudo systemctl stop containerd
+```
+
+Enable it at startup:
+
+```bash
+sudo systemctl enable containerd
+```
+
+Check the installed version:
+
+```bash
+containerd --version
+```
+
+Check available command-line options:
+
+```bash
+containerd --help
+```
+
+Inspect its configuration:
+
+```bash
+sudo containerd config dump
+```
+
+The common configuration file is:
+
+```text
+/etc/containerd/config.toml
+```
+
+However, the configuration file may not exist until it is generated or initialized.
+
+Generate a default configuration:
+
+```bash
+sudo mkdir -p /etc/containerd
+
+containerd config default | \
+    sudo tee /etc/containerd/config.toml
+```
+
+Restart the service after making configuration changes:
+
+```bash
+sudo systemctl restart containerd
+```
+
+**Important:** Changing containerd configuration can affect Docker and other services that depend on it. Review configuration changes before applying them, especially on production systems.
+
+#### Understanding containerd Namespaces
+
+containerd provides its own namespace mechanism for organizing containerd resources.
+
+These namespaces are different from Linux kernel namespaces.
+
+containerd namespaces logically separate resources such as:
+
+- Containers.
+- Images.
+- Snapshots.
+- Related metadata.
+
+For example, Docker commonly uses the containerd namespace:
+
+```text
+moby
+```
+
+Kubernetes commonly uses:
+
+```text
+k8s.io
+```
+
+List containerd namespaces:
+
+```bash
+sudo ctr namespaces list
+```
+
+Example output:
+
+```text
+NAME
+default
+moby
+k8s.io
+```
+
+The exact namespaces depend on the installed software and configuration.
+
+List containers in a namespace:
+
+```bash
+sudo ctr --namespace moby containers list
+```
+
+List images in a namespace:
+
+```bash
+sudo ctr --namespace moby images list
+```
+
+The `--namespace` option determines which containerd resource namespace is being accessed.
+
+**Important:** Do not confuse containerd namespaces with Linux namespaces.
+
+containerd namespaces organize runtime resources, while Linux namespaces isolate kernel resources for processes.
+
+#### Understanding ctr
+
+`ctr` is a command-line client for interacting directly with containerd.
+
+It is primarily intended for development, debugging, and administrative tasks.
+
+Check its version:
+
+```bash
+sudo ctr version
+```
+
+Display available commands:
+
+```bash
+sudo ctr --help
+```
+
+List containerd namespaces:
+
+```bash
+sudo ctr namespaces list
+```
+
+List images:
+
+```bash
+sudo ctr images list
+```
+
+List containers:
+
+```bash
+sudo ctr containers list
+```
+
+List tasks:
+
+```bash
+sudo ctr tasks list
+```
+
+The distinction between containers and tasks is important:
+
+- A container represents the configured container object.
+- A task represents an execution instance associated with a container.
+
+A container can exist without a running task.
+
+#### Working with Images Using ctr
+
+Pull an image:
+
+```bash
+sudo ctr images pull docker.io/library/alpine:latest
+```
+
+List downloaded images:
+
+```bash
+sudo ctr images list
+```
+
+Inspect an image:
+
+```bash
+sudo ctr images check
+```
+
+The exact image management commands and behavior depend on the containerd version.
+
+Unlike Docker CLI, `ctr` is a low-level administrative interface and does not aim to provide the same user-friendly workflow.
+
+#### Creating Containers with ctr
+
+You can create a container directly through containerd.
+
+For example:
+
+```bash
+sudo ctr images pull docker.io/library/alpine:latest
+```
+
+Create a container:
+
+```bash
+sudo ctr run \
+    --rm \
+    docker.io/library/alpine:latest \
+    alpine-test \
+    echo "Hello from containerd"
+```
+
+This command:
+
+- Uses the Alpine image.
+- Creates a container named `alpine-test`.
+- Executes the `echo` command.
+- Removes the container after execution because of `--rm`.
+
+The command demonstrates direct containerd interaction without using Docker CLI.
+
+**Important:** `ctr` is not a complete replacement for Docker. It is a lower-level client and does not provide all Docker features, such as the familiar Docker network and Compose workflows.
+
+#### Understanding containerd-shim
+
+A containerd shim is an intermediate process that helps manage container execution.
+
+It allows container processes to remain manageable independently of the main containerd daemon process.
+
+Its responsibilities commonly include:
+
+- Managing the container process lifecycle.
+- Maintaining the process relationship with containerd.
+- Handling process exit notifications.
+- Managing standard input and output.
+- Supporting container execution after containerd daemon restarts.
+
+A shim helps separate the lifecycle of individual container processes from the lifecycle of the main runtime daemon.
+
+The exact shim implementation depends on the runtime integration.
+
+#### Understanding runc
+
+`runc` is a low-level container runtime that implements the OCI Runtime Specification.
+
+It is responsible for creating and starting containers according to the configuration provided by higher-level components.
+
+It uses Linux kernel features to establish the container execution environment.
+
+Its responsibilities include:
+
+- Creating namespaces.
+- Configuring cgroups.
+- Setting up mounts.
+- Configuring the root filesystem.
+- Applying Linux capabilities.
+- Applying security settings.
+- Configuring the container process.
+- Executing the application.
+
+Official project:
+
+https://github.com/opencontainers/runc
+
+#### Understanding runc and OCI Runtime Bundles
+
+The OCI Runtime Specification defines a container bundle.
+
+A runtime bundle generally contains:
+
+```text
+container-bundle/
+├── config.json
+└── rootfs/
+    ├── bin/
+    ├── etc/
+    ├── lib/
+    ├── usr/
+    └── ...
+```
+
+The `config.json` file contains the container runtime configuration.
+
+The `rootfs` directory contains the container's root filesystem.
+
+The runtime uses these components to create and execute the container.
+
+The bundle must follow the OCI Runtime Specification.
+
+#### Understanding runc Commands
+
+Check the installed version:
+
+```bash
+runc --version
+```
+
+Display available commands:
+
+```bash
+runc --help
+```
+
+Common commands include:
+
+| Command | Description |
+|---|---|
+| `runc create` | Creates a container without starting its process. |
+| `runc start` | Starts a created container. |
+| `runc run` | Creates and starts a container. |
+| `runc state` | Displays container state information. |
+| `runc list` | Lists containers managed by the runtime. |
+| `runc kill` | Sends a signal to a container process. |
+| `runc delete` | Deletes a stopped container. |
+| `runc exec` | Executes a process inside a running container. |
+| `runc pause` | Pauses container processes. |
+| `runc resume` | Resumes paused container processes. |
+
+These commands operate on OCI runtime bundles and container IDs rather than Docker image names.
+
+#### Understanding runc Lifecycle Operations
+
+A simplified `runc` workflow involves preparing a bundle and then creating and starting a container.
+
+First, create a bundle directory:
+
+```bash
+mkdir -p ~/oci-container/rootfs
+
+cd ~/oci-container
+```
+
+Generate a default OCI configuration:
+
+```bash
+runc spec
+```
+
+This creates:
+
+```text
+config.json
+```
+
+The generated configuration is a starting point and may require adjustments for the environment.
+
+The root filesystem must also be populated with a suitable Linux filesystem.
+
+For example, an administrator can prepare a root filesystem using an appropriate image extraction or export workflow.
+
+Once the bundle is prepared, a container can be created:
+
+```bash
+sudo runc create my-container
+```
+
+Inspect its state:
+
+```bash
+sudo runc state my-container
+```
+
+Start it:
+
+```bash
+sudo runc start my-container
+```
+
+After the container stops, remove it:
+
+```bash
+sudo runc delete my-container
+```
+
+**Important:** These commands are illustrative of the OCI runtime workflow. A functional container bundle needs a valid root filesystem and a suitable `config.json`. Running `runc spec` alone does not create a complete, ready-to-run container environment.
+
+#### Understanding the Difference Between containerd and runc
+
+Although containerd and runc are related, they perform different responsibilities.
+
+| Feature | containerd | runc |
+|---|---|---|
+| Runtime level | Higher-level container runtime | Low-level OCI runtime |
+| Image management | Yes | No general image management |
+| Snapshot management | Yes | No |
+| Container metadata | Yes | Limited to runtime state |
+| Lifecycle coordination | Yes | Executes low-level lifecycle operations |
+| Namespace configuration | Coordinates runtime configuration | Creates and configures namespaces |
+| cgroups | Coordinates resource configuration | Applies runtime cgroup configuration |
+| OCI Runtime Specification | Integrates with OCI runtimes | Implements the OCI runtime interface |
+
+A simple way to remember their relationship:
+
+- containerd manages container lifecycle operations.
+- runc creates and executes the container process.
+- The Linux kernel provides the isolation and resource-control mechanisms.
+
+#### Understanding Docker, containerd, and runc Together
+
+When you execute:
+
+```bash
+docker run nginx
+```
+
+A simplified sequence is:
+
+1. Docker CLI sends a request to Docker Engine.
+2. Docker Engine processes the request.
+3. Docker Engine communicates with containerd.
+4. containerd ensures the required image is available.
+5. containerd prepares the container's filesystem using the configured snapshotter.
+6. containerd prepares the container runtime configuration.
+7. containerd invokes the configured low-level runtime, commonly runc.
+8. runc creates the required isolation environment.
+9. The container process starts.
+10. containerd and its associated shim coordinate process lifecycle management.
+
+This architecture separates the user-facing Docker interface from lower-level container execution components.
+
+**Important:** Modern Docker installations can use different image stores, snapshotters, and runtime configurations. The sequence above describes a common architecture rather than an invariant implementation for every Docker release.
 
 ### Understanding OCI Standards
 
+#### Understanding the Open Container Initiative
+
+The Open Container Initiative (OCI) is an open-source project that defines standards for container technologies.
+
+Its goal is to improve compatibility and interoperability between container platforms and runtime implementations.
+
+Without common standards, different container systems could require completely different image formats and runtime interfaces.
+
+OCI provides specifications that allow tools from different projects to work with compatible container images and execution configurations.
+
+Official website:
+
+https://opencontainers.org/
+
+The main OCI specifications include:
+
+- OCI Image Specification.
+- OCI Runtime Specification.
+- OCI Distribution Specification.
+
+#### Understanding the OCI Image Specification
+
+The OCI Image Specification defines how container images are structured and represented.
+
+It provides a standardized format for storing:
+
+- Image configuration.
+- Filesystem layers.
+- Image manifests.
+- Image indexes.
+- Content descriptors.
+- Metadata.
+
+An OCI image is composed of several related components.
+
+A simplified structure:
+
+```text
+OCI Image
+   |
+   +---- Image Index
+   |
+   +---- Image Manifest
+   |        |
+   |        +---- Image Configuration
+   |        |
+   |        +---- Filesystem Layer 1
+   |        |
+   |        +---- Filesystem Layer 2
+   |        |
+   |        +---- Filesystem Layer 3
+   |
+   +---- Content Digests
+```
+
+**Image Manifest**
+
+The image manifest describes the image configuration and filesystem layers.
+
+It contains descriptors that identify the associated content.
+
+**Image Configuration**
+
+The image configuration contains information such as:
+
+- Operating system.
+- CPU architecture.
+- Environment variables.
+- Default command.
+- Default entrypoint.
+- Working directory.
+- Image history.
+- Root filesystem information.
+
+**Filesystem Layers**
+
+Image layers represent filesystem changes.
+
+Each layer contains content that contributes to the final container filesystem.
+
+Container image layers are generally distributed and stored using content-addressable identifiers.
+
+**Image Index**
+
+An image index can reference multiple image manifests.
+
+This is commonly used for multi-platform images.
+
+For example, one image tag may provide variants for:
+
+- Linux AMD64.
+- Linux ARM64.
+- Other supported operating systems and architectures.
+
+When pulling a multi-platform image, the image client selects an appropriate manifest for the target platform.
+
+#### Understanding Image Manifests and Digests
+
+OCI images use content digests to identify and verify content.
+
+A digest commonly uses SHA-256.
+
+Example:
+
+```text
+sha256:abcdef123456...
+```
+
+A digest identifies specific content and helps ensure that the retrieved object matches its expected content.
+
+Inspect image information:
+
+```bash
+docker image inspect nginx
+```
+
+Display the image digest information:
+
+```bash
+docker image inspect \
+    --format '{{json .RepoDigests}}' \
+    nginx
+```
+
+You can also inspect repository and tag information:
+
+```bash
+docker image ls --digests
+```
+
+Using image digests instead of mutable tags can help make deployments more reproducible.
+
+For example:
+
+```bash
+docker pull nginx@sha256:YOUR_IMAGE_DIGEST
+```
+
+Replace the placeholder with a valid digest obtained from a trusted registry.
+
+**Important:** A digest identifies content but does not automatically establish that the image publisher is trustworthy. Image provenance, signatures, and supply-chain security must also be considered.
+
+#### Understanding the OCI Runtime Specification
+
+The OCI Runtime Specification defines the configuration and lifecycle behavior expected from an OCI-compatible container runtime.
+
+It describes how a container bundle is structured and how a runtime should create, start, manage, and delete containers.
+
+The specification defines concepts such as:
+
+- Container bundles.
+- Runtime configuration.
+- Root filesystem configuration.
+- Process configuration.
+- Namespace configuration.
+- Mount configuration.
+- Linux resource configuration.
+- Linux capabilities.
+- Hooks.
+- Container lifecycle states.
+
+A simplified runtime configuration structure looks like this:
+
+```json
+{
+  "ociVersion": "1.0.2",
+  "process": {
+    "terminal": false,
+    "user": {
+      "uid": 0,
+      "gid": 0
+    },
+    "args": [
+      "sh"
+    ],
+    "env": [
+      "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+    ],
+    "cwd": "/"
+  },
+  "root": {
+    "path": "rootfs",
+    "readonly": false
+  },
+  "linux": {
+    "namespaces": [
+      {
+        "type": "pid"
+      },
+      {
+        "type": "network"
+      },
+      {
+        "type": "mount"
+      },
+      {
+        "type": "ipc"
+      },
+      {
+        "type": "uts"
+      }
+    ]
+  }
+}
+```
+
+This is a simplified illustrative configuration, not a complete production-ready OCI bundle.
+
+The actual configuration must satisfy the applicable OCI specification version and the host's runtime requirements.
+
+#### Understanding OCI Process Configuration
+
+The `process` section defines how the container process should be executed.
+
+It may include:
+
+- Terminal allocation.
+- User and group IDs.
+- Command arguments.
+- Environment variables.
+- Working directory.
+- Process capabilities.
+- Resource limits.
+- Additional process settings.
+
+For example:
+
+```json
+{
+  "process": {
+    "terminal": false,
+    "user": {
+      "uid": 1000,
+      "gid": 1000
+    },
+    "args": [
+      "/usr/bin/my-application",
+      "--config",
+      "/etc/my-application/config.yaml"
+    ],
+    "cwd": "/app",
+    "env": [
+      "APP_ENV=production"
+    ]
+  }
+}
+```
+
+This configuration describes a process running as UID `1000` and GID `1000`.
+
+The process starts in `/app` and receives the specified environment variable.
+
+#### Understanding OCI Root Filesystem Configuration
+
+The `root` section defines the container's root filesystem.
+
+Example:
+
+```json
+{
+  "root": {
+    "path": "rootfs",
+    "readonly": true
+  }
+}
+```
+
+The `path` field identifies the root filesystem directory relative to the bundle.
+
+The `readonly` field controls whether the root filesystem is mounted read-only by the runtime.
+
+A read-only root filesystem can improve security by preventing the application from modifying its base filesystem.
+
+However, applications that need temporary files, logs, or writable data directories may require explicitly configured writable mounts.
+
+#### Understanding OCI Namespace Configuration
+
+The OCI Runtime Specification supports configuring Linux namespaces.
+
+Example:
+
+```json
+{
+  "linux": {
+    "namespaces": [
+      {
+        "type": "pid"
+      },
+      {
+        "type": "network"
+      },
+      {
+        "type": "mount"
+      },
+      {
+        "type": "ipc"
+      },
+      {
+        "type": "uts"
+      },
+      {
+        "type": "user"
+      }
+    ]
+  }
+}
+```
+
+Each namespace type controls isolation for a particular kernel resource.
+
+Namespace configuration helps define which resources the container can see and interact with.
+
+The exact isolation behavior also depends on runtime configuration, kernel support, user namespace mappings, and additional security settings.
+
+#### Understanding OCI Hooks
+
+OCI Runtime Specification supports lifecycle hooks.
+
+Hooks allow external programs to execute at specific stages of the container lifecycle.
+
+Examples of hook stages include:
+
+- `prestart` in older specification versions.
+- `createRuntime`.
+- `createContainer`.
+- `startContainer`.
+- `poststart`.
+- `poststop`.
+
+The exact supported hooks and their semantics depend on the OCI Runtime Specification version.
+
+Hooks can be used for specialized operations such as:
+
+- Custom setup tasks.
+- Monitoring integration.
+- Network preparation.
+- Cleanup operations.
+- Runtime environment configuration.
+
+Hooks must be designed carefully because they can affect container startup and shutdown behavior.
+
+#### Understanding the OCI Distribution Specification
+
+The OCI Distribution Specification defines an API for distributing container images and related content between clients and registries.
+
+It provides a standardized way to interact with image registries.
+
+Common operations include:
+
+- Checking registry availability.
+- Retrieving manifests.
+- Uploading blobs.
+- Downloading blobs.
+- Managing image tags.
+- Retrieving image indexes.
+
+Container registries commonly implement OCI-compatible distribution APIs.
+
+Examples include:
+
+- Docker Hub.
+- GitHub Container Registry.
+- Harbor.
+- Other OCI-compatible registries.
+
+A registry allows developers to store and distribute container images.
+
+Example:
+
+```bash
+docker pull nginx:latest
+```
+
+The Docker client communicates with the registry to retrieve the image and its required content.
+
+Push an image:
+
+```bash
+docker push myregistry.example.com/myapp:1.0
+```
+
+The image must first be built and tagged appropriately, and authentication may be required.
+
+The distribution specification helps different tools and registries exchange container content through a common interface.
+
+#### Understanding the Container Runtime Interface (CRI)
+
+The Container Runtime Interface (CRI) is an interface used by Kubernetes to communicate with container runtimes.
+
+It defines the protocol through which Kubernetes components request container-related operations.
+
+CRI supports operations such as:
+
+- Creating and managing pods.
+- Creating and starting containers.
+- Stopping and removing containers.
+- Managing container images.
+- Retrieving container status.
+- Retrieving runtime information.
+
+A simplified Kubernetes runtime architecture looks like this:
+
+```text
++----------------------------+
+|        Kubernetes          |
+|                            |
+|         kubelet            |
++-------------+--------------+
+              |
+              | CRI
+              |
++-------------v--------------+
+|      CRI Runtime           |
+|                            |
+|      containerd            |
+|        or                  |
+|       CRI-O                |
++-------------+--------------+
+              |
+              v
++----------------------------+
+|       OCI Runtime          |
+|                            |
+|       runc / crun          |
++-------------+--------------+
+              |
+              v
++----------------------------+
+|        Linux Kernel        |
++----------------------------+
+```
+
+This is a simplified representation.
+
+Kubernetes uses the CRI to communicate with a runtime implementation, which may then use an OCI-compatible runtime to execute containers.
+
+**Important:** Docker Engine itself is not a CRI implementation. Kubernetes removed its built-in dockershim integration in Kubernetes 1.24. Docker-built images can still be used by Kubernetes when they conform to supported image formats.
+
+#### Understanding OCI and Container Interoperability
+
+OCI standards make it possible for different container tools to share compatible image and runtime formats.
+
+For example:
+
+- An image can be built using Docker.
+- The image can be pushed to an OCI-compatible registry.
+- Another compatible tool can retrieve the image.
+- An OCI-compatible runtime can execute a container using the image's filesystem and configuration.
+
+This separation reduces dependency on a single container platform.
+
+OCI compatibility does not mean that every container engine supports every feature identically.
+
+Networking, storage, security policies, image management, and orchestration may differ between platforms.
+
+#### Understanding OCI Standards Best Practices
+
+Follow these practices:
+
+1. Prefer OCI-compatible images and registries.
+2. Use trusted image sources.
+3. Pin production images to immutable digests when appropriate.
+4. Understand the difference between image and runtime specifications.
+5. Keep runtime components updated.
+6. Review image metadata and filesystem layers.
+7. Use non-root users where possible.
+8. Apply appropriate Linux capabilities.
+9. Use seccomp and mandatory access-control profiles.
+10. Avoid assuming that OCI compatibility guarantees identical platform behavior.
+11. Verify image signatures and provenance where supported.
+12. Follow the specifications supported by your runtime implementation.
+
+#### Important OCI and Runtime References
+
+- Open Container Initiative: https://opencontainers.org/
+- OCI Specifications: https://github.com/opencontainers/runtime-spec
+- OCI Image Specification: https://github.com/opencontainers/image-spec
+- OCI Distribution Specification: https://github.com/opencontainers/distribution-spec
+- containerd Documentation: https://containerd.io/docs/
+- containerd GitHub Repository: https://github.com/containerd/containerd
+- runc GitHub Repository: https://github.com/opencontainers/runc
+- Kubernetes CRI Documentation: https://kubernetes.io/docs/concepts/containers/cri/
+
 ### Understanding the Container Runtime Lifecycle
+
+#### Understanding the Container Lifecycle
+
+The container lifecycle describes the different stages a container passes through from creation to removal.
+
+A container is not simply a running process. It has configuration, filesystem resources, runtime state, and associated metadata.
+
+A simplified lifecycle looks like this:
+
+```text
+       Image Available
+              |
+              v
+       Container Created
+              |
+              v
+       Container Started
+              |
+              v
+        Running State
+              |
+       +------+------+
+       |             |
+       v             v
+     Paused        Stopped
+       |             |
+       v             |
+    Unpaused         |
+       |             |
+       +------+------+
+              |
+              v
+       Container Deleted
+```
+
+Different container platforms may expose additional states and lifecycle operations.
+
+#### Understanding Container Creation
+
+Container creation prepares the container configuration and associated resources without necessarily starting the main application process.
+
+For example:
+
+```bash
+docker create \
+    --name web \
+    nginx
+```
+
+This creates a container from the Nginx image but does not start it.
+
+List all containers:
+
+```bash
+docker ps -a
+```
+
+Inspect its configuration:
+
+```bash
+docker inspect web
+```
+
+At this stage:
+
+- The container has a unique identifier.
+- Its configuration is stored.
+- Its filesystem resources are prepared according to the engine implementation.
+- Its runtime state is not running.
+- The main application process has not started.
+
+The exact preparation performed during creation depends on the container engine.
+
+#### Understanding Container Initialization
+
+Before the application process starts, the runtime prepares the container's execution environment.
+
+Common operations include:
+
+1. Preparing the root filesystem.
+2. Configuring mount points.
+3. Creating namespaces.
+4. Configuring cgroups.
+5. Applying security restrictions.
+6. Configuring network resources through the container platform.
+7. Preparing environment variables.
+8. Setting the working directory.
+9. Preparing standard input, output, and error streams.
+10. Executing the configured process.
+
+This initialization phase connects the container's image and configuration to the Linux kernel's isolation mechanisms.
+
+#### Understanding Container Startup
+
+After creation and initialization, the container's main process is started.
+
+For example:
+
+```bash
+docker start web
+```
+
+Check its status:
+
+```bash
+docker ps
+```
+
+Inspect its state:
+
+```bash
+docker inspect \
+    --format '{{.State.Status}}' \
+    web
+```
+
+The container normally enters the running state when its main process starts successfully.
+
+The main process is commonly identified as PID 1 inside the container's PID namespace.
+
+For example:
+
+```bash
+docker exec web ps -ef
+```
+
+The exact process listing depends on the image and installed utilities.
+
+#### Understanding the Container Main Process
+
+A container remains running while its main process is running.
+
+For example:
+
+```bash
+docker run -d \
+    --name test \
+    alpine \
+    sleep infinity
+```
+
+The `sleep infinity` command acts as the main process.
+
+If the main process exits, the container normally transitions to the exited state.
+
+For example:
+
+```bash
+docker exec test sh -c 'kill 1'
+```
+
+After terminating PID 1, inspect the container:
+
+```bash
+docker ps -a
+```
+
+The container should now be stopped.
+
+This behavior explains why a container running a short-lived command may exit immediately.
+
+For example:
+
+```bash
+docker run alpine echo "Hello"
+```
+
+The command prints its output and exits, so the container stops.
+
+**Important:** A container's lifecycle is tied to its main process, not to whether the container's filesystem still exists.
+
+#### Understanding Container Process Management
+
+A container runtime must manage the processes associated with the container.
+
+Important process-related concepts include:
+
+- Main process.
+- Process ID.
+- Parent-child relationships.
+- Signals.
+- Exit status.
+- Standard input and output.
+- Process termination.
+
+Inspect the main process information:
+
+```bash
+docker inspect \
+    --format '{{.State.Pid}}' \
+    web
+```
+
+This displays the host PID associated with the container's main process.
+
+The PID visible inside the container may differ from the PID visible on the host because of PID namespace isolation.
+
+Inspect the host process:
+
+```bash
+ps -fp CONTAINER_HOST_PID
+```
+
+Replace `CONTAINER_HOST_PID` with the PID returned by the previous command.
+
+This helps connect container-level process information with host-level process management.
+
+#### Understanding Container Signals
+
+Container engines provide commands for sending signals to container processes.
+
+For example:
+
+```bash
+docker stop web
+```
+
+Docker normally sends the configured stop signal to the container's main process.
+
+The default stop signal is generally `SIGTERM`.
+
+If the process does not terminate within the configured timeout, Docker sends `SIGKILL`.
+
+You can specify a different signal:
+
+```bash
+docker kill --signal=SIGTERM web
+```
+
+Forcefully terminate the container's main process:
+
+```bash
+docker kill web
+```
+
+The default signal for `docker kill` is `SIGKILL`.
+
+Use graceful shutdown whenever possible because applications may need time to:
+
+- Finish active requests.
+- Flush data.
+- Close database connections.
+- Release resources.
+- Save application state.
+
+#### Understanding Container Stopping
+
+A container can be stopped without deleting its configuration.
+
+Example:
+
+```bash
+docker stop web
+```
+
+Check its status:
+
+```bash
+docker ps -a
+```
+
+The container remains available for future operations.
+
+Start it again:
+
+```bash
+docker start web
+```
+
+Stopping a container normally terminates its running process, but the container object and its writable layer remain.
+
+This allows administrators to restart the same container later.
+
+#### Understanding Container Restarting
+
+A stopped or running container can be restarted.
+
+Example:
+
+```bash
+docker restart web
+```
+
+Docker stops the container and then starts it again.
+
+You can specify a timeout:
+
+```bash
+docker restart --time 20 web
+```
+
+This gives the container up to the specified number of seconds to stop gracefully before forceful termination.
+
+Restarting a container does not rebuild its image or reset its writable filesystem layer.
+
+#### Understanding Container Pausing and Resuming
+
+Docker can temporarily pause processes inside a container.
+
+Pause a container:
+
+```bash
+docker pause web
+```
+
+Check its status:
+
+```bash
+docker ps
+```
+
+Resume it:
+
+```bash
+docker unpause web
+```
+
+Pausing is different from stopping.
+
+| Operation | Behavior |
+|---|---|
+| Pause | Suspends container processes. |
+| Unpause | Resumes suspended processes. |
+| Stop | Terminates the main process through the stop procedure. |
+| Restart | Stops and starts the container again. |
+| Kill | Sends a signal, usually SIGKILL by default. |
+| Remove | Deletes the container object and its writable container layer. |
+
+Pausing a container does not provide a graceful application shutdown.
+
+It is generally implemented using freezer functionality provided by the underlying platform, commonly through cgroups.
+
+#### Understanding Container Exit Status
+
+When a container's main process exits, its exit status is recorded.
+
+Inspect the exit code:
+
+```bash
+docker inspect \
+    --format '{{.State.ExitCode}}' \
+    web
+```
+
+Display the complete state:
+
+```bash
+docker inspect \
+    --format '{{json .State}}' \
+    web
+```
+
+Common exit codes include:
+
+| Exit Code | Meaning |
+|---|---|
+| 0 | Successful execution. |
+| 1 | General application error. |
+| 2 | Commonly indicates incorrect command usage or invalid arguments. |
+| 126 | Command found but cannot be executed. |
+| 127 | Command not found. |
+| 128 | Invalid or out-of-range exit status convention. |
+| 128 + N | Common convention for termination by signal N. |
+| 137 | Commonly indicates termination by SIGKILL. |
+| 143 | Commonly indicates termination by SIGTERM. |
+
+These are common shell and application conventions, not universal explanations for every container exit.
+
+An exit code of `137`, for example, does not prove that the container was terminated by the OOM killer. It can also result from an explicit SIGKILL.
+
+Inspect the container state and logs to identify the actual cause.
+
+#### Understanding Container Health Checks
+
+Docker supports health checks to monitor application health.
+
+A health check can be defined in a Dockerfile:
+
+```dockerfile
+FROM nginx:alpine
+
+HEALTHCHECK \
+    --interval=30s \
+    --timeout=5s \
+    --start-period=10s \
+    --retries=3 \
+    CMD wget -q -O /dev/null http://127.0.0.1/ || exit 1
+```
+
+The health check periodically executes the configured command.
+
+Its result can indicate whether the application is:
+
+- Starting.
+- Healthy.
+- Unhealthy.
+
+Build the image:
+
+```bash
+docker build -t health-nginx .
+```
+
+Run a container:
+
+```bash
+docker run -d \
+    --name health-web \
+    health-nginx
+```
+
+Inspect its health status:
+
+```bash
+docker inspect \
+    --format '{{json .State.Health}}' \
+    health-web
+```
+
+Health checks are useful for identifying applications that are running at the process level but not responding correctly.
+
+**Important:** A health check does not automatically restart an unhealthy standalone Docker container. Restart policies and orchestration systems handle restart behavior separately.
+
+#### Understanding Container Restart Policies
+
+Docker supports restart policies that determine whether a container should restart after termination.
+
+Common policies include:
+
+| Policy | Description |
+|---|---|
+| `no` | Do not automatically restart the container. |
+| `on-failure` | Restart when the container exits with a non-zero status. |
+| `always` | Restart regardless of the exit status, subject to manual-stop behavior. |
+| `unless-stopped` | Restart unless the container has been explicitly stopped. |
+
+Example:
+
+```bash
+docker run -d \
+    --name web \
+    --restart unless-stopped \
+    nginx
+```
+
+Inspect the restart policy:
+
+```bash
+docker inspect \
+    --format '{{.HostConfig.RestartPolicy.Name}}' \
+    web
+```
+
+Update the restart policy of an existing container:
+
+```bash
+docker update \
+    --restart always \
+    web
+```
+
+Restart policies are useful for long-running services.
+
+However, they should not replace proper application monitoring and error handling.
+
+#### Understanding Container Deletion
+
+When a container is no longer needed, it can be removed.
+
+First, stop it:
+
+```bash
+docker stop web
+```
+
+Remove it:
+
+```bash
+docker rm web
+```
+
+A stopped container's writable layer and container metadata are removed.
+
+Images and separately managed named volumes are not automatically removed by ordinary container deletion.
+
+Forcefully remove a running container:
+
+```bash
+docker rm -f web
+```
+
+This stops and removes the container.
+
+**Warning:** Removing a container can permanently delete data stored only in its writable container layer. Use volumes or bind mounts for data that must survive container deletion.
+
+#### Understanding Container Cleanup
+
+Docker provides commands for removing unused resources.
+
+Remove stopped containers:
+
+```bash
+docker container prune
+```
+
+Remove unused networks:
+
+```bash
+docker network prune
+```
+
+Remove unused images:
+
+```bash
+docker image prune
+```
+
+Remove multiple categories of unused Docker resources:
+
+```bash
+docker system prune
+```
+
+Include unused volumes:
+
+```bash
+docker system prune --volumes
+```
+
+**Warning:** Cleanup commands can delete resources that may be needed later. Inspect containers, images, networks, and volumes before performing cleanup, especially when working with production data.
+
+#### Understanding the Complete Container Runtime Lifecycle
+
+The complete lifecycle involves coordination between the container platform, runtime components, and Linux kernel.
+
+A simplified sequence is:
+
+```text
++----------------------------+
+|       Container Image      |
++-------------+--------------+
+              |
+              v
++----------------------------+
+|       Container Create     |
+|                            |
+| Configuration and Metadata |
++-------------+--------------+
+              |
+              v
++----------------------------+
+|      Runtime Preparation   |
+|                            |
+| Root Filesystem            |
+| Mounts                     |
+| Namespaces                 |
+| cgroups                    |
+| Security Settings          |
++-------------+--------------+
+              |
+              v
++----------------------------+
+|       Container Start      |
+|                            |
+| Application Process        |
++-------------+--------------+
+              |
+              v
++----------------------------+
+|       Running State        |
+|                            |
+| Monitor and Manage         |
++-------------+--------------+
+              |
+       +------+------+
+       |             |
+       v             v
+     Pause         Stop
+       |             |
+       v             v
+     Resume       Exited
+                     |
+                     v
+                Container
+                  Delete
+                     |
+                     v
+                  Cleanup
+```
+
+During these stages:
+
+- Docker Engine provides the user-facing management interface.
+- containerd coordinates image and container lifecycle operations.
+- A containerd shim may manage the container process.
+- runc or another configured OCI runtime performs low-level execution setup.
+- The Linux kernel enforces isolation and resource controls.
+
+The architecture separates responsibilities and makes container execution more modular.
+
+#### Troubleshooting Runtime Problems
+
+Container runtime failures can occur during image preparation, container creation, process execution, or cleanup.
+
+Useful diagnostic commands include:
+
+**Check Docker status:**
+
+```bash
+sudo systemctl status docker
+```
+
+**Check containerd status:**
+
+```bash
+sudo systemctl status containerd
+```
+
+**Inspect Docker information:**
+
+```bash
+docker info
+```
+
+**Check containerd version:**
+
+```bash
+containerd --version
+```
+
+**Check runc version:**
+
+```bash
+runc --version
+```
+
+**Inspect container state:**
+
+```bash
+docker inspect web
+```
+
+**View container logs:**
+
+```bash
+docker logs web
+```
+
+**Inspect Docker daemon logs:**
+
+```bash
+sudo journalctl -u docker -n 100
+```
+
+**Inspect containerd logs:**
+
+```bash
+sudo journalctl -u containerd -n 100
+```
+
+Common runtime problems include:
+
+| Problem | Possible Cause | Diagnostic Approach |
+|---|---|---|
+| Container fails to start | Invalid configuration or runtime error. | Inspect container state and Docker logs. |
+| Image cannot be extracted | Storage or snapshotter problem. | Inspect containerd and storage configuration. |
+| OCI runtime creation fails | Namespace, cgroup, mount, or permission problem. | Inspect runtime error messages. |
+| Container exits immediately | Main process terminates. | Inspect command, logs, and exit code. |
+| Container cannot access resources | Resource limits or security restrictions. | Inspect cgroups and security configuration. |
+| containerd is unavailable | Daemon failure or configuration issue. | Check systemd status and journal logs. |
+| Runtime reports permission errors | User namespace, filesystem, or security policy restrictions. | Inspect ownership, mappings, and security profiles. |
+
+#### Container Runtime Best Practices
+
+Follow these practices when managing container runtimes:
+
+1. Keep Docker Engine, containerd, and OCI runtimes updated.
+2. Use trusted and supported runtime implementations.
+3. Understand the difference between high-level and low-level runtimes.
+4. Use OCI-compatible images and runtime configurations.
+5. Avoid modifying runtime configuration without understanding its impact.
+6. Monitor container runtime services.
+7. Use non-root container processes whenever possible.
+8. Apply appropriate Linux capabilities and security profiles.
+9. Configure resource limits for important workloads.
+10. Use health checks for application-level monitoring.
+11. Configure restart policies for long-running services.
+12. Store persistent application data outside the container writable layer.
+13. Inspect runtime logs when container creation or startup fails.
+14. Avoid manually manipulating runtime-managed container directories.
+15. Test runtime configuration changes in isolated environments.
+
+#### Summary
+
+Container runtimes provide the infrastructure required to create, configure, execute, and manage containers.
+
+High-level runtimes such as containerd coordinate image management and container lifecycle operations, while low-level runtimes such as runc create and execute containers according to the OCI Runtime Specification.
+
+The Linux kernel provides the fundamental isolation and resource-management mechanisms through namespaces, cgroups, capabilities, and other security features.
+
+OCI standards define common formats and interfaces for container images, runtime configurations, and image distribution. These standards improve interoperability between different container platforms.
+
+Understanding the complete container lifecycle—from image preparation and container creation to process execution, termination, and cleanup—helps administrators troubleshoot runtime failures and manage containerized applications more effectively.
+
+**Additional Resources:**
+
+- Docker Engine Documentation: https://docs.docker.com/engine/
+- containerd Documentation: https://containerd.io/docs/
+- containerd GitHub Repository: https://github.com/containerd/containerd
+- runc GitHub Repository: https://github.com/opencontainers/runc
+- Open Container Initiative: https://opencontainers.org/
+- OCI Runtime Specification: https://github.com/opencontainers/runtime-spec
+- OCI Image Specification: https://github.com/opencontainers/image-spec
+- OCI Distribution Specification: https://github.com/opencontainers/distribution-spec
+- Kubernetes Container Runtime Interface: https://kubernetes.io/docs/concepts/containers/cri/
 
 ---
 
