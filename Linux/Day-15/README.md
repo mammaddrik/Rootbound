@@ -8916,17 +8916,2437 @@ By selecting the appropriate storage mechanism, managing permissions, configurin
 
 ---
 
+
 ## Docker Networking
+
+Docker Networking provides the infrastructure required for containers to communicate with each other, access external networks, and expose application services to users.
+
+Docker uses network interfaces, virtual Ethernet devices, bridges, routing, IP addresses, and network address translation (NAT) to establish communication between containers and external systems.
+
+Understanding Docker Networking is essential when deploying multi-container applications, databases, web servers, microservices, and distributed systems.
+
+In this section, we will explore container networking fundamentals, Docker network drivers, network creation and management, port publishing, and network connectivity inspection.
 
 ### Understanding Container Networking
 
+#### Understanding Container Networking
+
+Container networking allows Docker containers to communicate with:
+
+- Other containers on the same network.
+- Containers connected to different networks through appropriate routing.
+- The Docker host.
+- External systems and services.
+- Applications running outside Docker.
+
+Docker provides network isolation by default. Each container can have its own network interfaces, IP addresses, routing tables, and network configuration.
+
+Docker manages these resources through its networking components and the underlying Linux networking facilities.
+
+For example, when a container is created:
+
+```bash
+docker run -d --name web nginx
+```
+
+Docker normally connects it to the default bridge network unless another network is specified.
+
+The container receives network configuration that allows it to communicate through the Docker host.
+
+Inspect the container:
+
+```bash
+docker inspect web
+```
+
+Display only its network configuration:
+
+```bash
+docker inspect \
+    --format '{{json .NetworkSettings.Networks}}' \
+    web
+```
+
+The output may include:
+
+- Network name.
+- Container IP address.
+- Gateway address.
+- Network ID.
+- MAC address.
+- Network endpoint information.
+
+The exact output depends on the Docker version and network configuration.
+
+#### Understanding Network Namespaces
+
+Docker uses Linux network namespaces to provide network isolation between containers.
+
+A network namespace provides an independent network environment with its own:
+
+- Network interfaces.
+- IP addresses.
+- Routing tables.
+- Firewall-related network state.
+- Network protocol configuration.
+- Network socket and port namespace.
+
+This allows different containers to use the same internal port numbers without necessarily conflicting with each other.
+
+For example:
+
+```bash
+docker run -d --name web-one nginx
+docker run -d --name web-two nginx
+```
+
+Both containers can listen on port `80` internally.
+
+Their network namespaces are separate, so their internal listening ports do not automatically conflict.
+
+However, publishing both containers on the same host IP address and port would create a host-side port conflict.
+
+For example, the following two commands cannot normally publish the same host address and TCP port simultaneously:
+
+```bash
+docker run -d -p 8080:80 --name web-one nginx
+docker run -d -p 8080:80 --name web-two nginx
+```
+
+The second container cannot claim the same host endpoint while the first one is using it.
+
+#### Understanding Virtual Ethernet Interfaces
+
+Docker commonly uses virtual Ethernet pairs, also called veth pairs, to connect container network namespaces to a host-side network.
+
+A veth pair consists of two connected virtual network interfaces.
+
+Packets transmitted through one end are received by the other end.
+
+A simplified bridge network looks like this:
+
+```text
+              External Network
+                     |
+                Docker Host
+                     |
+              Docker Bridge
+                docker0
+               /       \
+              /         \
+          veth1         veth2
+            |             |
+        Container 1   Container 2
+        eth0          eth0
+```
+
+In this architecture:
+
+- Each container has its own network interface, commonly named `eth0`.
+- Each container interface is connected to one end of a veth pair.
+- The host-side veth interfaces connect to a Docker bridge.
+- The bridge forwards traffic between connected containers.
+- Routing and NAT can provide access to external networks.
+
+Interface names and the exact implementation may differ between Docker network drivers.
+
+Inspect host network interfaces:
+
+```bash
+ip link show
+```
+
+Display Docker bridge information:
+
+```bash
+ip addr show docker0
+```
+
+List container network interfaces:
+
+```bash
+docker exec web ip addr
+```
+
+The `ip` command must be available inside the container. Minimal images may not include it.
+
+#### Understanding Container IP Addresses
+
+Docker assigns IP addresses to containers according to the network they join.
+
+For example:
+
+```bash
+docker network inspect bridge
+```
+
+The output contains network configuration such as:
+
+```json
+{
+  "Name": "bridge",
+  "IPAM": {
+    "Config": [
+      {
+        "Subnet": "172.17.0.0/16",
+        "Gateway": "172.17.0.1"
+      }
+    ]
+  }
+}
+```
+
+This is an illustrative example. Actual addresses depend on Docker's network configuration and available subnets.
+
+Inspect a container's IP address:
+
+```bash
+docker inspect \
+    --format '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' \
+    web
+```
+
+You can also inspect the complete network configuration:
+
+```bash
+docker inspect web
+```
+
+Container IP addresses are generally assigned dynamically.
+
+They may change when a container is removed and recreated.
+
+For this reason, applications should generally use Docker network names and service discovery rather than relying on manually configured container IP addresses.
+
+#### Understanding Container-to-Container Communication
+
+Containers connected to the same user-defined bridge network can communicate with each other.
+
+Docker provides automatic DNS-based service discovery on user-defined networks.
+
+For example, create a network:
+
+```bash
+docker network create app-network
+```
+
+Start two containers:
+
+```bash
+docker run -d \
+    --name web \
+    --network app-network \
+    nginx
+```
+
+```bash
+docker run -d \
+    --name app \
+    --network app-network \
+    ubuntu:24.04 \
+    sleep infinity
+```
+
+Install a connectivity testing utility in the application container if necessary:
+
+```bash
+docker exec app apt-get update
+docker exec app apt-get install -y curl
+```
+
+Test communication using the container name:
+
+```bash
+docker exec app curl http://web
+```
+
+Docker's embedded DNS resolves the name `web` to the appropriate container address on the shared user-defined network.
+
+This is especially useful for multi-container applications.
+
+For example:
+
+```text
++----------------------+
+|   Docker Network     |
+|     app-network      |
+|                      |
+|  +----------------+  |
+|  | Web Container  |  |
+|  | Nginx :80      |  |
+|  +----------------+  |
+|          ^           |
+|          |           |
+|  +----------------+  |
+|  | App Container  |  |
+|  | Application    |  |
+|  +----------------+  |
++----------------------+
+```
+
+The application container can reach the web container through its Docker network name.
+
+#### Understanding Docker DNS
+
+Docker provides an embedded DNS server for containers connected to user-defined networks.
+
+The embedded DNS server commonly uses the address:
+
+```text
+127.0.0.11
+```
+
+It allows containers to resolve names of other containers and network aliases on the same user-defined network.
+
+For example:
+
+```bash
+docker run -d \
+    --name database \
+    --network app-network \
+    mysql:8.0
+```
+
+Another container on the same network can use:
+
+```text
+database
+```
+
+as the hostname.
+
+You can inspect DNS configuration inside a container:
+
+```bash
+docker exec app cat /etc/resolv.conf
+```
+
+Test name resolution:
+
+```bash
+docker exec app getent hosts database
+```
+
+The `getent` command uses the container's configured name-resolution system.
+
+Important considerations:
+
+- Automatic container-name resolution is available on user-defined networks.
+- The default bridge network does not provide the same automatic name-based discovery behavior.
+- Network aliases allow additional names to identify a container.
+- DNS resolution depends on network membership and the availability of the target container.
+- External DNS resolution depends on the container's network configuration and upstream DNS services.
+
+#### Understanding Network Isolation
+
+Docker networks provide logical separation between groups of containers.
+
+Containers attached to different isolated bridge networks do not automatically communicate through Docker's network-level connectivity.
+
+For example:
+
+```bash
+docker network create frontend
+docker network create backend
+```
+
+Create a container in the frontend network:
+
+```bash
+docker run -d \
+    --name web \
+    --network frontend \
+    nginx
+```
+
+Create a container in the backend network:
+
+```bash
+docker run -d \
+    --name database \
+    --network backend \
+    mysql:8.0
+```
+
+The containers are attached to different networks.
+
+They cannot automatically resolve or communicate with each other through those isolated Docker bridge networks.
+
+A container can be connected to multiple networks when communication between network segments is required.
+
+Network isolation helps implement application architectures such as:
+
+- Frontend and backend separation.
+- Database network isolation.
+- Microservice communication boundaries.
+- Development and testing environments.
+- Restricted application networks.
+
+However, network isolation alone should not be treated as a complete security boundary. Host-level firewall rules, published ports, routing, and container privileges must also be considered.
+
+#### Understanding Host and Container Networking
+
+A container normally has a network namespace separate from the host.
+
+This means:
+
+- The container has its own network interfaces.
+- The container has its own IP configuration.
+- Its internal listening ports are separate from host ports.
+- Docker manages connectivity between the container and other network endpoints.
+
+For example, an Nginx container may listen on:
+
+```text
+0.0.0.0:80
+```
+
+inside its own network namespace.
+
+The service is not automatically accessible through the host's port `80`.
+
+To expose it, you normally publish a port:
+
+```bash
+docker run -d \
+    --name web \
+    -p 8080:80 \
+    nginx
+```
+
+Now the application can be accessed through the host's published port:
+
+```text
+http://localhost:8080
+```
+
+Port publishing and network driver behavior are explained in detail later in this section.
+
 ### Working with Docker Network Drivers
+
+#### Understanding Docker Network Drivers
+
+A Docker Network Driver determines how containers connect to networks and how network communication is implemented.
+
+Different drivers provide different networking capabilities and isolation models.
+
+Docker includes several built-in network drivers.
+
+The most common drivers are:
+
+| Driver | Description | Typical Use Case |
+|---|---|---|
+| bridge | Connects containers through a virtual bridge on one Docker host. | Applications running on a single host. |
+| host | Shares the host's network namespace. | Applications that require direct host networking. |
+| none | Disables normal container network connectivity. | Isolated workloads. |
+| overlay | Connects containers across multiple Docker hosts. | Multi-host and Swarm networking. |
+| ipvlan | Connects containers through IPvlan interfaces. | Advanced host and external network integration. |
+| macvlan | Assigns containers their own MAC addresses on a physical network. | Direct physical network integration. |
+
+List available Docker networks:
+
+```bash
+docker network ls
+```
+
+Display details about a specific network:
+
+```bash
+docker network inspect bridge
+```
+
+The network driver determines important networking characteristics, including connectivity, isolation, and address assignment.
+
+#### Understanding the Bridge Network Driver
+
+The bridge driver is one of the most commonly used Docker network drivers on Linux.
+
+It creates a virtual bridge on the Docker host and connects containers through virtual Ethernet interfaces.
+
+Docker's default bridge network is usually named:
+
+```text
+bridge
+```
+
+Inspect it:
+
+```bash
+docker network inspect bridge
+```
+
+Run a container using the default bridge:
+
+```bash
+docker run -d \
+    --name bridge-web \
+    nginx
+```
+
+Inspect its network configuration:
+
+```bash
+docker inspect bridge-web
+```
+
+The container receives an IP address from the default bridge network's configured subnet.
+
+The host can use its networking configuration to forward traffic between containers and external networks.
+
+**Important:** The default bridge network and user-defined bridge networks have different service discovery behavior. User-defined bridge networks provide automatic DNS resolution by container name and are generally preferred for application deployments.
+
+#### Understanding User-Defined Bridge Networks
+
+A user-defined bridge network is a bridge network created explicitly by the administrator.
+
+Example:
+
+```bash
+docker network create app-network
+```
+
+Create containers connected to it:
+
+```bash
+docker run -d \
+    --name web \
+    --network app-network \
+    nginx
+```
+
+```bash
+docker run -d \
+    --name app \
+    --network app-network \
+    ubuntu:24.04 \
+    sleep infinity
+```
+
+The containers can communicate through their names.
+
+Test the connection:
+
+```bash
+docker exec app getent hosts web
+```
+
+User-defined bridge networks provide:
+
+- Automatic DNS-based service discovery.
+- Better network isolation.
+- Easier container grouping.
+- Dynamic container attachment and detachment.
+- Configurable subnets and gateways.
+- Network aliases.
+
+They are generally the preferred choice for connecting related containers on a single Docker host.
+
+#### Understanding the Host Network Driver
+
+The host driver allows a container to share the host's network namespace.
+
+Unlike bridge networking, the container does not receive an independent network namespace for ordinary network interfaces.
+
+Run a container using host networking:
+
+```bash
+docker run -d \
+    --name host-web \
+    --network host \
+    nginx
+```
+
+With host networking on Linux, the Nginx service listens directly on the host network.
+
+If Nginx listens on port `80`, it uses the host's port `80`.
+
+No separate port publishing is required.
+
+For example:
+
+```bash
+curl http://localhost:80
+```
+
+Host networking has several characteristics:
+
+- The container shares the host's network namespace.
+- The container uses host network interfaces.
+- Container ports are not isolated from host ports.
+- Port publishing options such as `-p` are unnecessary and ignored for host networking.
+- Port conflicts can occur with host applications or other containers using the same host network.
+
+Host networking can be useful for specialized networking workloads or applications that need direct access to host networking.
+
+However, it reduces network isolation and should be used carefully.
+
+**Important:** Host networking behavior differs across Docker platforms. The traditional host network driver is primarily associated with Linux. Docker Desktop support and implementation details depend on the version and platform.
+
+#### Understanding the None Network Driver
+
+The `none` driver disables normal container network connectivity.
+
+A container using this driver receives only the loopback interface for its own network namespace.
+
+Example:
+
+```bash
+docker run -d \
+    --name isolated \
+    --network none \
+    ubuntu:24.04 \
+    sleep infinity
+```
+
+Inspect its interfaces:
+
+```bash
+docker exec isolated ip addr
+```
+
+If the image does not contain the `ip` command, install the appropriate networking utility or inspect the namespace from the host.
+
+The container should have its loopback interface but no ordinary Docker-managed external network interface.
+
+The none driver is useful for:
+
+- Isolated processing tasks.
+- Offline workloads.
+- Security-sensitive operations.
+- Applications that do not need network access.
+- Testing network isolation.
+
+Remember that network isolation does not prevent every possible form of data exchange with the host. Mounted files, shared resources, and privileged container configurations must also be considered.
+
+#### Understanding the Overlay Network Driver
+
+The overlay driver connects containers across multiple Docker hosts.
+
+It creates a logical network that can span several Docker Engine instances.
+
+Overlay networking is commonly associated with Docker Swarm services.
+
+A simplified architecture looks like this:
+
+```text
++-------------------------+       +-------------------------+
+|       Docker Host 1     |       |       Docker Host 2     |
+|                         |       |                         |
+|  +-------------------+  |       |  +-------------------+  |
+|  | Container A       |  |       |  | Container B       |  |
+|  +-------------------+  |       |  +-------------------+  |
+|           |             |       |           |             |
+|  +-------------------+  |       |  +-------------------+  |
+|  | Overlay Network   |--+-------+--| Overlay Network   |  |
+|  +-------------------+  |       |  +-------------------+  |
+|                         |       |                         |
++-------------------------+       +-------------------------+
+```
+
+Overlay networks can use encapsulation to transport container traffic between hosts.
+
+Create an overlay network in a Docker Swarm environment:
+
+```bash
+docker network create \
+    --driver overlay \
+    app-overlay
+```
+
+For an overlay network used by standalone containers rather than Swarm services, attachable networking may be enabled:
+
+```bash
+docker network create \
+    --driver overlay \
+    --attachable \
+    app-overlay
+```
+
+Overlay networking generally requires Docker Swarm initialization or an existing Swarm cluster.
+
+Initialize a Swarm on a suitable test host:
+
+```bash
+docker swarm init
+```
+
+Inspect the network:
+
+```bash
+docker network inspect app-overlay
+```
+
+Overlay networking is useful for:
+
+- Distributed applications.
+- Multi-host container communication.
+- Docker Swarm services.
+- Microservices deployed across several Docker hosts.
+
+**Important:** Overlay networking requires appropriate host connectivity and firewall configuration. Swarm communication commonly uses TCP port `2377` for cluster management, TCP and UDP port `7946` for node communication, and UDP port `4789` for VXLAN overlay traffic. These are typical default requirements; actual requirements depend on the configuration and environment.
+
+#### Understanding the Macvlan Network Driver
+
+The macvlan driver allows containers to appear as separate devices on a physical network.
+
+Each connected container can receive its own MAC address.
+
+This allows containers to communicate with external devices through the physical network without relying on the traditional Docker bridge and NAT model.
+
+Create a macvlan network:
+
+```bash
+docker network create \
+    --driver macvlan \
+    --subnet=192.168.1.0/24 \
+    --gateway=192.168.1.1 \
+    -o parent=eth0 \
+    macvlan-network
+```
+
+In this example:
+
+- `--driver macvlan` selects the macvlan driver.
+- `--subnet` defines the network address range.
+- `--gateway` specifies the gateway.
+- `parent=eth0` identifies the host's parent interface.
+- `macvlan-network` is the network name.
+
+The subnet and gateway are examples only. They must match the actual network configuration.
+
+Run a container:
+
+```bash
+docker run -d \
+    --name macvlan-app \
+    --network macvlan-network \
+    nginx
+```
+
+Inspect its network configuration:
+
+```bash
+docker inspect macvlan-app
+```
+
+Macvlan is useful when:
+
+- Containers need addresses from an existing LAN.
+- External systems must communicate directly with containers.
+- Applications require separate MAC addresses.
+- Legacy applications expect physical network devices.
+
+Limitations include:
+
+- Network infrastructure must support the required MAC addresses.
+- Switch security policies may restrict additional MAC addresses.
+- Wireless interfaces often do not support the expected macvlan behavior.
+- Host-to-container communication through the same macvlan parent may require additional configuration.
+- Address allocation must avoid conflicts with existing devices.
+
+**Important:** Never assign a container an IP address already used by another device.
+
+#### Understanding the IPvlan Network Driver
+
+The ipvlan driver provides another way to connect containers to an external network.
+
+Unlike macvlan, IPvlan can share the parent interface's MAC address while assigning different IP addresses to containers.
+
+This can be useful in environments where network infrastructure limits the number of MAC addresses associated with a physical interface.
+
+Docker supports different IPvlan modes, including:
+
+- L2 mode.
+- L3 mode.
+
+**IPvlan L2 Mode**
+
+In L2 mode, containers communicate through a shared Layer 2 network.
+
+Example:
+
+```bash
+docker network create \
+    --driver ipvlan \
+    --subnet=192.168.1.0/24 \
+    --gateway=192.168.1.1 \
+    -o parent=eth0 \
+    -o ipvlan_mode=l2 \
+    ipvlan-l2
+```
+
+**IPvlan L3 Mode**
+
+L3 mode uses Layer 3 routing behavior rather than traditional shared Layer 2 connectivity.
+
+Example:
+
+```bash
+docker network create \
+    --driver ipvlan \
+    --subnet=192.168.10.0/24 \
+    -o parent=eth0 \
+    -o ipvlan_mode=l3 \
+    ipvlan-l3
+```
+
+L3 configurations require appropriate routing between the container subnet and the surrounding network.
+
+IPvlan is useful for advanced networking environments where IP-based separation is required without assigning a unique MAC address to every container.
+
+#### Comparing Docker Network Drivers
+
+The following table summarizes the main differences:
+
+| Driver | Network Isolation | Multi-Host | Typical Use |
+|---|---|---|---|
+| bridge | Separate container network | No, not by itself | Single-host applications. |
+| host | Shares host network namespace | Host-dependent | Direct host networking. |
+| none | No ordinary external network | No | Network-isolated containers. |
+| overlay | Logical distributed network | Yes | Swarm and multi-host services. |
+| macvlan | Separate MAC and IP identity | External LAN integration | Direct LAN connectivity. |
+| ipvlan | Shared parent MAC with separate IPs | External routed integration | Advanced network environments. |
+
+Choosing a network driver depends on the application's communication requirements, security model, network architecture, and deployment environment.
 
 ### Creating and Managing Docker Networks
 
+#### Listing Docker Networks
+
+Use `docker network ls` to list all Docker networks.
+
+Command:
+
+```bash
+docker network ls
+```
+
+Example output:
+
+```text
+NETWORK ID     NAME      DRIVER    SCOPE
+a1b2c3d4e5f6   bridge    bridge    local
+b2c3d4e5f6a1   host      host      local
+c3d4e5f6a1b2   none      null      local
+```
+
+The default Docker networks are usually:
+
+- `bridge`
+- `host`
+- `none`
+
+Additional networks appear when created by administrators or applications.
+
+Display only network names:
+
+```bash
+docker network ls --format '{{.Name}}'
+```
+
+Filter by driver:
+
+```bash
+docker network ls --filter driver=bridge
+```
+
+Filter by scope:
+
+```bash
+docker network ls --filter scope=local
+```
+
+#### Creating a Docker Network
+
+Use `docker network create` to create a network.
+
+Syntax:
+
+```bash
+docker network create NETWORK_NAME
+```
+
+Example:
+
+```bash
+docker network create app-network
+```
+
+Docker creates a user-defined bridge network by default on a typical standalone Linux Docker Engine installation.
+
+Verify it:
+
+```bash
+docker network ls
+```
+
+Inspect it:
+
+```bash
+docker network inspect app-network
+```
+
+#### Creating a Network with a Specific Driver
+
+You can explicitly select the network driver.
+
+Example:
+
+```bash
+docker network create \
+    --driver bridge \
+    custom-bridge
+```
+
+Create a network using another driver:
+
+```bash
+docker network create \
+    --driver bridge \
+    development-network
+```
+
+For advanced drivers, additional configuration may be required.
+
+The selected driver determines the network behavior and available options.
+
+#### Configuring a Network Subnet
+
+Docker allows administrators to specify an IP address range for a network.
+
+Example:
+
+```bash
+docker network create \
+    --driver bridge \
+    --subnet=172.20.0.0/16 \
+    custom-network
+```
+
+The subnet defines the available IPv4 address range.
+
+You can also specify an IP address range for container allocation:
+
+```bash
+docker network create \
+    --driver bridge \
+    --subnet=172.20.0.0/16 \
+    --ip-range=172.20.10.0/24 \
+    custom-network
+```
+
+Here:
+
+- `--subnet` defines the complete network.
+- `--ip-range` defines the range Docker should use for dynamically assigned container addresses.
+
+Specify a gateway:
+
+```bash
+docker network create \
+    --driver bridge \
+    --subnet=172.21.0.0/16 \
+    --gateway=172.21.0.1 \
+    custom-network
+```
+
+You can also define an IPv6 subnet when IPv6 is enabled and supported by the Docker daemon:
+
+```bash
+docker network create \
+    --driver bridge \
+    --ipv6 \
+    --subnet=2001:db8:1::/64 \
+    ipv6-network
+```
+
+The IPv6 example uses documentation-only address space and is intended for learning.
+
+**Important:** Before selecting a subnet, inspect the host's existing routes and network ranges:
+
+```bash
+ip route
+```
+
+Avoid overlapping Docker subnets with:
+
+- Host networks.
+- VPN networks.
+- Corporate networks.
+- Cloud networks.
+- Other Docker networks.
+
+Overlapping subnets can cause routing conflicts and connectivity failures.
+
+#### Configuring Network Options
+
+Docker supports additional network options depending on the selected driver.
+
+For bridge networks, options may include:
+
+- Bridge interface name.
+- Gateway mode.
+- Inter-container communication behavior.
+- Network isolation behavior.
+- IP masquerading.
+- Host binding address.
+
+Example:
+
+```bash
+docker network create \
+    --driver bridge \
+    --opt com.docker.network.bridge.name=br-app \
+    custom-bridge
+```
+
+Inspect the resulting network:
+
+```bash
+docker network inspect custom-bridge
+```
+
+The bridge interface may appear on the host as:
+
+```bash
+ip link show br-app
+```
+
+Driver-specific options should be checked against the Docker documentation because not all options apply to every network driver.
+
+#### Connecting a Container to a Network
+
+You can attach a container to a network when creating it:
+
+```bash
+docker run -d \
+    --name web \
+    --network app-network \
+    nginx
+```
+
+You can also connect an existing container to another network.
+
+Syntax:
+
+```bash
+docker network connect NETWORK_NAME CONTAINER_NAME
+```
+
+Example:
+
+```bash
+docker network connect app-network web
+```
+
+Inspect the container:
+
+```bash
+docker inspect web
+```
+
+A container can be attached to multiple networks simultaneously.
+
+This is useful when an application needs access to different network segments.
+
+#### Connecting a Container to Multiple Networks
+
+Consider an application that needs access to both frontend and backend networks.
+
+Create the networks:
+
+```bash
+docker network create frontend
+docker network create backend
+```
+
+Start the application:
+
+```bash
+docker run -d \
+    --name app \
+    --network frontend \
+    nginx
+```
+
+Connect it to the backend network:
+
+```bash
+docker network connect backend app
+```
+
+Inspect its network configuration:
+
+```bash
+docker inspect app
+```
+
+The application now has connectivity through both networks.
+
+A simplified architecture:
+
+```text
++--------------------+      +--------------------+
+|  Frontend Network  |      |  Backend Network   |
+|                    |      |                    |
+|  +--------------+  |      |  +--------------+  |
+|  | Web Server   |--+------|--| Application  |  |
+|  +--------------+  |      |  +--------------+  |
+|                    |      |         |          |
++--------------------+      |  +--------------+  |
+                            |  | Database     |  |
+                            |  +--------------+  |
+                            +--------------------+
+```
+
+The application container acts as a member of both networks.
+
+However, attaching a container to multiple networks does not automatically make it a router or firewall between them. Routing and forwarding behavior must be configured separately when required.
+
+#### Disconnecting a Container from a Network
+
+Use `docker network disconnect` to detach a container from a network.
+
+Syntax:
+
+```bash
+docker network disconnect NETWORK_NAME CONTAINER_NAME
+```
+
+Example:
+
+```bash
+docker network disconnect backend app
+```
+
+Verify the network configuration:
+
+```bash
+docker inspect app
+```
+
+The container remains connected to its other networks.
+
+A container cannot normally be disconnected from its only network through this operation while remaining in a valid network configuration.
+
+#### Inspecting Docker Networks
+
+Use:
+
+```bash
+docker network inspect NETWORK_NAME
+```
+
+Example:
+
+```bash
+docker network inspect app-network
+```
+
+The output contains information such as:
+
+- Network ID.
+- Network name.
+- Driver.
+- Scope.
+- IPAM configuration.
+- Subnet.
+- Gateway.
+- Connected containers.
+- Network options.
+
+Display only the driver:
+
+```bash
+docker network inspect \
+    --format '{{.Driver}}' \
+    app-network
+```
+
+Display the subnet:
+
+```bash
+docker network inspect \
+    --format '{{range .IPAM.Config}}{{.Subnet}}{{end}}' \
+    app-network
+```
+
+Display the gateway:
+
+```bash
+docker network inspect \
+    --format '{{range .IPAM.Config}}{{.Gateway}}{{end}}' \
+    app-network
+```
+
+List the connected container names:
+
+```bash
+docker network inspect \
+    --format '{{range $id, $container := .Containers}}{{$container.Name}}{{"\n"}}{{end}}' \
+    app-network
+```
+
+These commands are useful for network troubleshooting and administration.
+
+#### Assigning a Static Container IP Address
+
+Docker can assign a specific IP address to a container on a user-defined network.
+
+First, create a network with a defined subnet:
+
+```bash
+docker network create \
+    --subnet=172.25.0.0/16 \
+    static-network
+```
+
+Run a container with a specified IP address:
+
+```bash
+docker run -d \
+    --name static-web \
+    --network static-network \
+    --ip 172.25.0.10 \
+    nginx
+```
+
+Inspect the assigned address:
+
+```bash
+docker inspect \
+    --format '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' \
+    static-web
+```
+
+The address must:
+
+- Belong to the network subnet.
+- Be available for assignment.
+- Not conflict with another endpoint.
+- Not be reserved for the gateway or another network component.
+
+Static container IP addresses can be useful for specialized integrations, but service names and DNS-based discovery are generally more flexible.
+
+#### Managing Network Aliases
+
+A network alias provides an additional DNS name for a container on a particular network.
+
+Example:
+
+```bash
+docker run -d \
+    --name database \
+    --network app-network \
+    --network-alias db \
+    mysql:8.0
+```
+
+Other containers on the same user-defined network can resolve the alias:
+
+```bash
+getent hosts db
+```
+
+You can also assign aliases when connecting an existing container:
+
+```bash
+docker network connect \
+    --alias database-service \
+    app-network \
+    database
+```
+
+Network aliases are useful when applications need stable service names that are independent of container names.
+
+When multiple containers share the same alias, DNS may return multiple addresses. Applications should not assume an alias always resolves to exactly one endpoint.
+
+#### Removing Docker Networks
+
+Use `docker network rm` to remove a network.
+
+Syntax:
+
+```bash
+docker network rm NETWORK_NAME
+```
+
+Example:
+
+```bash
+docker network rm app-network
+```
+
+Docker normally refuses to remove a network while containers remain connected to it.
+
+Inspect the network first:
+
+```bash
+docker network inspect app-network
+```
+
+Disconnect or remove its containers:
+
+```bash
+docker network disconnect app-network web
+```
+
+Then remove the network:
+
+```bash
+docker network rm app-network
+```
+
+You can remove multiple networks:
+
+```bash
+docker network rm frontend backend
+```
+
+#### Removing Unused Networks
+
+Docker provides a cleanup command for unused networks:
+
+```bash
+docker network prune
+```
+
+Docker asks for confirmation before removing eligible unused networks.
+
+Skip confirmation:
+
+```bash
+docker network prune -f
+```
+
+You can filter networks by age or labels when supported by the Docker command and version.
+
+Before pruning, inspect existing networks:
+
+```bash
+docker network ls
+```
+
+**Important:** Removing an unused network can affect workflows that expect that network to exist for future containers. Verify the network's purpose before cleanup.
+
+#### Understanding Network Management Best Practices
+
+Follow these practices:
+
+1. Prefer user-defined bridge networks over the default bridge for application deployments.
+2. Use meaningful network names.
+3. Separate frontend, backend, and database networks when appropriate.
+4. Use Docker DNS names instead of hardcoding dynamic container IP addresses.
+5. Avoid overlapping Docker subnets and existing network ranges.
+6. Attach containers only to networks they require.
+7. Inspect network membership when troubleshooting.
+8. Use static IP addresses only when there is a clear requirement.
+9. Review network aliases for naming conflicts.
+10. Avoid connecting unrelated workloads to the same network.
+11. Configure external access deliberately.
+12. Monitor network changes and remove unused networks carefully.
+
 ### Publishing Container Ports
 
+#### Understanding Container Ports
+
+A container can run a network service that listens on an internal port.
+
+For example, an Nginx container normally listens on TCP port `80`.
+
+However, an internal container port is not automatically accessible through the Docker host's network interfaces.
+
+Docker uses port publishing to make a container service accessible through a host IP address and port.
+
+For example:
+
+```bash
+docker run -d \
+    --name web \
+    -p 8080:80 \
+    nginx
+```
+
+This publishes:
+
+```text
+Host Port:      8080
+Container Port: 80
+Protocol:       TCP
+```
+
+The request path is conceptually:
+
+```text
+Client
+  |
+  | HTTP Request
+  v
+Docker Host :8080
+  |
+  | Port Publishing
+  v
+Container :80
+  |
+  v
+Nginx
+```
+
+The container continues listening on port `80`, while users access the application through the host's port `8080`.
+
+#### Understanding Port Publishing Syntax
+
+Docker supports several forms of the `-p` and `--publish` options.
+
+General syntax:
+
+```bash
+docker run -p HOST_PORT:CONTAINER_PORT IMAGE
+```
+
+Example:
+
+```bash
+docker run -d \
+    --name web \
+    -p 8080:80 \
+    nginx
+```
+
+You can also specify the protocol:
+
+```bash
+docker run -d \
+    --name web \
+    -p 8080:80/tcp \
+    nginx
+```
+
+Docker supports both TCP and UDP port publishing when required.
+
+Example for UDP:
+
+```bash
+docker run -d \
+    --name dns-test \
+    -p 5353:53/udp \
+    some-dns-image
+```
+
+The image must actually run a UDP service on the specified container port.
+
+#### Publishing Multiple Ports
+
+A container can publish multiple ports.
+
+Example:
+
+```bash
+docker run -d \
+    --name app \
+    -p 8080:80 \
+    -p 8443:443 \
+    nginx
+```
+
+The mappings are:
+
+| Host Port | Container Port | Protocol |
+|---|---|---|
+| 8080 | 80 | TCP |
+| 8443 | 443 | TCP |
+
+The application can be accessed through:
+
+```text
+http://localhost:8080
+https://localhost:8443
+```
+
+The HTTPS endpoint requires the application to be configured with a valid TLS service and certificates.
+
+#### Binding Published Ports to a Specific IP Address
+
+By default, publishing a port without a specific host IP generally makes it available on all host IPv4 interfaces and may also involve IPv6 behavior depending on the daemon configuration.
+
+You can bind a published port to a specific host IP address.
+
+Syntax:
+
+```bash
+docker run -p HOST_IP:HOST_PORT:CONTAINER_PORT IMAGE
+```
+
+Example:
+
+```bash
+docker run -d \
+    --name web \
+    -p 127.0.0.1:8080:80 \
+    nginx
+```
+
+The application is available through the host's loopback interface:
+
+```bash
+curl http://127.0.0.1:8080
+```
+
+It is not intended to be exposed through the host's other network interfaces.
+
+This is useful for local development or services accessed through a local reverse proxy.
+
+To bind to a specific host interface:
+
+```bash
+docker run -d \
+    --name web \
+    -p 192.0.2.10:8080:80 \
+    nginx
+```
+
+The host must actually have the specified IP address configured.
+
+#### Publishing Ports on All Interfaces
+
+Example:
+
+```bash
+docker run -d \
+    --name public-web \
+    -p 8080:80 \
+    nginx
+```
+
+This generally publishes the port on all host IPv4 interfaces.
+
+Depending on Docker's configuration and the host networking environment, IPv6 exposure may also be relevant.
+
+Inspect the published port configuration:
+
+```bash
+docker port public-web
+```
+
+Example output:
+
+```text
+80/tcp -> 0.0.0.0:8080
+```
+
+The address `0.0.0.0` represents all local IPv4 interfaces.
+
+Publishing a port on all interfaces can expose the service to other systems that can reach the host, subject to firewall rules and network configuration.
+
+**Security warning:** Do not assume that a service is private simply because it runs inside a container. Published ports may expose it to external networks.
+
+#### Understanding the Difference Between EXPOSE and -p
+
+Docker provides two related but different concepts:
+
+- `EXPOSE` in a Dockerfile.
+- `-p` or `--publish` when running a container.
+
+The `EXPOSE` instruction documents the port that an application is expected to use.
+
+Example Dockerfile:
+
+```dockerfile
+FROM nginx:alpine
+
+EXPOSE 80
+```
+
+Build the image:
+
+```bash
+docker build -t custom-nginx .
+```
+
+The `EXPOSE` instruction does not automatically publish the port on the host.
+
+You still need to publish it when creating the container:
+
+```bash
+docker run -d \
+    --name custom-web \
+    -p 8080:80 \
+    custom-nginx
+```
+
+You can also use:
+
+```bash
+docker run -d \
+    --name custom-web \
+    -P \
+    custom-nginx
+```
+
+The uppercase `-P` publishes ports declared through `EXPOSE` to dynamically assigned host ports.
+
+Inspect the result:
+
+```bash
+docker port custom-web
+```
+
+The key difference is:
+
+| Feature | EXPOSE | -p / --publish |
+|---|---|---|
+| Declares application port | Yes | No |
+| Publishes a host port | No | Yes |
+| Used in Dockerfile | Yes | No |
+| Used during container creation | No | Yes |
+| Automatically makes a service externally accessible | No | Yes, subject to network and firewall configuration |
+
+#### Publishing a Range of Ports
+
+Docker can publish a range of ports.
+
+Example:
+
+```bash
+docker run -d \
+    --name port-range \
+    -p 8000-8010:8000-8010/tcp \
+    my-app
+```
+
+The container image must run services on the corresponding container ports.
+
+You can also publish a container port range to dynamically assigned host ports:
+
+```bash
+docker run -d \
+    --name dynamic-ports \
+    -p 8000-8010 \
+    my-app
+```
+
+The host ports are selected from available ports in the configured ephemeral port range.
+
+Inspect the assigned mappings:
+
+```bash
+docker port dynamic-ports
+```
+
+#### Understanding Dynamic Host Port Assignment
+
+Docker can select an available host port automatically.
+
+For example:
+
+```bash
+docker run -d \
+    --name dynamic-web \
+    -p 80 \
+    nginx
+```
+
+Docker publishes container port `80` using an automatically selected host port.
+
+Check the mapping:
+
+```bash
+docker port dynamic-web
+```
+
+Example output:
+
+```text
+80/tcp -> 0.0.0.0:32768
+```
+
+The selected port is illustrative. Your host may receive a different port.
+
+Dynamic publishing is useful when:
+
+- Running multiple test containers.
+- Avoiding fixed host port conflicts.
+- Creating temporary development environments.
+- Running automated tests.
+
+#### Understanding Port Publishing and Firewall Rules
+
+Docker uses host networking facilities to implement port publishing.
+
+Depending on the environment, it may configure:
+
+- NAT rules.
+- Firewall rules.
+- Packet forwarding.
+- Proxy processes.
+- Network address translation.
+
+On Linux, Docker commonly integrates with the host's firewall infrastructure.
+
+Inspect the firewall ruleset where appropriate:
+
+```bash
+sudo nft list ruleset
+```
+
+If the system uses iptables-compatible rules:
+
+```bash
+sudo iptables -t nat -L -n -v
+```
+
+Docker's networking behavior depends on the firewall backend, daemon configuration, and operating system.
+
+**Important:** Do not manually modify Docker-managed firewall rules unless you understand the consequences. Incorrect firewall changes can break published ports or expose services unintentionally.
+
+Also, do not assume that UFW or another firewall frontend always controls Docker-published traffic in the way expected. Review Docker's firewall integration and the host's actual packet-filtering configuration.
+
+#### Checking Published Ports
+
+Use `docker port` to inspect a container's published ports.
+
+Syntax:
+
+```bash
+docker port CONTAINER_NAME
+```
+
+Example:
+
+```bash
+docker port web
+```
+
+Display a specific container port:
+
+```bash
+docker port web 80
+```
+
+You can also inspect port bindings:
+
+```bash
+docker inspect \
+    --format '{{json .NetworkSettings.Ports}}' \
+    web
+```
+
+Check listening host ports:
+
+```bash
+sudo ss -lntup
+```
+
+Depending on Docker's networking implementation, published ports may be implemented entirely through kernel packet-filtering rules without a conventional user-space listening socket. Therefore, the absence of a visible process in `ss` does not always mean that port publishing is not configured.
+
+#### Understanding Port Conflicts
+
+Two containers cannot normally claim the same host IP address, protocol, and port combination simultaneously.
+
+For example:
+
+```bash
+docker run -d \
+    --name web-one \
+    -p 8080:80 \
+    nginx
+```
+
+Attempting the same mapping for another container:
+
+```bash
+docker run -d \
+    --name web-two \
+    -p 8080:80 \
+    nginx
+```
+
+may fail because the host port is already allocated.
+
+Use a different host port:
+
+```bash
+docker run -d \
+    --name web-two \
+    -p 8081:80 \
+    nginx
+```
+
+Now the applications can be accessed through:
+
+```text
+http://localhost:8080
+http://localhost:8081
+```
+
+Alternatively, bind services to different specific host IP addresses when the host has multiple interfaces and the configuration allows it.
+
+#### Understanding Internal Communication Without Published Ports
+
+Containers connected to the same user-defined bridge network can communicate using their container ports without publishing those ports on the host.
+
+Example:
+
+```bash
+docker network create app-network
+```
+
+Start a database container:
+
+```bash
+docker run -d \
+    --name database \
+    --network app-network \
+    mysql:8.0
+```
+
+Start an application container:
+
+```bash
+docker run -d \
+    --name app \
+    --network app-network \
+    ubuntu:24.04 \
+    sleep infinity
+```
+
+The application can connect to the database using:
+
+```text
+database:3306
+```
+
+No host port publishing is required for communication between these containers.
+
+This is an important security and architecture principle:
+
+**Publish only the ports that must be accessible outside the Docker network.**
+
+#### Understanding Port Publishing Best Practices
+
+Follow these practices:
+
+1. Publish only ports that applications actually need.
+2. Bind development services to `127.0.0.1` when external access is unnecessary.
+3. Avoid publishing database ports directly to untrusted networks.
+4. Use separate host ports when running multiple instances.
+5. Use TCP or UDP explicitly when clarity is important.
+6. Inspect published ports after container creation.
+7. Review firewall rules and network exposure.
+8. Use reverse proxies for controlled application access.
+9. Do not confuse `EXPOSE` with actual host port publishing.
+10. Avoid exposing administrative interfaces unnecessarily.
+
 ### Inspecting Container Network Connectivity
+
+#### Inspecting Container Network Configuration
+
+Docker provides several commands for inspecting container network configuration.
+
+The most comprehensive command is:
+
+```bash
+docker inspect CONTAINER_NAME
+```
+
+Example:
+
+```bash
+docker inspect web
+```
+
+The network configuration is available under:
+
+```text
+NetworkSettings
+```
+
+You can display the network settings:
+
+```bash
+docker inspect \
+    --format '{{json .NetworkSettings}}' \
+    web
+```
+
+Display the container's IP address:
+
+```bash
+docker inspect \
+    --format '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' \
+    web
+```
+
+Display its gateway:
+
+```bash
+docker inspect \
+    --format '{{range .NetworkSettings.Networks}}{{.Gateway}}{{end}}' \
+    web
+```
+
+Display the MAC address:
+
+```bash
+docker inspect \
+    --format '{{range .NetworkSettings.Networks}}{{.MacAddress}}{{end}}' \
+    web
+```
+
+These commands help identify the container's network configuration without manually inspecting the complete JSON output.
+
+#### Inspecting Network Interfaces Inside Containers
+
+You can inspect a container's network interfaces using standard Linux networking tools.
+
+Example:
+
+```bash
+docker exec web ip addr
+```
+
+Display routing information:
+
+```bash
+docker exec web ip route
+```
+
+Inspect the ARP or neighbor table:
+
+```bash
+docker exec web ip neigh
+```
+
+Some minimal images do not include the `ip` utility.
+
+In such cases, use an appropriate diagnostic image or install the necessary tools when permitted.
+
+For example, create a temporary Ubuntu container:
+
+```bash
+docker run --rm \
+    --network container:web \
+    ubuntu:24.04 \
+    bash -c 'apt-get update && apt-get install -y iproute2 iputils-ping'
+```
+
+The `--network container:web` option shares the target container's network namespace.
+
+This approach is useful for diagnosing network issues without permanently changing the application image.
+
+**Important:** A diagnostic container using another container's network namespace shares its network environment. It should be used only when that access is appropriate.
+
+#### Testing Connectivity Between Containers
+
+Containers connected to the same user-defined bridge network can communicate through their network names.
+
+Create a network:
+
+```bash
+docker network create test-network
+```
+
+Run a web server:
+
+```bash
+docker run -d \
+    --name web \
+    --network test-network \
+    nginx
+```
+
+Run a diagnostic container:
+
+```bash
+docker run -d \
+    --name client \
+    --network test-network \
+    ubuntu:24.04 \
+    sleep infinity
+```
+
+Install connectivity tools:
+
+```bash
+docker exec client apt-get update
+docker exec client apt-get install -y curl iputils-ping
+```
+
+Resolve the web container:
+
+```bash
+docker exec client getent hosts web
+```
+
+Test ICMP connectivity:
+
+```bash
+docker exec client ping -c 4 web
+```
+
+Test HTTP connectivity:
+
+```bash
+docker exec client curl -I http://web
+```
+
+If the connection succeeds, the client container can communicate with the web container.
+
+Remember that a successful DNS lookup does not prove the application is available, and a failed ping does not necessarily mean TCP or HTTP connectivity is unavailable.
+
+#### Testing Container-to-Host Connectivity
+
+Containers may need to access services running on the Docker host.
+
+The correct method depends on the network driver and host configuration.
+
+For example, a Linux container connected to the default bridge can often reach the host through the bridge gateway address.
+
+Inspect the container's default route:
+
+```bash
+docker exec client ip route
+```
+
+Example output:
+
+```text
+default via 172.17.0.1 dev eth0
+```
+
+In this example, `172.17.0.1` is the gateway address for the container's network.
+
+Test connectivity to it:
+
+```bash
+docker exec client ping -c 4 172.17.0.1
+```
+
+The host service must also listen on an address reachable from the container.
+
+A service listening only on:
+
+```text
+127.0.0.1
+```
+
+is normally accessible only through the host's loopback interface, not through the bridge gateway.
+
+On Docker Desktop, special host-access mechanisms may be available, such as:
+
+```text
+host.docker.internal
+```
+
+Support and behavior depend on the Docker platform and configuration.
+
+#### Understanding Container DNS Troubleshooting
+
+DNS problems can prevent containers from communicating through service names.
+
+Start by inspecting the resolver configuration:
+
+```bash
+docker exec client cat /etc/resolv.conf
+```
+
+Test name resolution:
+
+```bash
+docker exec client getent hosts web
+```
+
+If available, use `nslookup`:
+
+```bash
+docker exec client nslookup web
+```
+
+Check that both containers are attached to the same user-defined network:
+
+```bash
+docker network inspect test-network
+```
+
+Common DNS problems include:
+
+- Containers connected to different networks.
+- Incorrect container names or aliases.
+- Containers no longer running.
+- Missing DNS utilities.
+- Incorrect custom DNS configuration.
+- Network configuration problems.
+- Application-level DNS caching.
+
+For external DNS issues, test a known domain separately:
+
+```bash
+docker exec client getent hosts example.com
+```
+
+This helps distinguish internal Docker service discovery problems from external DNS resolution problems.
+
+#### Inspecting Container Network Membership
+
+Use:
+
+```bash
+docker network inspect NETWORK_NAME
+```
+
+For example:
+
+```bash
+docker network inspect test-network
+```
+
+The output includes the containers connected to the network.
+
+You can also inspect a specific container:
+
+```bash
+docker inspect client
+```
+
+Display its connected network names:
+
+```bash
+docker inspect \
+    --format '{{range $name, $network := .NetworkSettings.Networks}}{{$name}}{{"\n"}}{{end}}' \
+    client
+```
+
+This is useful when a container unexpectedly cannot reach another service.
+
+#### Monitoring Container Network Statistics
+
+Docker provides the `stats` command for monitoring container resource usage.
+
+Run:
+
+```bash
+docker stats
+```
+
+Display statistics for a specific container:
+
+```bash
+docker stats web
+```
+
+The output may include:
+
+- CPU usage.
+- Memory usage.
+- Network input/output.
+- Block input/output.
+- Process count.
+
+Example:
+
+```text
+CONTAINER ID   NAME   CPU %   MEM USAGE / LIMIT   NET I/O
+a1b2c3d4e5f6   web    0.20%   25MiB / 2GiB        1.2MB / 900kB
+```
+
+The values are illustrative.
+
+Use a non-streaming report:
+
+```bash
+docker stats --no-stream
+```
+
+Display statistics for selected containers:
+
+```bash
+docker stats web client
+```
+
+Network I/O statistics help identify unusually high traffic or unexpected data transfer.
+
+However, these counters alone do not identify the cause of network traffic.
+
+#### Inspecting Network Traffic on the Docker Host
+
+Docker container traffic can be inspected using host networking tools.
+
+List host interfaces:
+
+```bash
+ip link show
+```
+
+Inspect Docker bridge interfaces:
+
+```bash
+ip addr show docker0
+```
+
+Inspect network routes:
+
+```bash
+ip route
+```
+
+Inspect listening sockets:
+
+```bash
+sudo ss -tulnp
+```
+
+Inspect traffic on a Docker bridge:
+
+```bash
+sudo tcpdump -i docker0
+```
+
+Capture traffic for a specific port:
+
+```bash
+sudo tcpdump -i docker0 'tcp port 80'
+```
+
+The Docker bridge name may differ for user-defined networks.
+
+Find bridge-related interfaces:
+
+```bash
+ip -br link
+```
+
+You can also inspect the network:
+
+```bash
+docker network inspect app-network
+```
+
+This helps identify the network configuration and associated bridge interface.
+
+**Important:** Packet capture may expose application data, credentials, and other sensitive information. Capture only traffic you own or are explicitly authorized to inspect.
+
+#### Understanding Network Connectivity Problems
+
+Common Docker networking problems include:
+
+| Problem | Possible Cause | Diagnostic Approach |
+|---|---|---|
+| Container cannot reach another container | Different networks or incorrect DNS name. | Inspect network membership and DNS resolution. |
+| Container cannot access the internet | Routing, DNS, NAT, or firewall problem. | Inspect routes, resolver configuration, and host networking. |
+| Published port is inaccessible | Incorrect mapping or firewall restriction. | Check `docker port`, application listeners, and firewall rules. |
+| Port publishing fails | Host port already in use. | Inspect existing containers and host sockets. |
+| Container cannot reach host service | Host service bound only to loopback. | Inspect host listening addresses and container routes. |
+| DNS name cannot be resolved | Incorrect network membership or DNS configuration. | Use `getent hosts` and inspect the network. |
+| Container has no network interface | `none` network or unusual configuration. | Inspect network mode and interfaces. |
+| External clients cannot reach the container | Host binding, firewall, routing, or upstream restrictions. | Inspect published ports and network policies. |
+
+#### Using a Diagnostic Container
+
+A diagnostic container can provide network tools without installing them into the application container.
+
+For example, use a temporary image containing network utilities:
+
+```bash
+docker run --rm \
+    --network app-network \
+    nicolaka/netshoot \
+    ip addr
+```
+
+Inspect routes:
+
+```bash
+docker run --rm \
+    --network app-network \
+    nicolaka/netshoot \
+    ip route
+```
+
+Test DNS:
+
+```bash
+docker run --rm \
+    --network app-network \
+    nicolaka/netshoot \
+    nslookup web
+```
+
+Test connectivity:
+
+```bash
+docker run --rm \
+    --network app-network \
+    nicolaka/netshoot \
+    curl -I http://web
+```
+
+The `nicolaka/netshoot` image is a third-party diagnostic image that includes numerous networking utilities.
+
+For environments with strict security requirements, review the image source and use a trusted, approved diagnostic image.
+
+#### Troubleshooting a Docker Network Step by Step
+
+When a container cannot communicate with another service, follow a systematic troubleshooting process.
+
+**Step 1: Verify Container Status**
+
+```bash
+docker ps -a
+```
+
+Make sure both containers are running.
+
+**Step 2: Inspect Network Membership**
+
+```bash
+docker network inspect app-network
+```
+
+Confirm that both containers belong to the intended network.
+
+**Step 3: Inspect Container IP Configuration**
+
+```bash
+docker inspect web
+```
+
+Check the assigned IP address and network configuration.
+
+**Step 4: Test DNS Resolution**
+
+```bash
+docker exec client getent hosts web
+```
+
+Verify that the target container name resolves.
+
+**Step 5: Test Basic Connectivity**
+
+```bash
+docker exec client ping -c 4 web
+```
+
+Remember that ICMP may be blocked even when application traffic works.
+
+**Step 6: Test the Application Port**
+
+```bash
+docker exec client curl -v http://web:80
+```
+
+This checks application-level connectivity.
+
+**Step 7: Inspect the Application Listener**
+
+```bash
+docker exec web ss -lntp
+```
+
+Verify that the application is listening on the expected port.
+
+The `ss` utility may need to be installed in the container.
+
+**Step 8: Inspect Host Network Configuration**
+
+```bash
+ip addr
+ip route
+```
+
+Check host interfaces and routes.
+
+**Step 9: Inspect Firewall Configuration**
+
+```bash
+sudo nft list ruleset
+```
+
+If the host uses another firewall backend, inspect the corresponding configuration.
+
+**Step 10: Review Docker Network Logs and Configuration**
+
+Inspect the Docker daemon and network configuration when necessary:
+
+```bash
+docker info
+```
+
+On systemd-based Linux systems, inspect Docker daemon logs:
+
+```bash
+sudo journalctl -u docker
+```
+
+This process helps isolate whether the problem originates from the application, container configuration, DNS, Docker network, host networking, or firewall.
+
+#### Docker Networking Best Practices
+
+Follow these practices when designing and managing container networks:
+
+1. Use user-defined bridge networks for related containers.
+2. Prefer container names and network aliases over hardcoded IP addresses.
+3. Separate application tiers when appropriate.
+4. Publish only ports that need external access.
+5. Bind development services to loopback when possible.
+6. Avoid exposing database ports unnecessarily.
+7. Use meaningful network names and address ranges.
+8. Avoid overlapping Docker subnets with existing networks.
+9. Inspect container network membership during troubleshooting.
+10. Use host networking only when its reduced isolation is justified.
+11. Configure overlay networking carefully in multi-host environments.
+12. Monitor network traffic and resource consumption.
+13. Review firewall and routing rules after network changes.
+14. Use diagnostic containers when application images lack network tools.
+15. Capture network traffic only with proper authorization.
+16. Keep Docker Engine and networking components updated.
+17. Document network architecture and port mappings.
+18. Avoid unnecessary network connections between unrelated workloads.
+
+#### Common Docker Networking Commands
+
+| Command | Description |
+|---|---|
+| `docker network ls` | List Docker networks. |
+| `docker network create NAME` | Create a Docker network. |
+| `docker network inspect NAME` | Inspect a network. |
+| `docker network connect NETWORK CONTAINER` | Connect a container to a network. |
+| `docker network disconnect NETWORK CONTAINER` | Disconnect a container from a network. |
+| `docker network rm NAME` | Remove a network. |
+| `docker network prune` | Remove unused networks. |
+| `docker port CONTAINER` | Display published port mappings. |
+| `docker inspect CONTAINER` | Inspect container configuration. |
+| `docker stats` | Monitor container resource usage. |
+| `docker exec CONTAINER ip addr` | Inspect container IP configuration. |
+| `docker exec CONTAINER ip route` | Inspect container routes. |
+| `docker exec CONTAINER getent hosts NAME` | Test name resolution. |
+| `docker exec CONTAINER ping HOST` | Test ICMP connectivity. |
+| `docker exec CONTAINER curl URL` | Test application connectivity. |
+
+#### Summary
+
+Docker Networking provides the connectivity and isolation required for containerized applications.
+
+Network namespaces give containers independent network environments, while virtual Ethernet interfaces and bridge networks connect containers to each other and to external systems.
+
+Docker supports several network drivers, including bridge, host, none, overlay, macvlan, and ipvlan. Each driver serves different networking requirements.
+
+User-defined bridge networks are generally the preferred option for communication between containers on a single Docker host because they provide automatic DNS-based service discovery.
+
+Port publishing makes container services accessible through host network addresses and ports. However, internal container communication does not require publishing ports, and unnecessary port exposure should be avoided.
+
+By understanding network drivers, managing Docker networks, inspecting connectivity, and troubleshooting DNS, routing, and firewall issues, administrators can build secure and reliable container networking environments.
+
+**Additional Resources:**
+
+- Docker Networking Documentation: https://docs.docker.com/engine/network/
+- Docker Network Drivers: https://docs.docker.com/engine/network/drivers/
+- Bridge Networks: https://docs.docker.com/engine/network/drivers/bridge/
+- Host Networking: https://docs.docker.com/engine/network/drivers/host/
+- Overlay Networks: https://docs.docker.com/engine/network/drivers/overlay/
+- Macvlan Networks: https://docs.docker.com/engine/network/drivers/macvlan/
+- IPvlan Networks: https://docs.docker.com/engine/network/drivers/ipvlan/
+- Port Publishing: https://docs.docker.com/engine/network/port-publishing/
+- Docker Network CLI Reference: https://docs.docker.com/reference/cli/docker/network/
 
 ---
 
