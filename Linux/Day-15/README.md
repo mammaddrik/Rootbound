@@ -450,10 +450,53 @@
       - [Summary](#summary-5)
   - [Resource Limits and Container Management](#resource-limits-and-container-management)
     - [Understanding Resource Limits](#understanding-resource-limits)
+      - [Understanding Resource Limits](#understanding-resource-limits-1)
+      - [Understanding Why Resource Limits Are Important](#understanding-why-resource-limits-are-important)
+      - [Understanding cgroups and Resource Limits](#understanding-cgroups-and-resource-limits)
+      - [Understanding Resource Reservations and Limits](#understanding-resource-reservations-and-limits)
+      - [Understanding Hard and Soft Limits](#understanding-hard-and-soft-limits)
+      - [Understanding Docker Resource Options](#understanding-docker-resource-options)
     - [Managing CPU Resources](#managing-cpu-resources)
+      - [Understanding CPU Resource Management](#understanding-cpu-resource-management)
+      - [Inspecting Available CPU Resources](#inspecting-available-cpu-resources)
+      - [Limiting CPU Usage with --cpus](#limiting-cpu-usage-with---cpus)
+      - [Understanding CPU Quota and Period](#understanding-cpu-quota-and-period)
+      - [Managing CPU Shares](#managing-cpu-shares)
+      - [Restricting Containers to Specific CPU Cores](#restricting-containers-to-specific-cpu-cores)
+      - [Monitoring CPU Usage](#monitoring-cpu-usage)
+      - [Updating CPU Limits of Running Containers](#updating-cpu-limits-of-running-containers)
     - [Managing Memory Resources](#managing-memory-resources)
+      - [Understanding Memory Resource Management](#understanding-memory-resource-management)
+      - [Inspecting Host Memory](#inspecting-host-memory)
+      - [Setting Memory Limits](#setting-memory-limits)
+      - [Understanding Memory Reservation](#understanding-memory-reservation)
+      - [Understanding Memory and Swap Limits](#understanding-memory-and-swap-limits)
+      - [Managing Memory Swappiness](#managing-memory-swappiness)
+      - [Understanding the OOM Killer](#understanding-the-oom-killer)
+      - [Understanding OOM Score and OOM Protection](#understanding-oom-score-and-oom-protection)
+      - [Monitoring Memory Usage](#monitoring-memory-usage)
+      - [Updating Memory Limits](#updating-memory-limits)
     - [Managing Process Limits with ulimits](#managing-process-limits-with-ulimits)
+      - [Understanding ulimits](#understanding-ulimits)
+      - [Understanding Soft and Hard Limits](#understanding-soft-and-hard-limits)
+      - [Inspecting Common ulimit Values](#inspecting-common-ulimit-values)
+      - [Setting ulimit Values](#setting-ulimit-values)
+      - [Understanding Open File Descriptors](#understanding-open-file-descriptors)
+      - [Understanding the nproc Limit](#understanding-the-nproc-limit)
+      - [Understanding ulimits Inside Docker Containers](#understanding-ulimits-inside-docker-containers)
+      - [Understanding Docker's Default ulimits](#understanding-dockers-default-ulimits)
+      - [Configuring Persistent ulimits with PAM](#configuring-persistent-ulimits-with-pam)
+      - [Managing Limits with systemd](#managing-limits-with-systemd)
     - [Inspecting Container Resource Usage](#inspecting-container-resource-usage)
+      - [Understanding Container Resource Monitoring](#understanding-container-resource-monitoring)
+      - [Monitoring Resources with docker stats](#monitoring-resources-with-docker-stats)
+      - [Inspecting Container Configuration](#inspecting-container-configuration)
+      - [Monitoring Processes Inside Containers](#monitoring-processes-inside-containers)
+      - [Monitoring Resource Usage with cgroups](#monitoring-resource-usage-with-cgroups)
+      - [Understanding Docker Resource Usage and Host Resource Usage](#understanding-docker-resource-usage-and-host-resource-usage)
+      - [Creating a Resource Monitoring Script](#creating-a-resource-monitoring-script)
+      - [Understanding Resource Monitoring Best Practices](#understanding-resource-monitoring-best-practices)
+      - [Summary](#summary-6)
   - [Docker Compose](#docker-compose)
     - [Understanding Docker Compose](#understanding-docker-compose)
     - [Writing Compose Files](#writing-compose-files)
@@ -15974,17 +16017,1695 @@ Understanding these technologies is essential for building secure containers, tr
 
 ---
 
+
 ## Resource Limits and Container Management
+
+Resource management is an essential part of running containers reliably and securely.
+
+Containers share the host operating system kernel and physical resources. Without proper resource management, a single container can consume excessive CPU time, memory, or other system resources and negatively affect other workloads.
+
+Linux provides resource-management mechanisms such as control groups (cgroups) and resource limits (`ulimits`) to control how processes consume system resources.
+
+Container engines such as Docker expose these mechanisms through configuration options and management commands.
+
+In this section, we will explore how to configure resource limits, manage CPU and memory consumption, apply process limits, and monitor container resource usage.
 
 ### Understanding Resource Limits
 
+#### Understanding Resource Limits
+
+Resource limits define the maximum amount of system resources that a process or group of processes can consume.
+
+In container environments, resource limits help prevent individual containers from exhausting shared host resources.
+
+Common resources that can be controlled include:
+
+- CPU time.
+- Memory usage.
+- Swap memory.
+- Number of processes and threads.
+- Open file descriptors.
+- Block device I/O.
+- CPU affinity.
+- Other process-level resources.
+
+For example, a container can be configured with a maximum memory allocation of 512 MB and access to approximately one CPU core.
+
+```bash
+docker run -d \
+    --name limited-app \
+    --memory=512m \
+    --cpus=1 \
+    alpine \
+    sleep infinity
+```
+
+This prevents the container from consuming unlimited memory or CPU time under the configured limits.
+
+#### Understanding Why Resource Limits Are Important
+
+Resource limits provide several benefits:
+
+**Preventing Resource Exhaustion**
+
+A container running an uncontrolled application may consume all available memory or CPU resources.
+
+Limits help prevent one workload from negatively affecting the entire system.
+
+**Improving Resource Isolation**
+
+Different containers can receive different resource allocations according to their requirements.
+
+For example, a database container may need more memory than a lightweight monitoring container.
+
+**Improving System Stability**
+
+Memory and process limits help protect the host from workloads that create excessive processes or consume too much memory.
+
+**Supporting Predictable Performance**
+
+CPU limits and CPU affinity can help administrators control how workloads use available processing capacity.
+
+**Supporting Multi-Tenant Environments**
+
+When multiple applications share a host, resource limits help prevent one workload from monopolizing shared resources.
+
+#### Understanding cgroups and Resource Limits
+
+Linux Control Groups (cgroups) provide the kernel-level mechanisms used to organize processes and manage their resource consumption.
+
+Container engines use cgroups to configure resource constraints for containers.
+
+The most common resource controllers include:
+
+| Controller | Purpose |
+|---|---|
+| CPU | Controls CPU time and scheduling allocation. |
+| Memory | Limits and accounts for memory consumption. |
+| PIDs | Limits the number of processes and tasks. |
+| I/O | Controls and accounts for block device I/O. |
+| CPUSet | Restricts workloads to selected CPU cores and memory nodes. |
+
+On modern Linux systems, cgroups v2 provides a unified hierarchy.
+
+Check the cgroup filesystem type:
+
+```bash
+stat -fc %T /sys/fs/cgroup
+```
+
+Typical cgroups v2 output:
+
+```text
+cgroup2fs
+```
+
+Inspect available controllers:
+
+```bash
+cat /sys/fs/cgroup/cgroup.controllers
+```
+
+Inspect the current process's cgroup membership:
+
+```bash
+cat /proc/self/cgroup
+```
+
+Resource limits configured by Docker are translated into cgroup settings by the container runtime.
+
+#### Understanding Resource Reservations and Limits
+
+A resource limit defines an upper boundary on resource consumption.
+
+A reservation represents a resource allocation or scheduling preference, depending on the resource and container platform.
+
+In Docker, memory reservations and memory limits have different meanings.
+
+For example:
+
+```bash
+docker run -d \
+    --name memory-app \
+    --memory=1g \
+    --memory-reservation=512m \
+    alpine \
+    sleep infinity
+```
+
+In this example:
+
+- `--memory=1g` sets the container's memory limit.
+- `--memory-reservation=512m` configures a softer memory reservation target.
+
+A reservation is not equivalent to a guaranteed physical memory allocation.
+
+The kernel may reclaim memory or apply pressure according to system conditions.
+
+CPU shares and weights are also relative scheduling preferences, not fixed CPU reservations.
+
+#### Understanding Hard and Soft Limits
+
+Resource limits can have different enforcement behaviors.
+
+**Hard Limits**
+
+A hard limit establishes a maximum that a workload cannot normally exceed.
+
+For example:
+
+```bash
+docker run -d \
+    --name hard-memory-limit \
+    --memory=512m \
+    alpine \
+    sleep infinity
+```
+
+The container is restricted by a 512 MB memory limit.
+
+**Soft Limits**
+
+Some resource controls influence reclaim behavior or scheduling without representing an absolute maximum.
+
+For example, Docker's `--memory-reservation` configures a soft memory limit.
+
+The exact behavior depends on the resource controller and kernel implementation.
+
+#### Understanding Docker Resource Options
+
+Docker provides several options for controlling container resources.
+
+| Option | Purpose |
+|---|---|
+| `--cpus` | Sets a CPU quota expressed as a number of CPUs. |
+| `--cpu-shares` | Sets relative CPU scheduling weight. |
+| `--cpu-quota` | Sets the CPU bandwidth quota. |
+| `--cpu-period` | Sets the CPU bandwidth period. |
+| `--cpuset-cpus` | Restricts CPU core placement. |
+| `--memory` | Sets the memory limit. |
+| `--memory-reservation` | Sets a soft memory reservation. |
+| `--memory-swap` | Configures the combined memory and swap allowance. |
+| `--memory-swappiness` | Controls the kernel's tendency to swap memory where supported. |
+| `--pids-limit` | Sets the maximum number of tasks in the container's cgroup. |
+| `--device-read-bps` | Limits block device read bandwidth. |
+| `--device-write-bps` | Limits block device write bandwidth. |
+| `--device-read-iops` | Limits block device read operations per second. |
+| `--device-write-iops` | Limits block device write operations per second. |
+
+Not every option is supported in every environment. Availability depends on the Linux kernel, cgroup version, storage configuration, and Docker runtime.
+
 ### Managing CPU Resources
+
+#### Understanding CPU Resource Management
+
+The CPU is responsible for executing application instructions and processing workloads.
+
+When multiple containers share a host, they compete for available CPU time.
+
+Without appropriate resource controls, a CPU-intensive container may consume a disproportionate amount of processing capacity.
+
+Linux cgroups provide CPU resource-management mechanisms that allow container engines to control CPU scheduling and bandwidth.
+
+Docker exposes these mechanisms through CPU-related options.
+
+#### Inspecting Available CPU Resources
+
+Before configuring CPU limits, inspect the host's available processors.
+
+Display CPU information:
+
+```bash
+lscpu
+```
+
+Display the number of available processing units:
+
+```bash
+nproc
+```
+
+Inspect CPU usage:
+
+```bash
+top
+```
+
+Alternatively:
+
+```bash
+htop
+```
+
+Display per-CPU statistics:
+
+```bash
+mpstat -P ALL 1
+```
+
+The `mpstat` command is provided by the `sysstat` package on many distributions.
+
+Inspect Docker's CPU configuration:
+
+```bash
+docker info
+```
+
+The host's total CPU count does not necessarily represent the CPU capacity available to every container. CPU affinity, parent cgroups, quotas, and other restrictions can reduce the effective capacity.
+
+#### Limiting CPU Usage with --cpus
+
+Docker provides the `--cpus` option to limit CPU bandwidth.
+
+For example:
+
+```bash
+docker run -d \
+    --name cpu-limited \
+    --cpus=1 \
+    alpine \
+    sleep infinity
+```
+
+This configures the container to use approximately one CPU's worth of processing time.
+
+Limit a container to half a CPU:
+
+```bash
+docker run -d \
+    --name half-cpu \
+    --cpus=0.5 \
+    alpine \
+    sleep infinity
+```
+
+Limit a container to two CPUs:
+
+```bash
+docker run -d \
+    --name two-cpus \
+    --cpus=2 \
+    alpine \
+    sleep infinity
+```
+
+CPU limits control CPU bandwidth. They do not necessarily pin the container to specific physical or logical cores.
+
+#### Understanding CPU Quota and Period
+
+Docker also supports explicit CPU quota and period configuration.
+
+The CPU period defines the scheduling interval.
+
+The CPU quota defines how much CPU time the container can consume during that interval.
+
+For example:
+
+```bash
+docker run -d \
+    --name cpu-quota \
+    --cpu-period=100000 \
+    --cpu-quota=50000 \
+    alpine \
+    sleep infinity
+```
+
+In this example:
+
+- CPU period: 100,000 microseconds.
+- CPU quota: 50,000 microseconds.
+- Allowed CPU time: 50 milliseconds per 100-millisecond period.
+
+This represents approximately half of one CPU.
+
+The relationship is:
+
+```text
+CPU Capacity = CPU Quota / CPU Period
+```
+
+For example:
+
+```text
+50000 / 100000 = 0.5 CPU
+```
+
+Inspect CPU configuration:
+
+```bash
+docker inspect \
+    --format '{{.HostConfig.CpuQuota}}' \
+    cpu-quota
+```
+
+```bash
+docker inspect \
+    --format '{{.HostConfig.CpuPeriod}}' \
+    cpu-quota
+```
+
+#### Managing CPU Shares
+
+CPU shares define the relative scheduling weight of a container when CPU resources are contested.
+
+Docker uses the `--cpu-shares` option.
+
+Example:
+
+```bash
+docker run -d \
+    --name high-priority \
+    --cpu-shares=1024 \
+    alpine \
+    sleep infinity
+```
+
+Create another container with a lower weight:
+
+```bash
+docker run -d \
+    --name low-priority \
+    --cpu-shares=512 \
+    alpine \
+    sleep infinity
+```
+
+When both containers compete for CPU resources, the first container has a higher relative scheduling weight.
+
+However, CPU shares do not guarantee a fixed percentage of CPU usage.
+
+If the host has sufficient available CPU capacity, both containers may use more CPU than their relative weights would suggest.
+
+#### Restricting Containers to Specific CPU Cores
+
+CPU affinity determines which CPU cores a process is allowed to execute on.
+
+Docker supports CPU affinity through `--cpuset-cpus`.
+
+Restrict a container to CPU core 0:
+
+```bash
+docker run -d \
+    --name cpu-core-0 \
+    --cpuset-cpus="0" \
+    alpine \
+    sleep infinity
+```
+
+Restrict a container to CPU cores 0 and 1:
+
+```bash
+docker run -d \
+    --name cpu-core-01 \
+    --cpuset-cpus="0,1" \
+    alpine \
+    sleep infinity
+```
+
+Specify a range:
+
+```bash
+docker run -d \
+    --name cpu-range \
+    --cpuset-cpus="0-3" \
+    alpine \
+    sleep infinity
+```
+
+Inspect the configured CPU set:
+
+```bash
+docker inspect \
+    --format '{{.HostConfig.CpusetCpus}}' \
+    cpu-core-01
+```
+
+CPU affinity is useful for:
+
+- CPU-intensive applications.
+- Performance-sensitive workloads.
+- Workloads requiring predictable processor placement.
+- Specialized application benchmarking.
+
+However, restricting CPU affinity too aggressively can reduce scheduling flexibility and cause performance problems.
+
+#### Monitoring CPU Usage
+
+Docker provides the `docker stats` command to monitor CPU usage.
+
+Display resource statistics:
+
+```bash
+docker stats
+```
+
+Monitor a specific container:
+
+```bash
+docker stats cpu-limited
+```
+
+Display a single snapshot:
+
+```bash
+docker stats --no-stream
+```
+
+Display CPU usage and memory usage:
+
+```bash
+docker stats --format \
+    "table {{.Name}}\t{{.CPUPerc}}\t{{.MemUsage}}"
+```
+
+Example output:
+
+```text
+NAME          CPU %     MEM USAGE / LIMIT
+cpu-limited   45.20%    20MiB / 512MiB
+half-cpu      25.10%    18MiB / 512MiB
+```
+
+The values are illustrative.
+
+Docker's CPU percentage is a measurement of usage relative to the host's available CPU capacity and is not necessarily a percentage of the container's configured quota.
+
+Inspect cgroup CPU statistics on a cgroups v2 system:
+
+```bash
+cat /sys/fs/cgroup/cpu.stat
+```
+
+Important fields may include:
+
+- `usage_usec`: Total CPU time consumed.
+- `user_usec`: CPU time spent in user mode.
+- `system_usec`: CPU time spent in kernel mode.
+- `nr_periods`: Number of elapsed CPU periods.
+- `nr_throttled`: Number of throttled periods.
+- `throttled_usec`: Total throttled time.
+
+These statistics help identify CPU throttling.
+
+#### Updating CPU Limits of Running Containers
+
+Docker supports updating certain resource constraints for running containers.
+
+For example:
+
+```bash
+docker update \
+    --cpus=2 \
+    cpu-limited
+```
+
+Change the CPU shares:
+
+```bash
+docker update \
+    --cpu-shares=1024 \
+    cpu-limited
+```
+
+Update CPU affinity:
+
+```bash
+docker update \
+    --cpuset-cpus="0,1" \
+    cpu-limited
+```
+
+Inspect the updated configuration:
+
+```bash
+docker inspect \
+    --format '{{.HostConfig.NanoCpus}}' \
+    cpu-limited
+```
+
+Not every resource setting can be changed dynamically on every Docker version or platform.
 
 ### Managing Memory Resources
 
+#### Understanding Memory Resource Management
+
+Memory is one of the most important resources to control in container environments.
+
+Applications use memory for:
+
+- Application data.
+- Runtime heaps.
+- Caches.
+- Buffers.
+- Shared libraries.
+- Process stacks.
+- Temporary allocations.
+
+Because containers share the host's physical memory, uncontrolled memory consumption can affect the entire system.
+
+Linux cgroups provide memory accounting and limits that allow container runtimes to control memory usage.
+
+#### Inspecting Host Memory
+
+Before configuring container memory limits, inspect the host's available memory.
+
+Display memory information:
+
+```bash
+free -h
+```
+
+Display detailed memory statistics:
+
+```bash
+cat /proc/meminfo
+```
+
+Monitor memory usage:
+
+```bash
+top
+```
+
+Alternatively:
+
+```bash
+htop
+```
+
+Display memory usage by Docker containers:
+
+```bash
+docker stats
+```
+
+These commands help determine the amount of memory available for container workloads.
+
+#### Setting Memory Limits
+
+Docker uses the `--memory` option to configure a container's memory limit.
+
+For example:
+
+```bash
+docker run -d \
+    --name memory-limited \
+    --memory=512m \
+    alpine \
+    sleep infinity
+```
+
+The container is restricted to a memory limit of 512 MB.
+
+You can also specify other sizes:
+
+```bash
+docker run -d \
+    --name memory-1gb \
+    --memory=1g \
+    alpine \
+    sleep infinity
+```
+
+Supported units include:
+
+- `b`: Bytes.
+- `k`: Kilobytes.
+- `m`: Megabytes.
+- `g`: Gigabytes.
+
+Docker interprets these values as binary-scaled units.
+
+Inspect the configured memory limit:
+
+```bash
+docker inspect \
+    --format '{{.HostConfig.Memory}}' \
+    memory-limited
+```
+
+The output is expressed in bytes.
+
+#### Understanding Memory Reservation
+
+Docker supports `--memory-reservation` to configure a soft memory reservation target.
+
+Example:
+
+```bash
+docker run -d \
+    --name reserved-memory \
+    --memory=1g \
+    --memory-reservation=512m \
+    alpine \
+    sleep infinity
+```
+
+This configuration establishes:
+
+- A maximum memory limit of 1 GB.
+- A soft reservation target of 512 MB.
+
+The soft reservation influences memory reclaim behavior under pressure.
+
+It does not reserve 512 MB of physical RAM exclusively for the container.
+
+The hard limit remains the upper memory boundary.
+
+#### Understanding Memory and Swap Limits
+
+Swap is disk-backed memory used when the kernel moves memory pages out of physical RAM.
+
+Docker provides the `--memory-swap` option to configure the combined memory and swap allowance.
+
+Example:
+
+```bash
+docker run -d \
+    --name memory-swap \
+    --memory=512m \
+    --memory-swap=1g \
+    alpine \
+    sleep infinity
+```
+
+In the common Docker configuration, this means:
+
+- Maximum memory: 512 MB.
+- Combined memory and swap allowance: 1 GB.
+- Potential additional swap allowance: approximately 512 MB.
+
+If `--memory-swap` is set to the same value as `--memory`, the container is configured with no additional swap allowance.
+
+For example:
+
+```bash
+docker run -d \
+    --name no-swap \
+    --memory=512m \
+    --memory-swap=512m \
+    alpine \
+    sleep infinity
+```
+
+The exact behavior depends on host swap availability and kernel support.
+
+#### Managing Memory Swappiness
+
+Swappiness influences how aggressively the Linux kernel uses swap.
+
+Docker provides the `--memory-swappiness` option on supported Linux environments.
+
+Example:
+
+```bash
+docker run -d \
+    --name swappiness-app \
+    --memory=512m \
+    --memory-swappiness=10 \
+    alpine \
+    sleep infinity
+```
+
+The value ranges from 0 to 100.
+
+A lower value generally makes the kernel less inclined to swap anonymous memory.
+
+A higher value makes it more inclined to use swap.
+
+This setting does not disable all swapping and should not be confused with a memory limit.
+
+#### Understanding the OOM Killer
+
+The Out-Of-Memory (OOM) killer is a Linux kernel mechanism that terminates processes when memory cannot be reclaimed sufficiently.
+
+In container environments, exceeding a memory cgroup limit can trigger an OOM event affecting processes in that cgroup.
+
+For example:
+
+```bash
+docker run -d \
+    --name oom-test \
+    --memory=64m \
+    alpine \
+    sleep infinity
+```
+
+If a container process exceeds its effective memory allowance, it may be terminated by the kernel.
+
+Inspect the container state:
+
+```bash
+docker inspect \
+    --format '{{.State.OOMKilled}}' \
+    oom-test
+```
+
+Inspect the exit code:
+
+```bash
+docker inspect \
+    --format '{{.State.ExitCode}}' \
+    oom-test
+```
+
+Check kernel logs:
+
+```bash
+sudo journalctl -k | grep -i oom
+```
+
+Or:
+
+```bash
+sudo dmesg | grep -i -E 'oom|killed process'
+```
+
+**Important:** An exit code of 137 indicates termination by SIGKILL in the usual shell/container interpretation, but it does not prove that an OOM event occurred. Inspect `.State.OOMKilled` and kernel logs to investigate the actual cause.
+
+#### Understanding OOM Score and OOM Protection
+
+Linux uses OOM scoring to help determine which processes should be terminated during memory exhaustion.
+
+The `/proc` filesystem exposes OOM-related information.
+
+Inspect the OOM score:
+
+```bash
+cat /proc/self/oom_score
+```
+
+Inspect the adjustment value:
+
+```bash
+cat /proc/self/oom_score_adj
+```
+
+The OOM adjustment value influences the likelihood that a process will be selected by the OOM killer.
+
+Docker also supports:
+
+```bash
+docker run -d \
+    --name oom-priority \
+    --oom-score-adj=500 \
+    alpine \
+    sleep infinity
+```
+
+A higher adjustment generally makes a process more likely to be selected by the global OOM killer.
+
+Docker provides an additional option:
+
+```bash
+--oom-kill-disable
+```
+
+This option disables the container's OOM killer behavior under supported configurations.
+
+It should be used with extreme caution because preventing the kernel from killing memory-consuming processes can increase the risk of host-wide memory exhaustion.
+
+Do not use it as a substitute for correct memory sizing.
+
+#### Monitoring Memory Usage
+
+Monitor all running containers:
+
+```bash
+docker stats
+```
+
+Monitor one container:
+
+```bash
+docker stats memory-limited
+```
+
+Display memory usage without continuous updates:
+
+```bash
+docker stats --no-stream
+```
+
+Inspect the container's memory configuration:
+
+```bash
+docker inspect \
+    --format '{{.HostConfig.Memory}}' \
+    memory-limited
+```
+
+On cgroups v2 systems, inspect memory accounting:
+
+```bash
+cat /sys/fs/cgroup/memory.current
+```
+
+Inspect the memory maximum:
+
+```bash
+cat /sys/fs/cgroup/memory.max
+```
+
+Inspect memory events:
+
+```bash
+cat /sys/fs/cgroup/memory.events
+```
+
+Inspect detailed memory statistics:
+
+```bash
+cat /sys/fs/cgroup/memory.stat
+```
+
+For a specific container, first identify its cgroup path:
+
+```bash
+PID=$(docker inspect \
+    --format '{{.State.Pid}}' memory-limited)
+
+cat "/proc/$PID/cgroup"
+```
+
+Use the reported unified cgroup path to locate the corresponding files under `/sys/fs/cgroup/`.
+
+#### Updating Memory Limits
+
+Docker allows certain memory settings to be updated for running containers.
+
+For example:
+
+```bash
+docker update \
+    --memory=1g \
+    memory-limited
+```
+
+Update the memory limit and swap allowance:
+
+```bash
+docker update \
+    --memory=1g \
+    --memory-swap=2g \
+    memory-limited
+```
+
+Inspect the updated configuration:
+
+```bash
+docker inspect \
+    --format '{{.HostConfig.Memory}}' \
+    memory-limited
+```
+
+Reducing a memory limit below a container's current memory usage may cause memory pressure or OOM termination.
+
+Always consider the workload's current state before changing memory constraints.
+
 ### Managing Process Limits with ulimits
 
+#### Understanding ulimits
+
+`ulimit` is a shell built-in command used to inspect and configure resource limits for the current shell and processes created from it.
+
+These limits are based on the Linux `getrlimit()` and `setrlimit()` interfaces.
+
+They control per-process resources rather than providing the same group-level resource management as cgroups.
+
+Common resource limits include:
+
+- Maximum number of open file descriptors.
+- Maximum number of processes or threads.
+- Maximum stack size.
+- Maximum file size.
+- Maximum core dump size.
+- Maximum virtual memory.
+- Maximum CPU time.
+- Maximum locked memory.
+
+The distinction is important:
+
+- cgroups manage resource consumption across a group of processes.
+- ulimits configure per-process resource ceilings that can be inherited by child processes.
+
+#### Understanding Soft and Hard Limits
+
+Linux resource limits commonly have two values:
+
+**Soft Limit**
+
+The soft limit is the current limit enforced for the process.
+
+An unprivileged process can usually raise its soft limit up to its hard limit.
+
+**Hard Limit**
+
+The hard limit is the maximum value to which the soft limit can be raised without additional privilege.
+
+An unprivileged process cannot normally increase its hard limit.
+
+For example:
+
+```bash
+ulimit -Sn
+```
+
+Displays the soft limit for open file descriptors.
+
+```bash
+ulimit -Hn
+```
+
+Displays the hard limit for open file descriptors.
+
+Display all limits:
+
+```bash
+ulimit -a
+```
+
+#### Inspecting Common ulimit Values
+
+The following commands inspect common resource limits.
+
+| Command | Description |
+|---|---|
+| `ulimit -n` | Maximum number of open file descriptors. |
+| `ulimit -u` | Maximum number of processes or tasks for the user. |
+| `ulimit -s` | Maximum stack size. |
+| `ulimit -c` | Maximum core file size. |
+| `ulimit -f` | Maximum file size. |
+| `ulimit -v` | Maximum virtual memory size. |
+| `ulimit -t` | Maximum CPU time. |
+| `ulimit -l` | Maximum locked memory. |
+| `ulimit -a` | Displays all supported limits. |
+
+The exact units and supported resources depend on the shell and operating system.
+
+#### Setting ulimit Values
+
+The general syntax is:
+
+```bash
+ulimit [options] [limit]
+```
+
+Set the maximum number of open file descriptors:
+
+```bash
+ulimit -n 4096
+```
+
+Set the maximum stack size:
+
+```bash
+ulimit -s 8192
+```
+
+Set the maximum core dump size:
+
+```bash
+ulimit -c 0
+```
+
+Set the maximum file size:
+
+```bash
+ulimit -f 102400
+```
+
+The `-f` value is generally expressed in blocks of 512 bytes on Linux shells.
+
+Display the updated values:
+
+```bash
+ulimit -a
+```
+
+These changes affect the current shell and its subsequently created child processes.
+
+They do not automatically modify unrelated running processes or the entire system.
+
+#### Understanding Open File Descriptors
+
+A file descriptor is a small integer used by a process to refer to an open resource.
+
+File descriptors can represent:
+
+- Regular files.
+- Directories.
+- Network sockets.
+- Pipes.
+- Devices.
+- Other supported kernel objects.
+
+Every process normally starts with three standard file descriptors:
+
+| Descriptor | Name | Purpose |
+|---|---|---|
+| 0 | stdin | Standard input. |
+| 1 | stdout | Standard output. |
+| 2 | stderr | Standard error. |
+
+Applications that handle many network connections or open files may require higher file descriptor limits.
+
+Inspect the current shell's limit:
+
+```bash
+ulimit -n
+```
+
+Inspect the limits of a running process:
+
+```bash
+cat /proc/PID/limits
+```
+
+Replace `PID` with the process ID.
+
+Inspect open file descriptors:
+
+```bash
+ls -l /proc/PID/fd/
+```
+
+Count them:
+
+```bash
+ls /proc/PID/fd/ | wc -l
+```
+
+You can also use:
+
+```bash
+lsof -p PID
+```
+
+The `lsof` command displays files and other resources opened by a process.
+
+#### Understanding the nproc Limit
+
+The `nproc` resource limit controls the maximum number of processes or tasks available to a user or process context, depending on the underlying resource-limit implementation.
+
+Inspect the current limit:
+
+```bash
+ulimit -u
+```
+
+Set a new limit:
+
+```bash
+ulimit -u 1024
+```
+
+This can help prevent users or workloads from creating an excessive number of processes and threads.
+
+However, cgroups' PIDs controller provides a more direct way to constrain the total number of tasks in a container.
+
+For example:
+
+```bash
+docker run -d \
+    --name process-limit \
+    --pids-limit=100 \
+    alpine \
+    sleep infinity
+```
+
+The cgroup PIDs controller applies a limit to the container's task group.
+
+#### Understanding ulimits Inside Docker Containers
+
+Docker supports configuring process resource limits through the `--ulimit` option.
+
+The general syntax is:
+
+```bash
+--ulimit RESOURCE=SOFT:HARD
+```
+
+For example, set the open file descriptor limit:
+
+```bash
+docker run -d \
+    --name file-limit \
+    --ulimit nofile=1024:2048 \
+    alpine \
+    sleep infinity
+```
+
+In this example:
+
+- Soft limit: 1024.
+- Hard limit: 2048.
+
+Inspect the container's process limits:
+
+```bash
+docker exec file-limit sh -c \
+    'cat /proc/1/limits'
+```
+
+Inspect the open file descriptor limit:
+
+```bash
+docker exec file-limit sh -c \
+    'ulimit -n'
+```
+
+Set the process limit:
+
+```bash
+docker run -d \
+    --name process-ulimit \
+    --ulimit nproc=512:1024 \
+    alpine \
+    sleep infinity
+```
+
+Set the stack size:
+
+```bash
+docker run -d \
+    --name stack-limit \
+    --ulimit stack=8388608:8388608 \
+    alpine \
+    sleep infinity
+```
+
+The exact limits available depend on the kernel, runtime, security configuration, and host-level restrictions.
+
+#### Understanding Docker's Default ulimits
+
+Docker can apply default ulimits to containers through daemon configuration.
+
+The Docker daemon configuration file is commonly located at:
+
+```text
+/etc/docker/daemon.json
+```
+
+Example configuration:
+
+```json
+{
+  "default-ulimits": {
+    "nofile": {
+      "Name": "nofile",
+      "Hard": 65536,
+      "Soft": 65536
+    }
+  }
+}
+```
+
+This configures a default open file descriptor limit for containers unless overridden.
+
+After changing daemon configuration, validate the JSON and restart the Docker daemon during an appropriate maintenance window:
+
+```bash
+sudo dockerd --validate --config-file=/etc/docker/daemon.json
+```
+
+```bash
+sudo systemctl restart docker
+```
+
+**Important:** Restarting Docker can affect running workloads depending on daemon configuration and live-restore behavior. Plan configuration changes carefully.
+
+#### Configuring Persistent ulimits with PAM
+
+Linux distributions commonly use PAM limits configuration to apply resource limits to user sessions.
+
+The main configuration file is:
+
+```text
+/etc/security/limits.conf
+```
+
+Additional configuration files may be located under:
+
+```text
+/etc/security/limits.d/
+```
+
+Example:
+
+```text
+* soft nofile 4096
+* hard nofile 8192
+```
+
+This configures open file descriptor limits for matching users.
+
+Another example:
+
+```text
+appuser soft nproc 1024
+appuser hard nproc 2048
+```
+
+This configures process limits for a specific user.
+
+The general format is:
+
+```text
+<domain> <type> <item> <value>
+```
+
+Where:
+
+- `domain`: User, group, or wildcard.
+- `type`: `soft`, `hard`, or `-`.
+- `item`: Resource being configured.
+- `value`: Configured limit.
+
+**Important:** PAM limits apply to sessions using the relevant PAM configuration. They do not automatically configure every system service.
+
+Systemd-managed services can use their own resource-limit directives.
+
+#### Managing Limits with systemd
+
+Systemd supports resource-limit configuration for services.
+
+For example, a service can have an open file descriptor limit configured using:
+
+```ini
+[Service]
+LimitNOFILE=65536
+```
+
+Other supported directives include:
+
+```ini
+[Service]
+LimitNPROC=2048
+LimitCORE=0
+LimitSTACK=8M
+LimitFSIZE=1G
+```
+
+These directives configure resource limits for processes launched by the service.
+
+Inspect a service's current configuration:
+
+```bash
+systemctl show nginx \
+    --property=LimitNOFILE
+```
+
+Create a service override:
+
+```bash
+sudo systemctl edit nginx
+```
+
+Add:
+
+```ini
+[Service]
+LimitNOFILE=65536
+```
+
+Reload systemd configuration:
+
+```bash
+sudo systemctl daemon-reload
+```
+
+Restart the service when appropriate:
+
+```bash
+sudo systemctl restart nginx
+```
+
+**Important:** `LimitNPROC` and cgroup PIDs limits are not interchangeable. They use different mechanisms and can have different scopes and behaviors.
+
 ### Inspecting Container Resource Usage
+
+#### Understanding Container Resource Monitoring
+
+Resource monitoring helps administrators understand how containers consume host resources.
+
+It is useful for:
+
+- Identifying CPU-intensive workloads.
+- Detecting memory leaks.
+- Investigating OOM events.
+- Finding excessive process creation.
+- Identifying I/O bottlenecks.
+- Evaluating resource allocation.
+- Troubleshooting performance problems.
+
+Docker provides several commands for inspecting container configuration and monitoring resource usage.
+
+#### Monitoring Resources with docker stats
+
+The `docker stats` command provides real-time resource statistics for running containers.
+
+Display all running containers:
+
+```bash
+docker stats
+```
+
+Example output:
+
+```text
+CONTAINER ID   NAME          CPU %   MEM USAGE / LIMIT   MEM %
+a1b2c3d4e5f6   web-app       12.5%   120MiB / 512MiB    23.4%
+b2c3d4e5f6a1   database      35.2%   650MiB / 1GiB      63.5%
+```
+
+The output contains several important fields:
+
+| Field | Description |
+|---|---|
+| CONTAINER ID | Container identifier. |
+| NAME | Container name. |
+| CPU % | CPU utilization. |
+| MEM USAGE / LIMIT | Current memory usage and memory limit. |
+| MEM % | Memory usage relative to the displayed limit. |
+| NET I/O | Network data received and transmitted. |
+| BLOCK I/O | Block device data read and written. |
+| PIDS | Number of processes and tasks reported for the container. |
+
+Display statistics for one container:
+
+```bash
+docker stats web-app
+```
+
+Display a single snapshot:
+
+```bash
+docker stats --no-stream
+```
+
+Display selected fields:
+
+```bash
+docker stats --format \
+    "table {{.Name}}\t{{.CPUPerc}}\t{{.MemUsage}}\t{{.PIDs}}"
+```
+
+The displayed statistics are measurements, not guaranteed performance indicators. Interpret them together with host-level monitoring and application metrics.
+
+#### Inspecting Container Configuration
+
+The `docker inspect` command displays detailed information about a container.
+
+Example:
+
+```bash
+docker inspect web-app
+```
+
+Inspect memory configuration:
+
+```bash
+docker inspect \
+    --format '{{.HostConfig.Memory}}' \
+    web-app
+```
+
+Inspect CPU quota:
+
+```bash
+docker inspect \
+    --format '{{.HostConfig.CpuQuota}}' \
+    web-app
+```
+
+Inspect CPU shares:
+
+```bash
+docker inspect \
+    --format '{{.HostConfig.CpuShares}}' \
+    web-app
+```
+
+Inspect the PIDs limit:
+
+```bash
+docker inspect \
+    --format '{{.HostConfig.PidsLimit}}' \
+    web-app
+```
+
+Inspect configured ulimits:
+
+```bash
+docker inspect \
+    --format '{{json .HostConfig.Ulimits}}' \
+    web-app
+```
+
+Inspect the container's host PID:
+
+```bash
+docker inspect \
+    --format '{{.State.Pid}}' \
+    web-app
+```
+
+These commands help verify whether the expected resource configuration was applied.
+
+#### Monitoring Processes Inside Containers
+
+The `docker top` command displays processes running inside a container.
+
+Example:
+
+```bash
+docker top web-app
+```
+
+Display processes with additional columns:
+
+```bash
+docker top web-app -eo pid,ppid,user,%cpu,%mem,command
+```
+
+The displayed PIDs are generally host process IDs.
+
+To inspect a process from inside the container:
+
+```bash
+docker exec web-app ps aux
+```
+
+The availability of `ps` depends on the container image.
+
+Minimal images such as Alpine may require installing additional diagnostic tools.
+
+#### Monitoring Resource Usage with cgroups
+
+Cgroups expose detailed resource accounting through the `/sys/fs/cgroup` hierarchy.
+
+On cgroups v2 systems, useful files include:
+
+| File | Information |
+|---|---|
+| `cpu.stat` | CPU usage and throttling statistics. |
+| `cpu.max` | CPU quota and period. |
+| `memory.current` | Current memory usage. |
+| `memory.max` | Maximum memory allowance. |
+| `memory.events` | Memory pressure and limit events. |
+| `memory.stat` | Detailed memory accounting. |
+| `pids.current` | Current task count. |
+| `pids.max` | Maximum task count. |
+| `io.stat` | Block I/O statistics. |
+
+Inspect the cgroup membership of a container's main process:
+
+```bash
+PID=$(docker inspect \
+    --format '{{.State.Pid}}' web-app)
+
+cat "/proc/$PID/cgroup"
+```
+
+For cgroups v2, the output typically contains a unified hierarchy entry:
+
+```text
+0::/system.slice/docker-<container-id>.scope
+```
+
+The exact path depends on the Docker configuration and cgroup driver.
+
+Use the reported path to locate the corresponding directory under:
+
+```text
+/sys/fs/cgroup/
+```
+
+For example, inspect memory usage:
+
+```bash
+cat /sys/fs/cgroup/system.slice/docker-<container-id>.scope/memory.current
+```
+
+Inspect CPU statistics:
+
+```bash
+cat /sys/fs/cgroup/system.slice/docker-<container-id>.scope/cpu.stat
+```
+
+Inspect process count:
+
+```bash
+cat /sys/fs/cgroup/system.slice/docker-<container-id>.scope/pids.current
+```
+
+Replace the example path with the actual cgroup path discovered on your system.
+
+**Important:** Cgroup paths differ between systemd and cgroupfs drivers. Do not assume that every Docker host uses the same directory structure.
+
+#### Understanding Docker Resource Usage and Host Resource Usage
+
+Container resource usage should be evaluated alongside host resource usage.
+
+For example, inspect host CPU usage:
+
+```bash
+top
+```
+
+Inspect host memory:
+
+```bash
+free -h
+```
+
+Inspect disk usage:
+
+```bash
+df -h
+```
+
+Inspect disk I/O:
+
+```bash
+iostat -xz 1
+```
+
+Inspect network interfaces:
+
+```bash
+ip -s link
+```
+
+A container may show low CPU usage while the host is experiencing high CPU consumption from other processes.
+
+Similarly, a container's memory usage does not represent all memory consumed by the host's kernel, filesystem cache, or unrelated workloads.
+
+#### Creating a Resource Monitoring Script
+
+A simple Bash script can display the resource usage of running Docker containers.
+
+Create a file:
+
+```bash
+nano container-monitor.sh
+```
+
+Add the following content:
+
+```bash
+#!/bin/bash
+
+set -euo pipefail
+
+echo "======================================"
+echo "       Docker Resource Monitor"
+echo "======================================"
+
+echo
+echo "Host Memory:"
+free -h
+
+echo
+echo "Host CPU Information:"
+nproc
+
+echo
+echo "Running Containers:"
+docker ps --format "table {{.Names}}\t{{.Status}}"
+
+echo
+echo "Container Resource Usage:"
+docker stats --no-stream \
+    --format "table {{.Name}}\t{{.CPUPerc}}\t{{.MemUsage}}\t{{.PIDs}}"
+
+echo
+echo "======================================"
+echo "       Monitoring Completed"
+echo "======================================"
+```
+
+Make it executable:
+
+```bash
+chmod +x container-monitor.sh
+```
+
+Run it:
+
+```bash
+./container-monitor.sh
+```
+
+The script displays:
+
+- Host memory information.
+- Available processing units.
+- Running containers.
+- CPU usage.
+- Memory usage.
+- Container process counts.
+
+It provides a basic overview and can be extended with logging, alerts, or periodic execution.
+
+#### Understanding Resource Monitoring Best Practices
+
+1. Monitor CPU and memory usage regularly.
+2. Set resource limits according to application requirements.
+3. Avoid allocating more resources than the host can reasonably support.
+4. Monitor memory pressure and OOM events.
+5. Use PIDs limits to reduce uncontrolled process creation.
+6. Monitor CPU throttling when investigating performance issues.
+7. Compare container statistics with host-level metrics.
+8. Review I/O statistics for storage-intensive applications.
+9. Use application-level monitoring alongside Docker statistics.
+10. Reevaluate resource limits as workloads change.
+
+#### Summary
+
+Resource management is essential for maintaining reliable container environments.
+
+Cgroups provide kernel-level resource control for CPU, memory, process counts, and I/O.
+
+Docker exposes these controls through options such as `--cpus`, `--memory`, `--cpuset-cpus`, and `--pids-limit`.
+
+The `ulimit` mechanism configures per-process resource limits, including open file descriptors, process limits, and stack size.
+
+Docker supports configuring these limits through `--ulimit`, while PAM and systemd provide additional mechanisms for managing limits outside container workloads.
+
+Finally, tools such as `docker stats`, `docker inspect`, `docker top`, and cgroup statistics help administrators monitor resource consumption and investigate performance problems.
+
+**Additional Resources:**
+
+- Docker Resource Constraints: https://docs.docker.com/engine/containers/resource_constraints/
+- Docker CLI Reference: https://docs.docker.com/reference/cli/docker/container/run/
+- Docker Stats: https://docs.docker.com/reference/cli/docker/container/stats/
+- Linux cgroups v2: https://docs.kernel.org/admin-guide/cgroup-v2.html
+- Linux Resource Limits: https://man7.org/linux/man-pages/man2/getrlimit.2.html
+- Bash ulimit: https://www.gnu.org/software/bash/manual/bash.html
+- systemd Resource Control: https://www.freedesktop.org/software/systemd/man/latest/systemd.resource-control.html
+- Linux proc Limits: https://man7.org/linux/man-pages/man5/proc_pid_limits.5.html
 
 ---
 
