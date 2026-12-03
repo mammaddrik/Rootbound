@@ -971,6 +971,10 @@ Output:
 Welcome to Rootbound
 ```
 
+<p align="center">
+  <img src="../../media/images/Linux/Day-03/image_14.png" alt="image_14">
+</p>
+
 **2. Single Quotes**
 
 Single quotes preserve the literal contents of the text.
@@ -987,6 +991,10 @@ Welcome to $name
 ```
 
 This distinction is important when working with variables and writing shell scripts.
+
+<p align="center">
+  <img src="../../media/images/Linux/Day-03/image_15.png" alt="image_15">
+</p>
 
 #### Special Parameter: $?
 
@@ -1007,6 +1015,10 @@ If the command succeeds, the output will normally be:
 0
 ```
 
+<p align="center">
+  <img src="../../media/images/Linux/Day-03/image_15.png" alt="image_15">
+</p>
+
 Another example:
 
 ```bash
@@ -1015,6 +1027,10 @@ echo $?
 ```
 
 The exit status will be non-zero.
+
+<p align="center">
+  <img src="../../media/images/Linux/Day-03/image_16.png" alt="image_16">
+</p>
 
 You can also use `$?` in conditional statements and shell scripts to check whether a command succeeded.
 
