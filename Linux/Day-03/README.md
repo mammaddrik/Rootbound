@@ -1248,6 +1248,10 @@ Example:
 info coreutils
 ```
 
+<p align="center">
+  <img src="../../media/images/Linux/Day-03/image_24.png" alt="image_24">
+</p>
+
 You can also open documentation for specific programs:
 
 ```bash
@@ -1300,6 +1304,10 @@ whatis cp mv mkdir
 
 This command is useful when you only need a brief explanation rather than the complete documentation.
 
+<p align="center">
+  <img src="../../media/images/Linux/Day-03/image_25.png" alt="image_25">
+</p>
+
 #### Apropos Command
 
 The `apropos` command searches manual page descriptions for a specific keyword.
@@ -1317,6 +1325,10 @@ Example:
 ```bash
 apropos directory
 ```
+
+<p align="center">
+  <img src="../../media/images/Linux/Day-03/image_26.png" alt="image_26">
+</p>
 
 This displays manual page entries related to directories.
 
@@ -1374,6 +1386,10 @@ whereis -m ls
 ```
 
 Unlike `which`, which focuses on executable lookup through `PATH`, `whereis` searches standard locations for related files.
+
+<p align="center">
+  <img src="../../media/images/Linux/Day-03/image_27.png" alt="image_27">
+</p>
 
 #### Searching Documentation Efficiently
 
