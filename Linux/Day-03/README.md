@@ -1016,7 +1016,7 @@ If the command succeeds, the output will normally be:
 ```
 
 <p align="center">
-  <img src="../../media/images/Linux/Day-03/image_15.png" alt="image_15">
+  <img src="../../media/images/Linux/Day-03/image_16.png" alt="image_16">
 </p>
 
 Another example:
@@ -1029,7 +1029,7 @@ echo $?
 The exit status will be non-zero.
 
 <p align="center">
-  <img src="../../media/images/Linux/Day-03/image_16.png" alt="image_16">
+  <img src="../../media/images/Linux/Day-03/image_17.png" alt="image_17">
 </p>
 
 You can also use `$?` in conditional statements and shell scripts to check whether a command succeeded.
@@ -1046,6 +1046,7 @@ You can also use `$?` in conditional statements and shell scripts to check wheth
 - Use shell configuration files to configure variables across future sessions.
 - Avoid storing passwords, API keys, or other sensitive information in ordinary shell configuration files without appropriate security precautions.
 
+---
 
 ### Command Help
 
@@ -1121,17 +1122,33 @@ man 5 passwd
 
 The first command displays the manual for the `passwd` user command, while the second displays documentation for the `/etc/passwd` file format.
 
+<p align="center">
+  <img src="../../media/images/Linux/Day-03/image_18.png" alt="image_18">
+</p>
+
+<p align="center">
+  <img src="../../media/images/Linux/Day-03/image_19.png" alt="image_19">
+</p>
+
 To display the available manual page sections for a topic:
 
 ```bash
 man -f passwd
 ```
 
+<p align="center">
+  <img src="../../media/images/Linux/Day-03/image_20.png" alt="image_20">
+</p>
+
 To search for manual pages related to a specific topic:
 
 ```bash
 man -k password
 ```
+
+<p align="center">
+  <img src="../../media/images/Linux/Day-03/image_21.png" alt="image_21">
+</p>
 
 #### Navigating Manual Pages
 
@@ -1147,8 +1164,8 @@ The following keyboard shortcuts help you navigate documentation:
 | `k` | Move up one line |
 | `g` | Go to the beginning |
 | `G` | Go to the end |
-| `/pattern` | Search forward |
-| `?pattern` | Search backward |
+| `/<pattern>` | Search forward |
+| `?<pattern>` | Search backward |
 | `n` | Find the next match |
 | `N` | Find the previous match |
 | `q` | Quit the manual page |
@@ -1166,6 +1183,10 @@ Example:
 ```bash
 ls --help
 ```
+
+<p align="center">
+  <img src="../../media/images/Linux/Day-03/image_22.png" alt="image_22">
+</p>
 
 Other examples:
 
@@ -1200,6 +1221,10 @@ To display a list of available Bash builtins:
 ```bash
 help
 ```
+
+<p align="center">
+  <img src="../../media/images/Linux/Day-03/image_23.png" alt="image_23">
+</p>
 
 You can also display help for shell-specific features and keywords:
 
