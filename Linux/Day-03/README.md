@@ -2055,19 +2055,11 @@ To display the current user's UID and group information:
 id
 ```
 
-Example output for a regular user:
-
-```text
-uid=1000(user) gid=1000(user) groups=1000(user),27(sudo)
-```
-
-Example output for the root user:
-
-```text
-uid=0(root) gid=0(root) groups=0(root)
-```
-
 The exact group information depends on the system configuration.
+
+<p align="center">
+  <img src="../../media/images/Linux/Day-03/image_42.png" alt="image_42">
+</p>
 
 #### Understanding the Difference Between Root and Regular Users
 
@@ -2105,14 +2097,6 @@ sudo apt update
 ```
 
 This runs the package update command with administrative privileges on Debian-based distributions.
-
-Another example:
-
-```bash
-sudo systemctl restart ssh
-```
-
-This restarts the SSH service, assuming the service exists and the user has sufficient privileges.
 
 When using `sudo`, the system may ask for the current user's password.
 
@@ -2164,17 +2148,19 @@ The hyphen starts a login shell and loads the target user's login environment.
 
 On systems where the root account has an enabled password, `su -` normally asks for the root password.
 
+**Note:** On Ubuntu, the root account is locked by default.
+Therefore, `su -` may fail unless a root password has been configured.
+Use `sudo -i` to open a root login shell when your user has sudo privileges.
+
 To verify the current user:
 
 ```bash
 whoami
 ```
 
-Example output:
-
-```text
-root
-```
+<p align="center">
+  <img src="../../media/images/Linux/Day-03/image_43.png" alt="image_43">
+</p>
 
 To leave the root shell and return to the previous user:
 
@@ -2203,17 +2189,6 @@ Both commands allow users to work with another user's privileges, but they opera
 | Default target | root | root when no username is specified |
 | Authorization | Controlled by sudo policy | Controlled by account authentication and system policy |
 
-Example using `sudo`:
-
-```bash
-sudo apt update
-```
-
-Example using `su`:
-
-```bash
-su -
-```
 
 For everyday administrative tasks, using `sudo` for individual commands is generally preferable because it limits the time spent with elevated privileges.
 
@@ -2644,6 +2619,7 @@ Answer the following questions without referring to the previous sections:
 
 **Goal:** Develop practical skills in managing command paths, configuring environment variables, accessing command documentation, controlling input and output streams, and performing administrative operations safely.
 
+---
 
 <p align="right">
   <a href="../Day-02/README.md">← Day 02</a>
