@@ -2624,7 +2624,7 @@ Answer the following questions without referring to the previous sections:
 <p align="right">
   <a href="../Day-02/README.md">← Day 02</a>
   &nbsp; | &nbsp;
-  <a href="../Day-04/">Day 04 →</a>
+  <a href="../Day-04/README.md">Day 04 →</a>
   &nbsp; | &nbsp;
   <a href="#day-03--shell-and-other-basics">Back to top ↑</a>
 </p>

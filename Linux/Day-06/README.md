@@ -2135,7 +2135,7 @@ Answer the following questions to evaluate your understanding of Linux system mo
 <p align="right">
   <a href="../Day-05/README.md">← Day 05</a>
   &nbsp; | &nbsp;
-  <a href="../Day-07/">Day 07 →</a>
+  <a href="../Day-07/README.md">Day 07 →</a>
   &nbsp; | &nbsp;
   <a href="#day-06--system-monitoring">Back to top ↑</a>
 </p>

@@ -3122,7 +3122,7 @@ Complete the following tasks:
 <p align="right">
   <a href="../Day-03/README.md">← Day 03</a>
   &nbsp; | &nbsp;
-  <a href="../Day-05/">Day 05 →</a>
+  <a href="../Day-05/README.md">Day 05 →</a>
   &nbsp; | &nbsp;
   <a href="#day-04--working-with-files">Back to top ↑</a>
 </p>

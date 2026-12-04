@@ -2043,7 +2043,7 @@ Answer the following questions to evaluate your understanding of Linux process m
 <p align="right">
   <a href="../Day-06/README.md">← Day 06</a>
   &nbsp; | &nbsp;
-  <a href="../Day-08/">Day 08 →</a>
+  <a href="../Day-08/README.md">Day 08 →</a>
   &nbsp; | &nbsp;
   <a href="#day-07--process-management">Back to top ↑</a>
 </p>

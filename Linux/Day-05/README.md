@@ -6237,7 +6237,7 @@ Your solution should combine `grep`, `awk`, `sort`, `uniq`, `wc`, pipes, redirec
 <p align="right">
   <a href="../Day-04/README.md">← Day 04</a>
   &nbsp; | &nbsp;
-  <a href="../Day-06/">Day 06 →</a>
+  <a href="../Day-06/README.md">Day 06 →</a>
   &nbsp; | &nbsp;
   <a href="#day-05--text-processing">Back to top ↑</a>
 </p>

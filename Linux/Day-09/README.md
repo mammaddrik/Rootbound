@@ -1996,7 +1996,7 @@ Answer the following questions to test your understanding of Linux service manag
 <p align="right">
   <a href="../Day-08/README.md">← Day 08</a>
   &nbsp; | &nbsp;
-  <a href="../Day-10/">Day 10 →</a>
+  <a href="../Day-10/README.md">Day 10 →</a>
   &nbsp; | &nbsp;
   <a href="#day-09--service-management-systemd">Back to top ↑</a>
 </p>

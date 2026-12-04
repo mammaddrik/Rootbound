@@ -1162,7 +1162,7 @@ Complete the following tasks without referring to the previous examples:
 <p align="right">
   <a href="../Day-01/README.md">← Day 01</a>
   &nbsp; | &nbsp;
-  <a href="../Day-03/">Day 03 →</a>
+  <a href="../Day-03/README.md">Day 03 →</a>
   &nbsp; | &nbsp;
   <a href="#day-02--text-editors">Back to top ↑</a>
 </p>

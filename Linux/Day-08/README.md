@@ -1647,7 +1647,7 @@ Answer the following questions to test your understanding of Linux user manageme
 <p align="right">
   <a href="../Day-07/README.md">← Day 07</a>
   &nbsp; | &nbsp;
-  <a href="../Day-09/">Day 09 →</a>
+  <a href="../Day-09/README.md">Day 09 →</a>
   &nbsp; | &nbsp;
   <a href="#day-08--user-management">Back to top ↑</a>
 </p>
