@@ -1885,6 +1885,10 @@ However, when using `grep` to search a file, it is usually simpler to write:
 grep "Linux" notes.txt
 ```
 
+<p align="center">
+  <img src="../../media/images/Linux/Day-03/image_39.png" alt="image_39">
+</p>
+
 **Combining Multiple Commands with Pipes**
 
 You can connect several commands together:
@@ -1898,6 +1902,10 @@ This pipeline:
 1. Reads the contents of `access.log`.
 2. Filters lines containing `ERROR`.
 3. Sorts the matching lines.
+
+<p align="center">
+  <img src="../../media/images/Linux/Day-03/image_40.png" alt="image_40">
+</p>
 
 A pipeline can also be written without unnecessary `cat` commands:
 
@@ -1926,6 +1934,10 @@ ls | tee files.txt
 The directory contents are displayed in the terminal and saved to `files.txt`.
 
 By default, `tee` overwrites the destination file.
+
+<p align="center">
+  <img src="../../media/images/Linux/Day-03/image_41.png" alt="image_41">
+</p>
 
 To append instead:
 
@@ -2000,6 +2012,7 @@ This displays disk usage and saves the same output to a file.
 - Be careful with `>` because it can permanently overwrite existing file contents.
 - Remember that pipes normally pass standard output, not standard error.
 
+---
 
 ### Superuser
 
