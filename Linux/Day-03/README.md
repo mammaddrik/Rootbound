@@ -1437,7 +1437,7 @@ apropos directory
 - Read the `DESCRIPTION`, `OPTIONS`, and `EXAMPLES` sections of manual pages carefully.
 - Do not assume that every command supports the same help options.
 
-
+---
 
 ### Redirection
 
@@ -1538,6 +1538,10 @@ You can display the saved output using:
 cat files.txt
 ```
 
+<p align="center">
+  <img src="../../media/images/Linux/Day-03/image_28.png" alt="image_28">
+</p>
+
 **Important:** The `>` operator only redirects standard output. Error messages are still displayed in the terminal unless they are redirected separately.
 
 #### Appending Output (>>)
@@ -1564,13 +1568,9 @@ Display the file:
 cat notes.txt
 ```
 
-Output:
-
-```text
-First line
-Second line
-Third line
-```
+<p align="center">
+  <img src="../../media/images/Linux/Day-03/image_29.png" alt="image_29">
+</p>
 
 The difference between `>` and `>>` is important:
 
@@ -1597,6 +1597,10 @@ sort < names.txt
 
 The `sort` command reads the contents of `names.txt` as input and sorts the lines.
 
+<p align="center">
+  <img src="../../media/images/Linux/Day-03/image_30.png" alt="image_30">
+</p>
+
 Another example:
 
 ```bash
@@ -1604,6 +1608,10 @@ wc -l < notes.txt
 ```
 
 This counts the number of lines in `notes.txt`.
+
+<p align="center">
+  <img src="../../media/images/Linux/Day-03/image_31.png" alt="image_31">
+</p>
 
 Input redirection is useful when a command expects data from standard input.
 
