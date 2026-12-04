@@ -1639,6 +1639,10 @@ To inspect the saved error:
 cat error.log
 ```
 
+<p align="center">
+  <img src="../../media/images/Linux/Day-03/image_32.png" alt="image_32">
+</p>
+
 If the destination file already exists, its previous contents are overwritten.
 
 To append error messages instead of overwriting the file, use:
@@ -1773,13 +1777,9 @@ Today we are studying redirection.
 EOF
 ```
 
-Output:
-
-```text
-Welcome to Rootbound.
-Learning Linux step by step.
-Today we are studying redirection.
-```
+<p align="center">
+  <img src="../../media/images/Linux/Day-03/image_33.png" alt="image_33">
+</p>
 
 The delimiter marks the beginning and end of the input block.
 
@@ -1799,11 +1799,9 @@ Welcome to $name.
 EOF
 ```
 
-Output:
-
-```text
-Welcome to Linux.
-```
+<p align="center">
+  <img src="../../media/images/Linux/Day-03/image_34.png" alt="image_34">
+</p>
 
 When the delimiter is quoted, the input is treated literally:
 
@@ -1813,11 +1811,9 @@ Welcome to $name.
 EOF
 ```
 
-Output:
-
-```text
-Welcome to $name.
-```
+<p align="center">
+  <img src="../../media/images/Linux/Day-03/image_35.png" alt="image_35">
+</p>
 
 #### Here Strings (<<<)
 
@@ -1835,11 +1831,9 @@ Example:
 wc -w <<< "Linux is a powerful operating system"
 ```
 
-Output:
-
-```text
-7
-```
+<p align="center">
+  <img src="../../media/images/Linux/Day-03/image_36.png" alt="image_36">
+</p>
 
 Another example:
 
@@ -1847,11 +1841,9 @@ Another example:
 grep "Linux" <<< "Learning Linux with Rootbound"
 ```
 
-Output:
-
-```text
-Learning Linux with Rootbound
-```
+<p align="center">
+  <img src="../../media/images/Linux/Day-03/image_37.png" alt="image_37">
+</p>
 
 Here strings are supported by Bash and several other shells, but they are not part of basic POSIX shell syntax.
 
@@ -1874,6 +1866,10 @@ ls | sort
 ```
 
 The output of `ls` becomes the input of `sort`, which sorts the resulting lines.
+
+<p align="center">
+  <img src="../../media/images/Linux/Day-03/image_38.png" alt="image_38">
+</p>
 
 Another example:
 
