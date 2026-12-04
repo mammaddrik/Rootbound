@@ -14,6 +14,8 @@
   <a href="https://hits.sh/github.com/mammaddrik/Rootbound/">
     <img src="https://hits.sh/github.com/mammaddrik/Rootbound.svg?style=for-the-badge&label=Views&color=181818&labelColor=000000&logo=github&logoColor=white" alt="Repository Views">
   </a>
+</p>
+<p align="center">
   <a href="https://github.com/mammaddrik/Rootbound/graphs/contributors">
     <img src="https://img.shields.io/github/contributors/mammaddrik/Rootbound?style=for-the-badge&color=181818&labelColor=000000&logo=github&logoColor=white" alt="Contributors">
   </a>
@@ -47,7 +49,7 @@ Each entry reflects a particular stage of learning, preserving both the details 
 ## Learning Progress
 
 | Topic | Description | Status |
-|:------|:------------|:-------|
+|:-----:|:------------|:------:|
 | [Linux](./Linux/README.md) | A dedicated space for documenting learning experiences, tracking progress, and building practical knowledge through continuous self-learning. | Under Review |
 
 
