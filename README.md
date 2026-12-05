@@ -38,13 +38,13 @@
 
 # Rootbound
 
-A personal learning journal documenting daily studies, technical explorations, programming concepts, and the gradual development of practical knowledge.
+A personal learning journal documenting daily learning experiences, technical explorations, programming concepts, and the continuous development of practical knowledge.
 
 ## About
 
-Rootbound is a growing collection of learning notes, technical explanations, and documented discoveries. It serves as a record of the subjects studied, the concepts explored, and the knowledge acquired along the way.
+Rootbound is a growing collection of learning notes, technical explanations, and documented discoveries. It serves as a record of the subjects studied, the concepts explored, and the knowledge gained throughout the learning journey.
 
-Each entry reflects a particular stage of learning, preserving both the details of individual topics and the connections between them.
+Each entry represents a step forward, capturing individual topics, practical experiences, and the connections between different areas of knowledge.
 
 ## Learning Progress
 

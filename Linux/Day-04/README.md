@@ -5,7 +5,6 @@
 # Day 04 — Working with Files
 
 ## Table of Contents
-
 - [Day 04 — Working with Files](#day-04--working-with-files)
   - [Table of Contents](#table-of-contents)
   - [File Permissions](#file-permissions)
@@ -150,7 +149,6 @@
 
 ---
 
-
 ## File Permissions
 
 ### Understanding File Permissions
@@ -243,13 +241,9 @@ The `ls -l` command displays detailed information about files and directories, i
 ls -l
 ```
 
-Example output:
-
-```text
--rwxr-xr-- 1 alice developers 1024 Nov 21 10:30 script.sh
--rw-r--r-- 1 alice developers  256 Nov 21 10:35 notes.txt
-drwxr-xr-x 2 alice developers 4096 Nov 21 10:40 projects
-```
+<p align="center">
+  <img src="../../media/images/Linux/Day-04/image_02.png" alt="image_02">
+</p>
 
 The output contains several columns:
 
@@ -328,6 +322,10 @@ ls -la
 
 Hidden files in Linux typically have names beginning with a dot (`.`).
 
+<p align="center">
+  <img src="../../media/images/Linux/Day-04/image_03.png" alt="image_03">
+</p>
+
 #### Using stat
 
 The `stat` command provides detailed information about a file or directory, including its permissions, ownership, inode number, size, and timestamps.
@@ -345,6 +343,10 @@ Example output:
   Uid: (1000/alice)
   Gid: (1001/developers)
 ```
+
+<p align="center">
+  <img src="../../media/images/Linux/Day-04/image_04.png" alt="image_04">
+</p>
 
 To display only the permissions and ownership information:
 
@@ -379,6 +381,10 @@ ls -ld /home/alice
 The `-d` option tells `ls` to display information about the directory itself.
 
 This is particularly useful when inspecting permissions on directories.
+
+<p align="center">
+  <img src="../../media/images/Linux/Day-04/image_05.png" alt="image_05">
+</p>
 
 ---
 
