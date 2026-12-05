@@ -719,6 +719,10 @@ On many Linux distributions, the output includes:
 
 The `s` in the owner's execute position indicates that SUID is enabled.
 
+<p align="center">
+  <img src="../../media/images/Linux/Day-04/image_06.png" alt="image_06">
+</p>
+
 Enable SUID using numeric notation:
 
 ```bash
@@ -806,6 +810,10 @@ drwxrwxrwt
 ```
 
 The `t` in the others' execute position indicates that the sticky bit is enabled.
+
+<p align="center">
+  <img src="../../media/images/Linux/Day-04/image_07.png" alt="image_07">
+</p>
 
 Enable the sticky bit:
 
